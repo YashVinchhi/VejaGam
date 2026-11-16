@@ -275,28 +275,35 @@ export const StoriesPage: React.FC = () => {
               <div className="pt-4 border-t border-gray-100 flex items-center justify-between">
                 <button
                   onClick={() => toggleAudio(story.id)}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
+                  className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
                     playingStoryId === story.id
-                      ? "bg-primary-700 text-white"
-                      : "bg-primary-50 text-primary-800 hover:bg-primary-100"
+                      ? "bg-ux4g-navy-900 text-white shadow-sm"
+                      : "bg-slate-100 text-gray-700 hover:bg-slate-200"
                   }`}
                 >
                   {playingStoryId === story.id ? (
                     <>
-                      <VolumeX size={16} />
+                      <VolumeX size={15} />
                       {lang === "gu" ? "અવાજ બંધ કરો" : "Stop Audio"}
                     </>
                   ) : (
                     <>
-                      <Volume2 size={16} />
+                      <Volume2 size={15} />
                       {lang === "gu" ? "વાર્તા સાંભળો (ગુજરાતી)" : "Listen Story (Gujarati)"}
                     </>
                   )}
                 </button>
+
                 {playingStoryId === story.id && (
-                  <span className="text-xs text-primary-600 font-medium animate-pulse">
-                    {lang === "gu" ? "ઓડિયો ચાલી રહ્યો છે..." : "Playing audio..."}
-                  </span>
+                  <div className="flex items-center gap-1 h-5 px-3 py-1 bg-ux4g-navy-50 rounded-lg">
+                    <span className="w-1 bg-ux4g-navy-900 rounded-full wave-bar-1" />
+                    <span className="w-1 bg-ux4g-navy-900 rounded-full wave-bar-2" />
+                    <span className="w-1 bg-ux4g-navy-900 rounded-full wave-bar-3" />
+                    <span className="w-1 bg-ux4g-navy-900 rounded-full wave-bar-4" />
+                    <span className="text-[11px] font-mono font-bold text-ux4g-navy-900 ml-1.5">
+                      Playing audio...
+                    </span>
+                  </div>
                 )}
               </div>
             </div>

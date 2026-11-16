@@ -19,6 +19,24 @@ export type ProblemCategory =
   | "connectivity"
   | "other";
 
+export interface EvidenceItem {
+  id: string;
+  caption: { gu: string; en: string };
+  imageUrl: string;
+  date: string;
+  photographer: string;
+  photographerRole: string;
+  location: string;
+}
+
+export interface OfficialTrailEntry {
+  authority: string;
+  action: string;
+  date: string;
+  referenceNumber?: string;
+  note: { gu: string; en: string };
+}
+
 export interface Problem {
   id: string;
   title: { gu: string; en: string };
@@ -37,15 +55,10 @@ export interface Problem {
   whatNeeded: { gu: string; en: string };
   costEstimate?: string;
   evidencePhotos: string[];
+  evidenceList?: EvidenceItem[];
   officialTrail: OfficialTrailEntry[];
-}
-
-export interface OfficialTrailEntry {
-  authority: string;
-  action: string;
-  date: string;
-  referenceNumber?: string;
-  note: { gu: string; en: string };
+  endorsementRef?: string;
+  receivingEntity?: string;
 }
 
 export interface Project {
@@ -64,7 +77,9 @@ export interface Project {
 export interface Update {
   id: string;
   date: string;
+  title?: { gu: string; en: string };
   text: { gu: string; en: string };
+  category?: string;
   relatedProblemId?: string;
 }
 
@@ -77,4 +92,58 @@ export interface VillageStats {
   resolvedProblems: number;
   source: string;
   asOfDate: string;
+}
+
+export interface AuditLogEntry {
+  id: string;
+  problemId: string;
+  problemTitle: string;
+  timestamp: string;
+  actor: string;
+  role: string;
+  action: string;
+  note: string;
+}
+
+export interface LedgerItem {
+  id: string;
+  date: string;
+  projectTitle: { gu: string; en: string };
+  contributor: string;
+  type: "financial" | "in-kind";
+  amount: string;
+  status: "received" | "allocated" | "utilized";
+  purpose: { gu: string; en: string };
+}
+
+export interface BeforeAfterItem {
+  id: string;
+  title: { gu: string; en: string };
+  category: string;
+  beforeDesc: { gu: string; en: string };
+  afterDesc: { gu: string; en: string };
+  beforeImage: string;
+  afterImage: string;
+  resolvedDate: string;
+  beneficiaries: number;
+}
+
+export interface VolunteerSubmission {
+  id: string;
+  name: string;
+  phone: string;
+  skill: string;
+  availability: string;
+  notes?: string;
+  createdDate: string;
+}
+
+export interface SpeedTestRecord {
+  id: string;
+  operator: "Jio" | "Airtel" | "Vi" | "BSNL";
+  downloadMbps: number;
+  uploadMbps: number;
+  pingMs: number;
+  locationArea: string;
+  date: string;
 }

@@ -319,6 +319,53 @@ export const AboutPage: React.FC = () => {
           </div>
         </div>
       </section>
+
+      {/* ── Official Government Policies (GIGW 3.0 Compliance) ── */}
+      <section className="mt-12 space-y-6">
+        <div id="terms" className="bento-card p-6">
+          <h3 className="text-base font-extrabold text-slate-900 mb-2">
+            {lang === "gu" ? "નિયમો અને શરતો (Terms of Service)" : "Terms of Service & Usage"}
+          </h3>
+          <p className="text-xs text-slate-600 leading-relaxed">
+            {lang === "gu"
+              ? "આ પ્લેટફોર્મ વેજાગામ ગ્રામ પંચાયતના નાગરિકો, સહયોગીઓ અને પંચાયત સભ્યો માટે પારદર્શક માહિતી અને સહયોગ અર્થે તૈયાર કરવામાં આવ્યું છે. પ્લેટફોર્મ પર અપલોડ કરવામાં આવતા તમામ પુરાવા, ફોટોગ્રાફ્સ અને ડેટા સાર્વજનિક હિતમાં ઓપન ડેટા તરીકે સ્વીકારવામાં આવે છે."
+              : "This website is maintained by Vejagam Gram Panchayat to provide verified information and grievance resolution trails. Content is published in public interest and adheres to open governance standards."}
+          </p>
+        </div>
+
+        <div id="accessibility" className="bento-card p-6">
+          <h3 className="text-base font-extrabold text-slate-900 mb-2">
+            {lang === "gu" ? "સુગમ્યતા નિવેદન (Accessibility Statement)" : "Citizen Accessibility Statement"}
+          </h3>
+          <p className="text-xs text-slate-600 leading-relaxed">
+            {lang === "gu"
+              ? "વેજાગામ પોર્ટલ રાષ્ટ્રીય ડિજિટલ માપદંડો, ભારત સરકારના GIGW 3.0 (ગાઇડલાઇન્સ ફોર ઇન્ડિયન ગવર્મેન્ટ વેબસાઇટ્સ) તથા WCAG 2.1 AA સ્તર અનુસાર નિર્મિત છે. દિવ્યાંગ નાગરિકો માટે હાઇ કોન્ટ્રાસ્ટ, સ્ક્રીન રીડર સુલભતા અને અક્ષર કદ નિયંત્રણ ઉપલબ્ધ છે."
+              : "We are committed to ensuring that the Vejagam platform is accessible to all users, regardless of device, technology or ability. It has been built following national digital guidelines and complies with WCAG 2.1 AA standards and RPwD Act 2016."}
+          </p>
+        </div>
+
+        <div id="hyperlink" className="bento-card p-6">
+          <h3 className="text-base font-extrabold text-slate-900 mb-2">
+            {lang === "gu" ? "હાઇપરલિંકિંગ નીતિ (Hyperlinking Policy)" : "Hyperlinking Policy"}
+          </h3>
+          <p className="text-xs text-slate-600 leading-relaxed">
+            {lang === "gu"
+              ? "આ પોર્ટલ પરથી સરકારી પોર્ટલ્સ (જેમ કે ગુજરાત SWAGAT, ડિજિટલ ગુજરાત) ની અધિકૃત બાહ્ય લિંક્સ આપવામાં આવેલ છે. બાહ્ય સાઇટ્સની સામગ્રી અને ગોપનીયતા નીતિઓ માટે તે સંબંધિત વિભાગો જવાબદાર રહે છે."
+              : "We do not object to you linking directly to the information that is hosted on this site. Links to external portals (such as Gujarat SWAGAT) are provided for citizen convenience."}
+          </p>
+        </div>
+
+        <div id="copyright" className="bento-card p-6">
+          <h3 className="text-base font-extrabold text-slate-900 mb-2">
+            {lang === "gu" ? "કૉપિરાઇટ નીતિ (Copyright Policy)" : "Copyright & Attribution Policy"}
+          </h3>
+          <p className="text-xs text-slate-600 leading-relaxed">
+            {lang === "gu"
+              ? "આ પોર્ટલ પર પ્રદર્શિત સામગ્રી કોઈપણ યોગ્ય માધ્યમમાં વેજાગામ ગ્રામ પંચાયતનો સ્પષ્ટ સંદર્ભ આપીને સાર્વજનિક ઉપયોગમાં લઈ શકાશે."
+              : "Material featured on this portal may be reproduced free of charge in any format or media with explicit attribution to Vejagam Gram Panchayat."}
+          </p>
+        </div>
+      </section>
     </div>
   );
 };

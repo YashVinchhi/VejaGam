@@ -43,10 +43,18 @@ export const VillagePage: React.FC = () => {
   const lang = i18n.language as "gu" | "en";
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-slate-50 pb-16">
       {/* ── Header ────────────────────────────────────────────── */}
-      <header className="bg-gradient-to-br from-primary-700 to-primary-900 text-white py-10 px-4 text-center">
-        <h1 className="text-3xl md:text-4xl font-bold">{t("village.title")}</h1>
+      <header className="bg-[#070f1e] text-white py-16 px-4 text-center border-b border-white/5">
+        <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-400 bg-white/10 px-3.5 py-1.5 rounded-full inline-block mb-3.5 border border-white/10">
+          {lang === "gu" ? "ગામ પરિચય અને ભૌગોલિક રૂપરેખા" : "Village Demographics & Geography"}
+        </span>
+        <h1 className="text-3xl md:text-5xl font-black tracking-tight">{t("village.title")}</h1>
+        <p className="text-slate-300 text-sm max-w-xl mx-auto mt-2 font-normal">
+          {lang === "gu"
+            ? "રાજકોટ તાલુકાનું એક પ્રગતિશીલ ગામ • ઇતિહાસ, સંસ્કૃતિ અને આધુનિક પડકારો"
+            : "A forward-looking rural community in Rajkot Taluka • Heritage, living, and future"}
+        </p>
       </header>
 
       <main className="max-w-4xl mx-auto px-4 py-8 space-y-12">

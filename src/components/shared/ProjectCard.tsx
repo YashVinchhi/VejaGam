@@ -1,72 +1,159 @@
-import React from "react";
+import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+import {
+  FileText,
+  Users,
+  DollarSign,
+  Clock,
+  ShieldCheck,
+  Heart,
+  ArrowRight,
+} from "lucide-react";
 import type { Project } from "../../types";
 import { StatusBadge } from "./StatusBadge";
+import { useToast } from "../../context/ToastContext";
 
 interface ProjectCardProps {
   project: Project;
   showActions?: boolean;
+  onOpenPack?: (project: Project) => void;
 }
 
-export const ProjectCard: React.FC<ProjectCardProps> = ({ project, showActions = true }) => {
+export const ProjectCard: React.FC<ProjectCardProps> = ({
+  project,
+  showActions = true,
+  onOpenPack,
+}) => {
   const { t, i18n } = useTranslation();
   const lang = i18n.language as "gu" | "en";
+  const { showToast } = useToast();
+
+  const [endorsed, setEndorsed] = useState(false);
+  const [endorseCount, setEndorseCount] = useState(Math.floor(project.beneficiaries / 12) || 28);
+  const [bouncing, setBouncing] = useState(false);
+
+  const handleEndorse = () => {
+    if (endorsed) {
+      setEndorsed(false);
+      setEndorseCount((c) => c - 1);
+    } else {
+      setEndorsed(true);
+      setEndorseCount((c) => c + 1);
+      setBouncing(true);
+      setTimeout(() => setBouncing(false), 600);
+      showToast(
+        lang === "gu"
+          ? `પ્રોજેક્ટ "${project.title[lang]}" ને તમારો ટેકો નોંધાયો છે!`
+          : `Your endorsement recorded for "${project.title[lang]}"!`,
+        "success"
+      );
+    }
+  };
 
   return (
-    <div className="bg-white rounded-xl shadow-md border border-gray-100 overflow-hidden hover:shadow-lg transition-shadow">
-      <div className="p-5">
-        <div className="flex items-start justify-between mb-3">
-          <h3 className="text-lg font-semibold text-gray-900">
+    <div className="bento-card flex flex-col justify-between overflow-hidden group">
+      <div className="p-6">
+        {/* Top Header */}
+        <div className="flex items-start justify-between gap-3 mb-3">
+          <h3 className="text-base sm:text-lg font-extrabold text-slate-900 leading-snug group-hover:text-blue-900 transition">
             {project.title[lang]}
           </h3>
           <StatusBadge status={project.status} size="sm" />
         </div>
-        <p className="text-gray-600 text-sm mb-4">{project.outcome[lang]}</p>
-        <div className="grid grid-cols-2 gap-3 text-sm mb-4">
-          <div className="flex flex-col">
-            <span className="text-gray-500 text-xs">{t("help.peopleHelped")}</span>
-            <span className="font-semibold text-gray-800">{project.beneficiaries.toLocaleString()}</span>
-          </div>
-          <div className="flex flex-col">
-            <span className="text-gray-500 text-xs">{t("help.costRange")}</span>
-            <span className="font-semibold text-gray-800">{project.costRange}</span>
-          </div>
-          <div className="flex flex-col">
-            <span className="text-gray-500 text-xs">{t("help.timeline")}</span>
-            <span className="font-semibold text-gray-800">{project.timeline}</span>
-          </div>
-          <div className="flex flex-col">
-            <span className="text-gray-500 text-xs">{t("help.partner")}</span>
-            <span className="font-semibold text-gray-800">{project.implementingPartner}</span>
-          </div>
-        </div>
 
-        {/* Progress bar */}
+        {/* Outcome Description */}
+        <p className="text-slate-600 text-xs sm:text-sm mb-4 leading-relaxed line-clamp-2">
+          {project.outcome[lang]}
+        </p>
+
+        {/* Progress Bar (Funded / Progress) */}
         <div className="mb-4">
-          <div className="flex justify-between text-xs text-gray-500 mb-1">
-            <span>{t("home.progress")}</span>
-            <span>{project.fundedPercent}%</span>
+          <div className="flex items-center justify-between text-xs font-bold mb-1.5">
+            <span className="text-slate-500">{lang === "gu" ? "પ્રગતિ અને ભંડોળ" : "Execution Progress"}</span>
+            <span className="text-blue-950 font-mono font-extrabold">{project.fundedPercent}%</span>
           </div>
-          <div className="w-full bg-gray-200 rounded-full h-2">
+          <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
             <div
-              className="bg-primary-600 h-2 rounded-full transition-all"
-              style={{ width: `${Math.max(project.fundedPercent, 2)}%` }}
+              className="h-full bg-gradient-to-r from-blue-700 to-orange-500 rounded-full transition-all duration-700"
+              style={{ width: `${project.fundedPercent}%` }}
             />
           </div>
         </div>
 
-        {showActions && (
-          <div className="flex gap-2">
+        {/* Metrics Grid */}
+        <div className="grid grid-cols-2 gap-2.5 text-xs mb-2 bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
+          <div>
+            <span className="text-slate-400 block text-[10px] font-bold uppercase">{t("help.peopleHelped")}</span>
+            <span className="font-extrabold text-slate-900 text-sm font-mono">
+              {project.beneficiaries.toLocaleString()}
+            </span>
+          </div>
+          <div>
+            <span className="text-slate-400 block text-[10px] font-bold uppercase">{t("help.costRange")}</span>
+            <span className="font-extrabold text-blue-900 text-sm">
+              {project.costRange}
+            </span>
+          </div>
+          <div>
+            <span className="text-slate-400 block text-[10px] font-bold uppercase">{t("help.timeline")}</span>
+            <span className="font-bold text-slate-700 truncate block">
+              {project.timeline}
+            </span>
+          </div>
+          <div>
+            <span className="text-slate-400 block text-[10px] font-bold uppercase">{t("help.partner")}</span>
+            <span className="font-bold text-slate-700 truncate block">
+              {project.implementingPartner}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Action Footer */}
+      {showActions && (
+        <div className="px-6 pb-6 pt-0 flex items-center justify-between gap-2 border-t border-slate-100 pt-3.5">
+          <button
+            onClick={handleEndorse}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition ${
+              endorsed
+                ? "bg-rose-50 text-rose-600 border border-rose-200"
+                : "bg-slate-100 hover:bg-slate-200 text-slate-700 border border-transparent"
+            }`}
+          >
+            <Heart
+              size={14}
+              className={`${endorsed ? "fill-rose-500 text-rose-500" : "text-slate-400"} ${
+                bouncing ? "animate-heart-pulse" : ""
+              }`}
+            />
+            <span>{endorseCount}</span>
+            <span className="hidden sm:inline">
+              {lang === "gu" ? "ટેકો" : "Back"}
+            </span>
+          </button>
+
+          <div className="flex items-center gap-2">
+            {onOpenPack && (
+              <button
+                onClick={() => onOpenPack(project)}
+                className="btn-pill bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-xs px-3.5 py-1.5 shadow-2xs"
+              >
+                <FileText size={13} className="mr-1 text-slate-700" />
+                {lang === "gu" ? "પ્રોજેક્ટ પેક" : "Pack"}
+              </button>
+            )}
+
             <Link
-              to={`/help#${project.id}`}
-              className="flex-1 bg-primary-700 text-white text-center py-2 px-4 rounded-lg text-sm font-medium hover:bg-primary-800 transition-colors"
+              to={`/problems/${project.problemId}`}
+              className="btn-pill btn-navy-glow text-xs px-4 py-1.5"
             >
-              {t("help.supportProject")}
+              <span>{lang === "gu" ? "વિગત" : "Inspect"}</span>
+              <ArrowRight size={13} className="ml-1" />
             </Link>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 };
