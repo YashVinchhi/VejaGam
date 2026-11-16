@@ -1,0 +1,16 @@
+{
+  "name": "Vejagam Village Platform",
+  "short_name": "Vejagam",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f0fdf4",
+  "theme_color": "#166534",
+  "description": "વેજાગામ ગ્રામ પ્લેટફોર્મ - Making Vejagam visible, verifiable and fundable",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
