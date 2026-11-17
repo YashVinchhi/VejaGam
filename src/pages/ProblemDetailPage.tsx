@@ -183,7 +183,7 @@ export const ProblemDetailPage: React.FC = () => {
     <div className="min-h-screen bg-[#fafaf8] pb-16">
       {/* ── Official Case Header ── */}
       <div className="bg-[#0a1528] text-white border-b border-white/10 py-10 px-4">
-        <div className="max-w-5xl mx-auto">
+        <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8">
           {/* Breadcrumb trail */}
           <div className="mb-4">
             <Breadcrumb
@@ -243,7 +243,7 @@ export const ProblemDetailPage: React.FC = () => {
         </div>
       </div>
 
-      <div className="max-w-5xl mx-auto px-4 py-8 space-y-8">
+      <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         {/* ── 1. The 6-Stage Lifecycle Tracker ── */}
         <section className="bento-card p-6 border border-slate-200">
           <div className="flex items-center justify-between mb-4">
@@ -378,7 +378,7 @@ export const ProblemDetailPage: React.FC = () => {
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
               {problem.evidenceList.map((ev) => (
                 <div
                   key={ev.id}

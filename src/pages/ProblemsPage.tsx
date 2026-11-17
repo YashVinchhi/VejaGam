@@ -186,7 +186,7 @@ export const ProblemsPage: React.FC = () => {
     <div className="min-h-screen bg-[#fafaf8] pb-16">
       {/* ── Header ── */}
       <div className="bg-[#0a1528] text-white border-b border-white/10 py-10 px-4">
-        <div className="max-w-6xl mx-auto">
+        <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 mb-2">
@@ -230,7 +230,7 @@ export const ProblemsPage: React.FC = () => {
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 py-6">
+      <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {/* Breadcrumb */}
         <Breadcrumb items={[{ label: t("problems.title") }]} />
 
@@ -374,7 +374,7 @@ export const ProblemsPage: React.FC = () => {
         ) : view === "map" ? (
           /* Map View */
           <div className="bento-card overflow-hidden border border-slate-200 p-2">
-            <div className="h-[520px] rounded-xl overflow-hidden relative z-0">
+            <div className="h-[520px] lg:h-[620px] rounded-xl overflow-hidden relative z-0">
               <MapContainer
                 center={mapCenter}
                 zoom={14}
@@ -411,7 +411,7 @@ export const ProblemsPage: React.FC = () => {
           </div>
         ) : (
           /* List View */
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6">
             {filtered.map((problem) => {
               const daysOpen = getDaysOpen(problem.createdDate, problem.resolvedDate);
               return (

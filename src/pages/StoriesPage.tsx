@@ -212,7 +212,7 @@ export const StoriesPage: React.FC = () => {
     <div className="min-h-screen bg-[#fafaf8] pb-16">
       {/* ── Header ── */}
       <div className="bg-[#0a1528] text-white border-b border-white/10 py-12 px-4">
-        <div className="max-w-5xl mx-auto text-center">
+        <div className="max-w-[1720px] mx-auto text-center px-4 sm:px-6 lg:px-8">
           <Breadcrumb
             items={[{ label: t("nav.stories") }]}
             className="!text-slate-300 justify-center mb-2"
@@ -228,7 +228,7 @@ export const StoriesPage: React.FC = () => {
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 py-8 space-y-12">
+      <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
         {/* Dignity Notice Banner */}
         <div className="bg-amber-50 border-l-4 border-amber-600 p-4 rounded-r-2xl flex items-start gap-3 shadow-xs">
           <Sparkles className="text-amber-700 shrink-0 mt-0.5" size={20} />
@@ -349,7 +349,7 @@ export const StoriesPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
             {filteredProfiles.map((p) => (
               <div
                 key={p.id}

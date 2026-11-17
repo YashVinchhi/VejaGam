@@ -150,7 +150,7 @@ export const HelpPage: React.FC = () => {
     <div className="min-h-screen bg-[#fafaf8] pb-16">
       {/* ── Header ── */}
       <div className="bg-[#0a1528] text-white border-b border-white/10 py-12 px-4">
-        <div className="max-w-5xl mx-auto text-center">
+        <div className="max-w-[1720px] mx-auto text-center px-4 sm:px-6 lg:px-8">
           <Breadcrumb
             items={[{ label: t("nav.help") }]}
             className="!text-slate-300 justify-center mb-2"
@@ -167,10 +167,10 @@ export const HelpPage: React.FC = () => {
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 py-8 space-y-12">
+      <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
         {/* ── 1. The 4 Clear Ways to Help ── */}
         <section>
-          <div className="text-center max-w-2xl mx-auto mb-8">
+          <div className="text-center max-w-3xl mx-auto mb-8">
             <h2 className="text-2xl font-black text-slate-900 mb-1">
               {t("help.waysToHelp")}
             </h2>
@@ -181,7 +181,7 @@ export const HelpPage: React.FC = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
             {fourWaysCards.map((card) => (
               <div
                 key={card.id}
@@ -250,7 +250,7 @@ export const HelpPage: React.FC = () => {
           id="csr-inquiry-section"
           className="bento-card p-6 sm:p-10 border border-slate-200 bg-gradient-to-br from-white to-slate-50"
         >
-          <div className="max-w-2xl mx-auto">
+          <div className="max-w-4xl xl:max-w-5xl mx-auto">
             <div className="text-center mb-8">
               <span className="text-xs uppercase tracking-wider font-extrabold text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 mb-2 inline-block">
                 {lang === "gu" ? "સંસ્થાકીય સંકલન ફોર્મ" : "Institutional Inquiry Form"}

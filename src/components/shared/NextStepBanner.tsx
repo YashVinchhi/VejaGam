@@ -32,7 +32,7 @@ export const NextStepBanner: React.FC<NextStepBannerProps> = ({
       className={`bg-gradient-to-r from-slate-900 via-slate-800 to-[#070f1e] text-white rounded-3xl p-6 sm:p-8 border border-slate-700/60 shadow-lg mt-12 ${className}`}
     >
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div className="space-y-1.5 max-w-xl">
+        <div className="space-y-1.5 max-w-3xl">
           <span className="text-[11px] font-extrabold uppercase tracking-widest text-orange-400">
             આગળનું પગલું / Next Step
           </span>

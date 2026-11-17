@@ -134,7 +134,7 @@ export const ImpactPage: React.FC = () => {
     <div className="min-h-screen bg-[#fafaf8] pb-16">
       {/* ── Header ── */}
       <section className="bg-[#0a1528] text-white py-12 px-4 border-b border-white/10">
-        <div className="max-w-5xl mx-auto text-center">
+        <div className="max-w-[1720px] mx-auto text-center px-4 sm:px-6 lg:px-8">
           <Breadcrumb
             items={[{ label: t("nav.impact") }]}
             className="!text-slate-300 justify-center mb-2"
@@ -170,7 +170,7 @@ export const ImpactPage: React.FC = () => {
         </div>
       </section>
 
-      <main className="max-w-5xl mx-auto px-4 py-8 space-y-10">
+      <main className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
         {/* ── 1. Live Problem Counts ── */}
         <section>
           <div className="flex items-center justify-between mb-4">

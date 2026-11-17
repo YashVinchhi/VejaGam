@@ -50,7 +50,7 @@ export const VillagePage: React.FC = () => {
     <div className="min-h-screen bg-[#fafaf8] pb-16">
       {/* ── Header ── */}
       <header className="bg-[#0a1528] text-white py-12 px-4 text-center border-b border-white/10">
-        <div className="max-w-4xl mx-auto">
+        <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8">
           <Breadcrumb
             items={[{ label: t("nav.village") }]}
             className="!text-slate-300 justify-center mb-2"
@@ -66,7 +66,7 @@ export const VillagePage: React.FC = () => {
         </div>
       </header>
 
-      <main className="max-w-5xl mx-auto px-4 py-8 space-y-10">
+      <main className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
         {/* ── 1. Demographics & Geography Baseline ── */}
         <section>
           <div className="flex items-center justify-between mb-4">
@@ -78,7 +78,7 @@ export const VillagePage: React.FC = () => {
             </span>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
             <StatCard
               label={t("village.location")}
               value="Rajkot Taluka"

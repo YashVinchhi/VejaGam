@@ -4,6 +4,23 @@ All notable changes made during this overhaul are documented in this file by Pha
 
 ---
 
+## [UI/UX Enhancement] - Full-Width Screen Utilization
+### Expanded & Responsive
+- **Screen Width Expansion**:
+  - Replaced narrow centered containers (`max-w-4xl`, `max-w-5xl`, `max-w-6xl` which wasted 35–45% of widescreen monitor width) with a spacious full-width container standard: `max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8`.
+- **Adaptive Multi-Column Layouts on Desktop**:
+  - `ProblemsPage.tsx`: Expanded card grid from 2 columns to responsive 3 columns (`grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6`), and increased map height to `620px`.
+  - `ProblemDetailPage.tsx`: Expanded photo evidence gallery to 3 columns on wide displays (`xl:grid-cols-3`).
+  - `VillagePage.tsx`: Expanded baseline statistics strip to 6 responsive columns (`lg:grid-cols-6`), filling the horizontal viewport.
+  - `HelpPage.tsx`: Expanded 4 ways to help from 2 columns to 4 full columns (`xl:grid-cols-4`).
+  - `StoriesPage.tsx`: Expanded People of Vejagam spotlight grid to 4 columns (`lg:grid-cols-3 xl:grid-cols-4`).
+  - `UpdatesPage.tsx`: Converted chronological dispatches to a balanced 2-column wide layout (`md:grid-cols-2`).
+  - `SitemapPage.tsx`: Expanded navigation sections from 2 to 4 responsive columns (`xl:grid-cols-4`).
+  - `ReportPage.tsx`: Expanded category grid to 5 responsive columns (`lg:grid-cols-5`) and widened form container to `max-w-4xl xl:max-w-5xl 2xl:max-w-6xl`.
+  - `Navbar.tsx` & `Footer.tsx`: Stretched utility bar, brand header, helplines, and legal strips to `max-w-[1720px]`.
+
+---
+
 ## [Phase 6] - Performance, Offline Resilience & Robustness
 ### Optimized & Implemented
 - **Bundle Optimization & Route Code-Splitting**:

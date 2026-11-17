@@ -123,7 +123,7 @@ export const AdminPage: React.FC = () => {
     <div className="min-h-screen bg-slate-50 pb-16">
       {/* ── Demo Notice Banner ─────────────────────────────────── */}
       <div className="bg-amber-500 text-slate-950 px-4 py-3 font-semibold text-xs sm:text-sm border-b border-amber-600 flex items-center justify-between gap-3">
-        <div className="max-w-6xl mx-auto w-full flex items-center gap-2.5">
+        <div className="max-w-[1720px] mx-auto w-full flex items-center gap-2.5 px-4 sm:px-6 lg:px-8">
           <AlertTriangle size={18} className="shrink-0 text-slate-950" />
           <span>
             {lang === "gu"
@@ -135,7 +135,7 @@ export const AdminPage: React.FC = () => {
 
       {/* ── Admin Header ────────────────────────────────────────── */}
       <header className="bg-[#070f1e] text-white py-10 px-4 border-b border-white/5">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="max-w-[1720px] mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <div>
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-400 bg-white/10 px-3 py-1 rounded-full border border-white/10">
               {lang === "gu" ? "સત્તાવાર નિયંત્રણ કક્ષ (સિમ્યુલેશન)" : "Moderation Simulation Desk"}
@@ -168,7 +168,7 @@ export const AdminPage: React.FC = () => {
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 py-8 space-y-8">
+      <main className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         {/* ── Main Two Column Workdesk ─────────────────────────────── */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Left Column: Problem Queue List (5 cols) */}

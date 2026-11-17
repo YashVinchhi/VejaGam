@@ -28,7 +28,7 @@ export const Footer: React.FC = () => {
     <footer className="bg-[#0a1528] text-slate-300 border-t-2 border-orange-600 pb-24 lg:pb-12">
       {/* 1. Helpline Directory Strip */}
       <div className="bg-[#070f1e] border-b border-white/10 py-6">
-        <div className="max-w-7xl mx-auto px-4">
+        <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
             <div>
               <h3 className="text-white font-extrabold text-sm tracking-wider uppercase flex items-center gap-2">
@@ -70,7 +70,7 @@ export const Footer: React.FC = () => {
       </div>
 
       {/* 2. Main Footer Body */}
-      <div className="max-w-7xl mx-auto px-4 py-12">
+      <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-10">
           {/* About / Village Initiative */}
           <div className="md:col-span-1 space-y-4">

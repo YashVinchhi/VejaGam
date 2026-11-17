@@ -20,7 +20,7 @@ const AdminPage = lazy(() => import("./pages/AdminPage").then((m) => ({ default:
 const SitemapPage = lazy(() => import("./pages/SitemapPage").then((m) => ({ default: m.SitemapPage })));
 
 const PageLoadingFallback: React.FC = () => (
-  <div className="max-w-6xl mx-auto px-4 py-16 space-y-6 animate-pulse">
+  <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-6 animate-pulse">
     <div className="h-8 bg-slate-200 rounded-xl w-1/3" />
     <div className="h-4 bg-slate-100 rounded-lg w-2/3" />
     <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-6">

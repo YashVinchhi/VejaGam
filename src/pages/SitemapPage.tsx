@@ -76,7 +76,7 @@ export const SitemapPage: React.FC = () => {
     <div className="min-h-screen bg-[#fafaf8] pb-16">
       {/* ── Header ── */}
       <div className="bg-[#0a1528] text-white py-12 px-4 border-b border-white/10">
-        <div className="max-w-5xl mx-auto text-center">
+        <div className="max-w-[1720px] mx-auto text-center px-4 sm:px-6 lg:px-8">
           <Breadcrumb
             items={[{ label: lang === "gu" ? "સાઇટમેપ" : "Sitemap" }]}
             className="!text-slate-300 justify-center mb-2"
@@ -92,8 +92,8 @@ export const SitemapPage: React.FC = () => {
         </div>
       </div>
 
-      <main id="main-content" className="max-w-6xl mx-auto px-4 py-10 space-y-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <main id="main-content" className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
           {sections.map((section, idx) => {
             const Icon = section.icon;
             return (

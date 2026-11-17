@@ -431,7 +431,7 @@ export const ReportPage: React.FC = () => {
     <div className="min-h-screen bg-[#fafaf8] pb-16">
       {/* ── Header ── */}
       <div className="bg-[#0a1528] text-white border-b border-white/10 py-10 px-4">
-        <div className="max-w-3xl mx-auto text-center">
+        <div className="max-w-[1720px] mx-auto text-center px-4 sm:px-6 lg:px-8">
           <Breadcrumb
             items={[{ label: t("nav.reportProblem") }]}
             className="!text-slate-300 justify-center mb-2"
@@ -447,7 +447,7 @@ export const ReportPage: React.FC = () => {
         </div>
       </div>
 
-      <div className="max-w-2xl mx-auto px-4 mt-6">
+      <div className="max-w-4xl xl:max-w-5xl 2xl:max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
         {/* Submitted Confirmation State */}
         {isSubmitted ? (
           <div className="bento-card p-6 sm:p-10 text-center animate-toast-spring border border-slate-200">
@@ -570,7 +570,7 @@ export const ReportPage: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5">
                   {categories.map((cat) => {
                     const isSelected = selectedCategory === cat.key;
                     return (

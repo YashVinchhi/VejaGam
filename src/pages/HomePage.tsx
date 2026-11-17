@@ -101,7 +101,7 @@ export const HomePage: React.FC = () => {
     <div className="space-y-0">
       {/* ─── 1. First 5-Second Screen Hero ─── */}
       <section className="relative bg-[#0a1528] text-white pt-12 pb-16 px-4 border-b border-slate-200">
-        <div className="max-w-5xl mx-auto text-center relative z-10">
+        <div className="max-w-[1720px] mx-auto text-center relative z-10 px-4 sm:px-6 lg:px-8">
           {/* Context Tag */}
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 text-amber-300 text-xs font-bold mb-5 border border-white/15">
             <MapPin size={13} className="text-amber-400" />
@@ -211,7 +211,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* ─── 2. Top 3 Priority Needs Strip ─── */}
-      <section className="max-w-6xl mx-auto px-4 py-12">
+      <section className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
           <div>
             <div className="flex items-center gap-2">
@@ -253,7 +253,7 @@ export const HomePage: React.FC = () => {
 
       {/* ─── 3. Six-Stage Grievance Pipeline & Public Ledger Strip ─── */}
       <section className="bg-slate-100/70 border-y border-slate-200/80 py-12 px-4">
-        <div className="max-w-6xl mx-auto">
+        <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between mb-6">
             <div>
               <span className="text-xs font-black uppercase tracking-wider text-slate-600 block">
@@ -318,7 +318,7 @@ export const HomePage: React.FC = () => {
 
       {/* ─── 4. Resolved-This-Month / Before-After Showcase ─── */}
       {showcaseBeforeAfter && (
-        <section className="max-w-6xl mx-auto px-4 py-12">
+        <section className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="bento-card overflow-hidden border border-slate-200">
             <div className="grid grid-cols-1 lg:grid-cols-2">
               <div className="p-6 sm:p-8 flex flex-col justify-between">
@@ -385,7 +385,7 @@ export const HomePage: React.FC = () => {
       )}
 
       {/* ─── 5. Village in 60 Seconds Story Block ─── */}
-      <section className="max-w-6xl mx-auto px-4 py-8">
+      <section className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="bento-card p-6 sm:p-8 bg-gradient-to-br from-white to-amber-50/30 border border-slate-200">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="max-w-2xl">
@@ -433,7 +433,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* ─── 6. 4 Ways to Help Grid ─── */}
-      <section className="max-w-6xl mx-auto px-4 py-10">
+      <section className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <div className="text-center max-w-2xl mx-auto mb-8">
           <span className="text-xs font-black uppercase tracking-wider text-saffron-700 block mb-1">
             {lang === "gu" ? "સહભાગિતાના માર્ગો" : "Actionable Civic Support"}
@@ -443,12 +443,12 @@ export const HomePage: React.FC = () => {
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
           {waysToHelp.map((w, idx) => (
             <Link
               key={idx}
               to={w.link}
-              className="bento-card p-5 flex flex-col justify-between hover:border-orange-300 transition group text-left"
+              className="bento-card p-5 sm:p-6 flex flex-col justify-between hover:border-orange-300 transition group text-left"
             >
               <div>
                 <div className="flex items-center justify-between mb-3">
@@ -459,10 +459,10 @@ export const HomePage: React.FC = () => {
                     {w.badge}
                   </span>
                 </div>
-                <h3 className="text-sm font-extrabold text-slate-900 group-hover:text-orange-700 transition mb-1">
+                <h3 className="text-sm sm:text-base font-extrabold text-slate-900 group-hover:text-orange-700 transition mb-1">
                   {w.title}
                 </h3>
-                <p className="text-xs text-slate-600 leading-relaxed font-normal">
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
                   {w.desc}
                 </p>
               </div>
@@ -476,7 +476,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* ─── 7. Latest Updates Strip ─── */}
-      <section className="max-w-6xl mx-auto px-4 pb-16">
+      <section className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 pb-16">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-xl sm:text-2xl font-black text-slate-900">
             {t("home.latestUpdates")}
