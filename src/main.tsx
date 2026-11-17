@@ -16,6 +16,7 @@ import { ReportPage } from "./pages/ReportPage";
 import { ImpactPage } from "./pages/ImpactPage";
 import { UpdatesPage } from "./pages/UpdatesPage";
 import { AdminPage } from "./pages/AdminPage";
+import { SitemapPage } from "./pages/SitemapPage";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
@@ -34,6 +35,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
             <Route path="/impact" element={<ImpactPage />} />
             <Route path="/updates" element={<UpdatesPage />} />
             <Route path="/admin" element={<AdminPage />} />
+            <Route path="/sitemap" element={<SitemapPage />} />
           </Route>
         </Routes>
       </BrowserRouter>

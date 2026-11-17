@@ -108,8 +108,8 @@ export const AboutPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Correction Request Form */}
-        <section className="bento-card p-6 sm:p-8 border border-slate-200 bg-white">
+        {/* Correction & Feedback Request Form */}
+        <section id="feedback" className="bento-card p-6 sm:p-8 border border-slate-200 bg-white">
           <div className="flex items-center gap-2 mb-2">
             <FileEdit className="text-orange-700" size={22} />
             <h2 className="text-xl font-black text-slate-900">
@@ -347,6 +347,51 @@ export const AboutPage: React.FC = () => {
                 ? "વેજાગામ પોર્ટલ રાષ્ટ્રીય ડિજિટલ માપદંડો, ભારત સરકારના GIGW 3.0 તથા WCAG 2.1 AA સ્તર અનુસાર નિર્મિત છે. દિવ્યાંગ નાગરિકો માટે હાઇ કોન્ટ્રાસ્ટ, સ્ક્રીન રીડર સુલભતા અને અક્ષર કદ નિયંત્રણ ઉપલબ્ધ છે."
                 : "Built following WCAG 2.1 AA and GIGW 3.0 guidelines. High contrast modes, dyslexia readable font, text-to-speech, and keyboard navigation are supported throughout."}
             </p>
+          </div>
+
+          {/* Screen Reader Access Guide (GIGW 3.0 Mandate) */}
+          <div id="screen-reader" className="bento-card p-6 border border-slate-200 bg-white space-y-4">
+            <h3 className="text-base font-extrabold text-slate-900 mb-1">
+              {lang === "gu" ? "સ્ક્રીન રીડર સુલભતા માહિતી (Screen Reader Access)" : "Screen Reader Access Information"}
+            </h3>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              {lang === "gu"
+                ? "દ્રષ્ટિહીન અથવા ઓછી દ્રષ્ટિ ધરાવતા નાગરિકો પોર્ટલ સરળતાથી ઍક્સેસ કરી શકે તે માટે નીચેના સહાયક સ્ક્રીન રીડર સૉફ્ટવેર સાથે પોર્ટલ સંપૂર્ણપણે સુસંગત છે:"
+                : "This portal complies with Indian Government Web Guidelines (GIGW 3.0) and works smoothly with major screen reader technologies:"}
+            </p>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden">
+                <thead className="bg-slate-100 text-slate-700 font-bold">
+                  <tr>
+                    <th className="p-2.5 border-b border-slate-200">Screen Reader</th>
+                    <th className="p-2.5 border-b border-slate-200">Platform / Website</th>
+                    <th className="p-2.5 border-b border-slate-200">Cost / Type</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 text-slate-600">
+                  <tr>
+                    <td className="p-2.5 font-bold text-slate-900">NVDA (NonVisual Desktop Access)</td>
+                    <td className="p-2.5"><a href="https://www.nvaccess.org/" target="_blank" rel="noopener noreferrer" className="text-orange-700 hover:underline">nvaccess.org</a></td>
+                    <td className="p-2.5 text-emerald-700 font-medium">Free / Open Source</td>
+                  </tr>
+                  <tr>
+                    <td className="p-2.5 font-bold text-slate-900">JAWS (Job Access With Speech)</td>
+                    <td className="p-2.5"><a href="https://www.freedomscientific.com/" target="_blank" rel="noopener noreferrer" className="text-orange-700 hover:underline">freedomscientific.com</a></td>
+                    <td className="p-2.5">Commercial</td>
+                  </tr>
+                  <tr>
+                    <td className="p-2.5 font-bold text-slate-900">TalkBack</td>
+                    <td className="p-2.5">Android OS Settings &gt; Accessibility</td>
+                    <td className="p-2.5 text-emerald-700 font-medium">Built-in (Android)</td>
+                  </tr>
+                  <tr>
+                    <td className="p-2.5 font-bold text-slate-900">VoiceOver</td>
+                    <td className="p-2.5">Apple iOS / macOS Settings &gt; Accessibility</td>
+                    <td className="p-2.5 text-emerald-700 font-medium">Built-in (Apple)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
 
           {/* Hyperlink Policy */}

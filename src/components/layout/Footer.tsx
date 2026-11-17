@@ -269,6 +269,18 @@ export const Footer: React.FC = () => {
               {t("ux4g.accessibilityStatement")}
             </Link>
             <span>•</span>
+            <Link to="/about#screen-reader" className="hover:text-white hover:underline">
+              {lang === "gu" ? "સ્ક્રીન રીડર સુલભતા" : "Screen Reader Access"}
+            </Link>
+            <span>•</span>
+            <Link to="/sitemap" className="hover:text-white hover:underline font-bold text-amber-300">
+              {lang === "gu" ? "સાઇટમેપ" : "Sitemap"}
+            </Link>
+            <span>•</span>
+            <Link to="/about#feedback" className="hover:text-white hover:underline">
+              {lang === "gu" ? "પ્રતિસાદ / સંપર્ક" : "Feedback & Contact"}
+            </Link>
+            <span>•</span>
             <Link to="/about#hyperlink" className="hover:text-white hover:underline">
               {t("ux4g.hyperlinkPolicy")}
             </Link>

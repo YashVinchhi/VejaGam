@@ -5,11 +5,13 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-7.0-blue?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Vite](https://img.shields.io/badge/Vite-8.3-646cff?logo=vite&logoColor=white)](https://vitejs.dev/)
 [![TailwindCSS](https://img.shields.io/badge/TailwindCSS-v4.3-38bdf8?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![Accessibility](https://img.shields.io/badge/WCAG-2.1_AA_Compliant-emerald)](https://www.w3.org/WAI/standards-guidelines/wcag/)
+[![Accessibility](https://img.shields.io/badge/Accessibility-WCAG_2.1_AA_Targeted_(Audit_in_Progress)-blue)](https://www.w3.org/WAI/standards-guidelines/wcag/)
 [![Standards](https://img.shields.io/badge/GIGW-3.0_Design_System-orange)](https://ux4g.gov.in/)
 [![Language](https://img.shields.io/badge/Languages-ગુજરાતી_|_English-blue)](https://www.i18next.com/)
 
-A modern, Gujarati-first, mobile-first, and evidence-driven digital civic platform built for **Vejagam Gram Panchayat** (Rajkot Taluka, Gujarat — adjacent to Atal Sarovar and the 2nd Ring Road). The platform connects rural residents, village leadership, administrative authorities, NGOs, CSR teams, and volunteers through verifiable on-ground proof, real-time public tracking, and civic engagement.
+A modern, Gujarati-first, mobile-first, and evidence-driven digital civic platform built for **Vejagam Gram Panchayat** (Rajkot Taluka, Gujarat — adjacent to Atal Sarovar and the 2nd Ring Road). Operated as a community digital initiative in support of Vejagam Gram Panchayat, the platform connects rural residents, village leadership, administrative authorities, NGOs, CSR teams, and volunteers through verifiable on-ground proof, real-time public tracking, and civic engagement.
+
+> **Note on Compliance**: Built to follow WCAG 2.1 AA and GIGW 3.0 guidelines; audit in progress. This portal is a community-supported initiative and does not assert official government authorship or utilize the State Emblem without statutory authorization.
 
 ---
 
@@ -174,11 +176,11 @@ npm run preview
 
 ## 📜 Compliance & Attribution
 
-* **Design Standard**: Built using the official **UX4G (User Experience for Government)** component architecture and design tokens.
-* **Accessibility**: Complies with **WCAG 2.1 Level AA** and India's **Rights of Persons with Disabilities (RPwD) Act 2016**.
+* **Design Standard**: Built using the **UX4G (User Experience for Government)** component architecture and design tokens.
+* **Accessibility**: Built to follow **WCAG 2.1 Level AA** and India's **Rights of Persons with Disabilities (RPwD) Act 2016**; full audit in progress.
 * **Government Guidelines**: Adheres to **GIGW 3.0** (Guidelines for Indian Government Websites) specifications for security, hyperlinking, copyright, and privacy policies.
-* **Data Protection**: Structured in accordance with India's **Digital Personal Data Protection (DPDP) Act 2023**; citizen phone numbers and private identifiers remain confidential.
+* **Data Protection**: Structured in accordance with India's **Digital Personal Data Protection (DPDP) Act 2023**; citizen phone numbers, geolocation, and identifiers require clear consent and remain confidential.
 
 ---
 
-© 2026 Vejagam Gram Panchayat. Maintained under Panchayati Raj, Government of Gujarat.
+© 2026 Community initiative in support of Vejagam Gram Panchayat. All rights reserved.

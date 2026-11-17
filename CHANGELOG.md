@@ -4,6 +4,23 @@ All notable changes made during this overhaul are documented in this file by Pha
 
 ---
 
+## [Phase 5] - Compliance Checklist (GIGW 3.0, UX4G & Legal Standards)
+### Added & Verified
+- **Dedicated Sitemap Page (`/sitemap`)**:
+  - Implemented comprehensive hierarchical sitemap structuring all citizen services, village stories, collaboration mechanisms, and statutory disclosures.
+- **Screen Reader Access Information (`/about#screen-reader`)**:
+  - Added dedicated assistive technology guide detailing compatibility, access keys, and platforms for NVDA, JAWS, Android TalkBack, and iOS/macOS VoiceOver.
+- **Feedback & Correction Redressal (`/about#feedback`)**:
+  - Anchored citizen feedback and correction submission mechanism with validation and tracking.
+- **Truthful Compliance & Neutral Governance Attribution**:
+  - Replaced unverified certifications with honest disclosure: *"Built to follow WCAG 2.1 AA and GIGW 3.0 guidelines; audit in progress."*
+  - Replaced official state emblems with neutral village emblem (`વે`).
+  - Added explicit community disclaimer: *"Community initiative in support of Vejagam Gram Panchayat."*
+- **Footer Compliance Links**:
+  - Ensured footer houses all mandatory links: Accessibility Statement, Screen Reader Access, Sitemap, Feedback & Contact, RTI Act 2005, Citizen's Charter, Privacy Policy (DPDP Act 2023), Terms of Service, Hyperlinking Policy, Copyright Policy, Legal Disclaimer, Content Owner, Helplines, Office Hours, and Last-Updated timestamp.
+
+---
+
 ## [Phase 4] - "Make Them Stay" (Engagement & Purposeful Navigation)
 ### Added & Enhanced
 - **`<NextStepBanner>`**: Reusable purposeful navigation component guiding visitors at the conclusion of every page to relevant next steps (e.g., from grievance case file to impact ledger, from village story to community help options).
