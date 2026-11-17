@@ -25,11 +25,11 @@ export const Footer: React.FC = () => {
   ];
 
   return (
-    <footer className="bg-[#0a1528] text-slate-300 border-t-2 border-orange-600 pb-24 lg:pb-12">
+    <footer className="bg-[#0b2545] text-slate-200 border-t-3 border-orange-600 pb-24 lg:pb-12">
       {/* 1. Helpline Directory Strip */}
-      <div className="bg-[#070f1e] border-b border-white/10 py-6">
+      <div className="bg-[#07192f] border-b border-white/10 py-5">
         <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-3">
             <div>
               <h3 className="text-white font-extrabold text-sm tracking-wider uppercase flex items-center gap-2">
                 <Phone size={16} className="text-amber-400" aria-hidden="true" />
@@ -42,7 +42,7 @@ export const Footer: React.FC = () => {
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-[11px] font-bold text-emerald-400 bg-emerald-950/80 border border-emerald-800/60 px-3 py-1 rounded-full flex items-center gap-1.5 shadow-2xs">
+              <span className="text-[11px] font-bold text-emerald-400 bg-emerald-950/80 border border-emerald-800/60 px-3 py-1 rounded-md flex items-center gap-1.5 shadow-2xs">
                 <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-ping" />
                 24x7 Emergency Helplines
               </span>
@@ -54,7 +54,7 @@ export const Footer: React.FC = () => {
               <a
                 key={h.number}
                 href={`tel:${h.number}`}
-                className="bg-white/5 hover:bg-white/10 p-3 rounded-2xl border border-white/10 transition-colors group text-left block hover:border-amber-400/50 min-h-[44px]"
+                className="bg-white/5 hover:bg-white/10 p-3 rounded-lg border border-white/10 transition-colors group text-left block hover:border-amber-400/50 min-h-[44px]"
               >
                 <div className="text-base sm:text-xl font-mono font-black text-amber-400 group-hover:text-white transition">
                   {h.number}

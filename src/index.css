@@ -92,15 +92,15 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  min-height: 48px;
-  padding: 0.75rem 1.5rem;
+  min-height: 44px;
+  padding: 0.65rem 1.4rem;
   font-size: 0.875rem;
   font-weight: 700;
-  border-radius: 9999px;
+  border-radius: 8px;
   background: #c2410c;
   color: #ffffff;
   border: 1px solid #9a3412;
-  box-shadow: 0 2px 8px -1px rgba(194, 65, 12, 0.3);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
   transition: all var(--motion-duration-fast, 150ms) var(--motion-easing);
   cursor: pointer;
   user-select: none;
@@ -110,31 +110,30 @@
 .btn-primary:hover,
 .ux4g-btn-primary:hover {
   background: #9a3412;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px -2px rgba(194, 65, 12, 0.45);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
 }
 
 .btn-primary:active,
 .ux4g-btn-primary:active {
-  transform: scale(0.98);
+  transform: translateY(1px);
 }
 
-/* Secondary Button: Clean light surface with prominent 2px border */
+/* Secondary Button: Clean light surface with prominent border */
 .btn-secondary,
 .ux4g-btn-secondary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  min-height: 48px;
-  padding: 0.75rem 1.5rem;
+  min-height: 44px;
+  padding: 0.65rem 1.4rem;
   font-size: 0.875rem;
   font-weight: 700;
-  border-radius: 9999px;
+  border-radius: 8px;
   background: #ffffff;
-  color: #0f172a;
-  border: 2px solid #cbd5e1;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  color: #0b2545;
+  border: 1.5px solid #cbd5e1;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
   transition: all var(--motion-duration-fast, 150ms) var(--motion-easing);
   cursor: pointer;
   user-select: none;
@@ -144,14 +143,13 @@
 .btn-secondary:hover,
 .ux4g-btn-secondary:hover {
   background: #f8fafc;
-  border-color: #94a3b8;
-  color: #020617;
-  transform: translateY(-1px);
+  border-color: #0b2545;
+  color: #0b2545;
 }
 
 .btn-secondary:active,
 .ux4g-btn-secondary:active {
-  transform: scale(0.98);
+  transform: translateY(1px);
 }
 
 /* Ghost Button: Transparent, accessible text, clean hover */
@@ -161,11 +159,11 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  min-height: 48px;
-  padding: 0.75rem 1.25rem;
+  min-height: 44px;
+  padding: 0.65rem 1.25rem;
   font-size: 0.875rem;
   font-weight: 700;
-  border-radius: 9999px;
+  border-radius: 8px;
   background: transparent;
   color: #334155;
   border: 1px solid transparent;
@@ -177,8 +175,8 @@
 
 .btn-ghost:hover,
 .ux4g-btn-ghost:hover {
-  background: rgba(15, 23, 42, 0.06);
-  color: #0f172a;
+  background: rgba(11, 37, 69, 0.06);
+  color: #0b2545;
 }
 
 /* Navy variant (for administrative or dark surfaces) */
@@ -187,23 +185,22 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  min-height: 48px;
-  padding: 0.75rem 1.5rem;
+  min-height: 44px;
+  padding: 0.65rem 1.4rem;
   font-size: 0.875rem;
   font-weight: 700;
-  border-radius: 9999px;
-  background: #0a1528;
+  border-radius: 8px;
+  background: #0b2545;
   color: #ffffff;
-  border: 1px solid #1e293b;
-  box-shadow: 0 2px 8px -1px rgba(10, 21, 40, 0.35);
+  border: 1px solid #06182c;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
   transition: all var(--motion-duration-fast, 150ms) var(--motion-easing);
   cursor: pointer;
   user-select: none;
 }
 
 .btn-navy:hover {
-  background: #14284b;
-  transform: translateY(-1px);
+  background: #133a69;
 }
 
 /* ─────────────────────────────────────────────────────────────
@@ -214,8 +211,8 @@
 .ux4g-card {
   background: #ffffff;
   border: 1px solid #e2e8f0;
-  border-radius: 1rem;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px -2px rgba(15, 23, 42, 0.03);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
   transition: all var(--motion-duration-base, 250ms) var(--motion-easing);
   position: relative;
 }
@@ -223,7 +220,7 @@
 .bento-card:hover,
 .ux4g-card:hover {
   border-color: #cbd5e1;
-  box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08);
 }
 
 /* Tricolor ribbon */

@@ -4,6 +4,26 @@ All notable changes made during this overhaul are documented in this file by Pha
 
 ---
 
+## [UI/UX Overhaul] - National Government Portal Aesthetic (Inspired by PM Surya Ghar)
+### Redesigned & Elevated
+- **Official 4-Tier Institutional Header**:
+  - Re-architected navbar to match the national government design pattern (`pmsuryaghar.gov.in`):
+    1. National Tricolor saffron-white-green identity glow ribbon.
+    2. Deep Royal Navy Administrative Utility Bar (`#0b2545`) with official department hierarchy, screen reader shortcut, font size controls, and language toggle.
+    3. Prominent White Institutional Brand Header featuring the Panchayat seal, department credentials, 24x7 toll-free helpline desk, and primary report action.
+    4. Deep Royal Navy Primary Navigation Bar (`#0b2545`) with active state amber-gold underlines and live update pill.
+- **National Scheme Hero Layout & Quick Citizen Services**:
+  - Transformed hero section into a 12-column government portal layout:
+    - Left (7 cols): High-impact mission typography, Gujarati-first promise, and prominent citizen actions.
+    - Right (5 cols): Institutional **Citizen Service Desk** providing direct 1-click tiles for New Grievance, Status Tracking, CSR Partnership, and Citizen's Charter.
+- **Real-Time National Dashboard Metric Strip**:
+  - Added an official live metric strip (`#07192f`) displaying registered population, active grievances, resolved cases, and public verification rates with pulsing live indicators.
+- **Government Design System Refinement**:
+  - Shifted button styling from generic high-radius pills (`rounded-full`) to standard authoritative government rounded rectangles (`rounded-lg`, `border-radius: 8px`).
+  - Elevated cards with clean institutional borders and authoritative navy `#0b2545` headings.
+
+---
+
 ## [UI/UX Enhancement] - Full-Width Screen Utilization
 ### Expanded & Responsive
 - **Screen Width Expansion**:

@@ -52,11 +52,11 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
   };
 
   return (
-    <div className="bento-card flex flex-col justify-between overflow-hidden group">
-      <div className="p-6">
+    <div className="bg-white rounded-lg border border-slate-200 shadow-sm flex flex-col justify-between overflow-hidden group hover:border-[#0b2545] transition-all">
+      <div className="p-5 sm:p-6">
         {/* Top Header */}
         <div className="flex items-start justify-between gap-3 mb-3">
-          <h3 className="text-base sm:text-lg font-extrabold text-slate-900 leading-snug group-hover:text-blue-900 transition">
+          <h3 className="text-base sm:text-lg font-extrabold text-[#0b2545] leading-snug group-hover:text-orange-700 transition">
             {project.title[lang]}
           </h3>
           <StatusBadge status={project.status} size="sm" />
@@ -71,18 +71,18 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
         <div className="mb-4">
           <div className="flex items-center justify-between text-xs font-bold mb-1.5">
             <span className="text-slate-500">{lang === "gu" ? "પ્રગતિ અને ભંડોળ" : "Execution Progress"}</span>
-            <span className="text-blue-950 font-mono font-extrabold">{project.fundedPercent}%</span>
+            <span className="text-[#0b2545] font-mono font-extrabold">{project.fundedPercent}%</span>
           </div>
           <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-blue-700 to-orange-500 rounded-full transition-all duration-700"
+              className="h-full bg-gradient-to-r from-orange-600 to-amber-500 rounded-full transition-all duration-700"
               style={{ width: `${project.fundedPercent}%` }}
             />
           </div>
         </div>
 
         {/* Metrics Grid */}
-        <div className="grid grid-cols-2 gap-2.5 text-xs mb-2 bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
+        <div className="grid grid-cols-2 gap-2.5 text-xs mb-2 bg-slate-50 p-3 rounded-lg border border-slate-200">
           <div>
             <span className="text-slate-400 block text-[10px] font-bold uppercase">{t("help.peopleHelped")}</span>
             <span className="font-extrabold text-slate-900 text-sm font-mono">
@@ -112,12 +112,12 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
 
       {/* Action Footer */}
       {showActions && (
-        <div className="px-6 pb-6 pt-0 flex items-center justify-between gap-2 border-t border-slate-100 pt-3.5">
+        <div className="px-5 pb-5 pt-3 flex items-center justify-between gap-2 border-t border-slate-100">
           <button
             onClick={handleEndorse}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold transition ${
               endorsed
-                ? "bg-rose-50 text-rose-600 border border-rose-200"
+                ? "bg-rose-50 text-rose-700 border border-rose-200"
                 : "bg-slate-100 hover:bg-slate-200 text-slate-700 border border-transparent"
             }`}
           >
@@ -137,7 +137,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
             {onOpenPack && (
               <button
                 onClick={() => onOpenPack(project)}
-                className="btn-pill bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-xs px-3.5 py-1.5 shadow-2xs"
+                className="btn-secondary text-xs px-3.5 py-1.5 !min-h-[36px]"
               >
                 <FileText size={13} className="mr-1 text-slate-700" />
                 {lang === "gu" ? "પ્રોજેક્ટ પેક" : "Pack"}
@@ -146,7 +146,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
 
             <Link
               to={`/problems/${project.problemId}`}
-              className="btn-pill btn-navy-glow text-xs px-4 py-1.5"
+              className="btn-primary text-xs px-4 py-1.5 !min-h-[36px]"
             >
               <span>{lang === "gu" ? "વિગત" : "Inspect"}</span>
               <ArrowRight size={13} className="ml-1" />

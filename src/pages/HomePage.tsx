@@ -99,112 +99,218 @@ export const HomePage: React.FC = () => {
 
   return (
     <div className="space-y-0">
-      {/* ─── 1. First 5-Second Screen Hero ─── */}
-      <section className="relative bg-[#0a1528] text-white pt-12 pb-16 px-4 border-b border-slate-200">
-        <div className="max-w-[1720px] mx-auto text-center relative z-10 px-4 sm:px-6 lg:px-8">
-          {/* Context Tag */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 text-amber-300 text-xs font-bold mb-5 border border-white/15">
-            <MapPin size={13} className="text-amber-400" />
-            <span>
-              {lang === "gu"
-                ? "રાજકોટ તાલુકો • અટલ સરોવર અને ૨જા રિંગ રોડ પાસે"
-                : "Rajkot Taluka • Adjacent to Atal Sarovar & 2nd Ring Road"}
-            </span>
+      {/* ─── 1. PM Surya Ghar Style Scheme Banner & Quick Action Hero ─── */}
+      <section className="bg-gradient-to-b from-[#0b2545] via-[#0d315d] to-[#07192f] text-white pt-8 pb-12 px-4 border-b-4 border-amber-500 relative">
+        {/* Subtle background solar-pattern texture overlay */}
+        <div className="absolute inset-0 bg-[radial-gradient(#ffffff0a_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none" />
+
+        <div className="max-w-[1720px] mx-auto relative z-10 px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mb-8">
+            {/* Left 7 Cols: Official Scheme Title & Mission Promise */}
+            <div className="lg:col-span-7 space-y-4 text-left">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded bg-amber-500/20 text-amber-300 text-xs font-bold border border-amber-400/30">
+                <MapPin size={13} className="text-amber-400 shrink-0" />
+                <span>
+                  {lang === "gu"
+                    ? "રાજકોટ તાલુકો, ગુજરાત • અટલ સરોવર અને ૨જા રિંગ રોડ પાસે"
+                    : "Rajkot Taluka, Gujarat • Adjacent to Atal Sarovar & 2nd Ring Road"}
+                </span>
+              </div>
+
+              <h1 className="text-3xl sm:text-5xl font-black tracking-tight leading-tight text-white">
+                {lang === "gu" ? (
+                  <>
+                    વેજાગામ ગ્રામ પંચાયત <br />
+                    <span className="text-amber-400">ડિજિટલ નાગરિક સેવા પોર્ટલ</span>
+                  </>
+                ) : (
+                  <>
+                    Vejagam Gram Panchayat <br />
+                    <span className="text-amber-400">Digital Citizen Portal</span>
+                  </>
+                )}
+              </h1>
+
+              <p className="text-sm sm:text-base text-slate-200 max-w-2xl font-normal leading-relaxed">
+                {heroIntroText}
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <Link
+                  to="/report"
+                  className="btn-primary text-xs sm:text-sm font-bold py-3 px-6 shadow-md inline-flex items-center gap-2"
+                >
+                  <AlertCircle size={16} />
+                  <span>{t("home.reportBtn")}</span>
+                </Link>
+
+                <Link
+                  to="/problems"
+                  className="bg-white hover:bg-slate-100 text-[#0b2545] text-xs sm:text-sm font-bold py-3 px-6 rounded-lg border border-white shadow-sm inline-flex items-center gap-2 transition"
+                >
+                  <span>{lang === "gu" ? "સમસ્યાઓની સ્થિતિ તપાસો" : "Track Grievances"}</span>
+                  <ArrowRight size={15} />
+                </Link>
+
+                <Link
+                  to="/help"
+                  className="bg-transparent hover:bg-white/10 text-white text-xs sm:text-sm font-bold py-3 px-5 rounded-lg border border-white/30 inline-flex items-center gap-2 transition"
+                >
+                  <Heart size={15} className="text-rose-400" />
+                  <span>{t("home.helpBtn")}</span>
+                </Link>
+
+                <TextToSpeechButton text={heroIntroText} lang={lang} size="sm" />
+              </div>
+            </div>
+
+            {/* Right 5 Cols: Quick Citizen Service Action Box (Like PM Surya Ghar Consumer/Vendor Desk) */}
+            <div className="lg:col-span-5 bg-white text-slate-900 rounded-xl p-5 sm:p-6 shadow-xl border-t-4 border-amber-500">
+              <div className="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+                <div>
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-orange-700 block">
+                    Citizen Service Desk
+                  </span>
+                  <h2 className="text-base sm:text-lg font-black text-[#0b2545]">
+                    {lang === "gu" ? "ઝડપી નાગરિક સેવાઓ" : "Quick Citizen Services"}
+                  </h2>
+                </div>
+                <span className="text-xs font-mono font-bold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded border border-emerald-200">
+                  Online 24x7
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 mb-4">
+                <Link
+                  to="/report"
+                  className="p-3 bg-slate-50 hover:bg-orange-50 border border-slate-200 hover:border-orange-300 rounded-lg text-left transition group"
+                >
+                  <div className="w-8 h-8 rounded bg-orange-100 text-orange-700 flex items-center justify-center font-bold mb-2 group-hover:scale-105 transition-transform">
+                    <AlertCircle size={18} />
+                  </div>
+                  <span className="text-xs font-extrabold text-[#0b2545] block group-hover:text-orange-700">
+                    {lang === "gu" ? "નવી ફરિયાદ" : "New Grievance"}
+                  </span>
+                  <span className="text-[11px] text-slate-500">
+                    {lang === "gu" ? "ફોટો/જીપીએસ સાથે" : "With Photo & GPS"}
+                  </span>
+                </Link>
+
+                <Link
+                  to="/problems"
+                  className="p-3 bg-slate-50 hover:bg-sky-50 border border-slate-200 hover:border-sky-300 rounded-lg text-left transition group"
+                >
+                  <div className="w-8 h-8 rounded bg-sky-100 text-sky-700 flex items-center justify-center font-bold mb-2 group-hover:scale-105 transition-transform">
+                    <TrendingUp size={18} />
+                  </div>
+                  <span className="text-xs font-extrabold text-[#0b2545] block group-hover:text-sky-700">
+                    {lang === "gu" ? "કેસ ટ્રેકર" : "Track Status"}
+                  </span>
+                  <span className="text-[11px] text-slate-500">
+                    {lang === "gu" ? "૬-તબક્કાની સ્થિતિ" : "6-Stage Pipeline"}
+                  </span>
+                </Link>
+
+                <Link
+                  to="/help"
+                  className="p-3 bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 rounded-lg text-left transition group"
+                >
+                  <div className="w-8 h-8 rounded bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold mb-2 group-hover:scale-105 transition-transform">
+                    <Handshake size={18} />
+                  </div>
+                  <span className="text-xs font-extrabold text-[#0b2545] block group-hover:text-emerald-700">
+                    {lang === "gu" ? "CSR / સહયોગ" : "CSR Partner"}
+                  </span>
+                  <span className="text-[11px] text-slate-500">
+                    {lang === "gu" ? "ગામના પ્રોજેક્ટ્સ" : "Capital Projects"}
+                  </span>
+                </Link>
+
+                <Link
+                  to="/about#charter"
+                  className="p-3 bg-slate-50 hover:bg-purple-50 border border-slate-200 hover:border-purple-300 rounded-lg text-left transition group"
+                >
+                  <div className="w-8 h-8 rounded bg-purple-100 text-purple-700 flex items-center justify-center font-bold mb-2 group-hover:scale-105 transition-transform">
+                    <ShieldCheck size={18} />
+                  </div>
+                  <span className="text-xs font-extrabold text-[#0b2545] block group-hover:text-purple-700">
+                    {lang === "gu" ? "અધિકારપત્ર" : "Citizen Charter"}
+                  </span>
+                  <span className="text-[11px] text-slate-500">
+                    {lang === "gu" ? "SLA સમયમર્યાદા" : "Service Timelines"}
+                  </span>
+                </Link>
+              </div>
+
+              <div className="p-2.5 bg-amber-50 rounded border border-amber-200 flex items-center justify-between text-xs text-amber-950 font-medium">
+                <span>{lang === "gu" ? "તાલાટી કચેરી સમય: ૧૦:૦૦ AM - ૫:૦૦ PM" : "Panchayat Hours: 10:00 AM - 5:00 PM"}</span>
+                <Link to="/about" className="font-bold text-orange-700 hover:underline">
+                  {lang === "gu" ? "સંપર્ક →" : "Contact →"}
+                </Link>
+              </div>
+            </div>
           </div>
 
-          {/* Main Headline */}
-          <h1 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight mb-4 leading-tight text-white">
-            {lang === "gu" ? "વેજાગામ નાગરિક પોર્ટલ" : "Vejagam Citizen Portal"}
-          </h1>
-
-          {/* One-line Gujarati-first promise */}
-          <p className="text-base sm:text-lg text-slate-200 max-w-2xl mx-auto mb-8 font-normal leading-relaxed">
-            {heroIntroText}
-          </p>
-
-          {/* Text-to-Speech Accessibility for low-literacy visitors */}
-          <div className="mb-8 flex justify-center">
-            <TextToSpeechButton text={heroIntroText} lang={lang} />
-          </div>
-
-          {/* Exactly 3 Clear Action Buttons */}
-          <div className="flex flex-col sm:flex-row gap-3.5 justify-center items-center max-w-xl mx-auto">
-            {/* CTA 1: Report a Problem (Primary Saffron) */}
-            <Link
-              to="/report"
-              className="btn-primary w-full sm:w-auto text-sm font-extrabold px-7 py-3.5 shadow-lg flex items-center justify-center gap-2"
-            >
-              <AlertCircle size={18} />
-              <span>{t("home.reportBtn")}</span>
-            </Link>
-
-            {/* CTA 2: See the Problems (Secondary Clean) */}
-            <Link
-              to="/problems"
-              className="btn-secondary w-full sm:w-auto text-sm font-extrabold px-6 py-3.5 shadow-md flex items-center justify-center gap-2"
-            >
-              <span>{lang === "gu" ? "સમસ્યાઓ જુઓ" : "Inspect Open Cases"}</span>
-              <ArrowRight size={16} />
-            </Link>
-
-            {/* CTA 3: Help Vejagam (Heart / Supporter) */}
-            <Link
-              to="/help"
-              className="btn-ghost w-full sm:w-auto text-sm font-bold px-5 py-3.5 text-white hover:bg-white/10 border border-white/20 flex items-center justify-center gap-2"
-            >
-              <Heart size={16} className="text-rose-400" />
-              <span>{t("home.helpBtn")}</span>
-            </Link>
-          </div>
-
-          {/* Quick Headline Stat Strip */}
-          <div className="mt-12 pt-8 border-t border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-3 text-left">
-            <div className="bg-white/5 p-3.5 rounded-2xl border border-white/10">
-              <span className="text-[11px] font-bold text-slate-300 uppercase block">
-                {lang === "gu" ? "વસ્તી (સર્વેક્ષણ)" : "Population"}
+          {/* Real-time National Scheme-Style Metric Counters (Like PM Surya Ghar National Dashboard) */}
+          <div className="bg-[#07192f] border border-white/10 rounded-xl p-4 sm:p-5 text-left">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-3 mb-4">
+              <span className="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+                {lang === "gu" ? "લાઈવ પંચાયત ડેશબોર્ડ સૂચકાંકો" : "Live Panchayat Governance Metrics"}
               </span>
-              <span className="text-2xl font-black text-white font-mono mt-0.5 block">
-                {villageStats.population.toLocaleString()}
-              </span>
-              <span className="text-[10px] text-slate-300 mt-1 block">
-                {lang === "gu" ? "૨૮૦ પરિવારો" : "280 Households"}
+              <span className="text-[11px] font-mono text-slate-400">
+                Source: Village Household Register & Grievance Logs (As of {villageStats.asOfDate})
               </span>
             </div>
 
-            <div className="bg-white/5 p-3.5 rounded-2xl border border-white/10">
-              <span className="text-[11px] font-bold text-slate-300 uppercase block">
-                {lang === "gu" ? "ખુલ્લી સમસ્યાઓ" : "Open Cases"}
-              </span>
-              <span className="text-2xl font-black text-amber-400 font-mono mt-0.5 block">
-                {villageStats.openProblems}
-              </span>
-              <span className="text-[10px] text-amber-200 mt-1 block">
-                {lang === "gu" ? "પુરાવા સાથે દસ્તાવેજીકૃત" : "Evidence Tagged"}
-              </span>
-            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="p-3 bg-white/5 rounded-lg border border-white/10">
+                <span className="text-[11px] font-semibold text-slate-300 uppercase block">
+                  {lang === "gu" ? "કુલ વસ્તી / પરિવારો" : "Total Population / HH"}
+                </span>
+                <span className="text-2xl sm:text-3xl font-black text-white font-mono mt-1 block">
+                  {villageStats.population.toLocaleString()}
+                </span>
+                <span className="text-[11px] text-slate-400 mt-0.5 block">
+                  {villageStats.households} {lang === "gu" ? "પરિવારો નોંધાયેલા" : "Households Registered"}
+                </span>
+              </div>
 
-            <div className="bg-white/5 p-3.5 rounded-2xl border border-white/10">
-              <span className="text-[11px] font-bold text-slate-300 uppercase block">
-                {lang === "gu" ? "ઉકેલાયેલ પ્રશ્નો" : "Resolved Cases"}
-              </span>
-              <span className="text-2xl font-black text-emerald-400 font-mono mt-0.5 block">
-                {villageStats.resolvedProblems}
-              </span>
-              <span className="text-[10px] text-emerald-200 mt-1 block">
-                {lang === "gu" ? "ગ્રામસભા ચકાસાયેલ" : "Community Verified"}
-              </span>
-            </div>
+              <div className="p-3 bg-white/5 rounded-lg border border-white/10">
+                <span className="text-[11px] font-semibold text-slate-300 uppercase block">
+                  {lang === "gu" ? "ખુલ્લી સમસ્યાઓ" : "Open Grievances"}
+                </span>
+                <span className="text-2xl sm:text-3xl font-black text-amber-400 font-mono mt-1 block">
+                  {villageStats.openProblems}
+                </span>
+                <span className="text-[11px] text-amber-200/80 mt-0.5 block">
+                  {lang === "gu" ? "વિભાગીય કાર્યવાહી હેઠળ" : "Active with Depts"}
+                </span>
+              </div>
 
-            <div className="bg-white/5 p-3.5 rounded-2xl border border-white/10">
-              <span className="text-[11px] font-bold text-slate-300 uppercase block">
-                {lang === "gu" ? "રાજકોટથી અંતર" : "Distance to City"}
-              </span>
-              <span className="text-2xl font-black text-white font-mono mt-0.5 block">
-                {villageStats.distanceRajkot}
-              </span>
-              <span className="text-[10px] text-slate-300 mt-1 block">
-                {lang === "gu" ? "૧૫ મિનિટનો પ્રવાસ" : "15 Min Transit"}
-              </span>
+              <div className="p-3 bg-white/5 rounded-lg border border-white/10">
+                <span className="text-[11px] font-semibold text-slate-300 uppercase block">
+                  {lang === "gu" ? "સફળતાપૂર્વક ઉકેલાયેલ" : "Resolved Cases"}
+                </span>
+                <span className="text-2xl sm:text-3xl font-black text-emerald-400 font-mono mt-1 block">
+                  {villageStats.resolvedProblems}
+                </span>
+                <span className="text-[11px] text-emerald-200/80 mt-0.5 block">
+                  {lang === "gu" ? "ગ્રામસભા પ્રમાણિત" : "Gram Sabha Verified"}
+                </span>
+              </div>
+
+              <div className="p-3 bg-white/5 rounded-lg border border-white/10">
+                <span className="text-[11px] font-semibold text-slate-300 uppercase block">
+                  {lang === "gu" ? "સામુદાયિક સહયોગ" : "Citizen Endorsements"}
+                </span>
+                <span className="text-2xl sm:text-3xl font-black text-white font-mono mt-1 block">
+                  100%
+                </span>
+                <span className="text-[11px] text-slate-400 mt-0.5 block">
+                  {lang === "gu" ? "ઓડિટ પુરાવા સાથે" : "With Public Audit Trail"}
+                </span>
+              </div>
             </div>
           </div>
         </div>

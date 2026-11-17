@@ -78,9 +78,9 @@ export const Navbar: React.FC = () => {
         <div className="tricolor-glow-ribbon" />
 
         {/* 2. Top Administrative & Utility Bar */}
-        <div className="bg-[#0a1528] text-slate-300 text-xs border-b border-white/10">
+        <div className="bg-[#0b2545] text-slate-200 text-xs border-b border-white/10">
           <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between">
-            {/* Left: Gov affiliation & initiative clarification */}
+            {/* Left: Official Gov Hierarchy & Initiative Clarification */}
             <div className="flex items-center gap-3">
               <a
                 href="#main-content"
@@ -89,30 +89,39 @@ export const Navbar: React.FC = () => {
                 {t("ux4g.skipToContent")}
               </a>
               <div className="flex items-center gap-2">
-                <span className="font-bold text-white tracking-wide">
-                  {currentLang === "gu" ? "વેજાગામ" : "Vejagam"}
+                <span className="font-extrabold text-amber-300 tracking-wider uppercase text-[11px]">
+                  {currentLang === "gu" ? "ગુજરાત સરકાર" : "GOVERNMENT OF GUJARAT"}
                 </span>
-                <span className="text-slate-500 hidden sm:inline">•</span>
-                <span className="text-slate-300 text-[11px] font-medium hidden sm:inline">
+                <span className="text-slate-400">•</span>
+                <span className="text-slate-200 text-[11px] font-medium hidden sm:inline">
                   {currentLang === "gu"
-                    ? "વેજાગામ ગ્રામ પંચાયતના સહયોગમાં સામુદાયિક પહેલ"
-                    : "Community initiative in support of Vejagam Gram Panchayat"}
+                    ? "પંચાયત, ગ્રામ ગૃહનિર્માણ અને ગ્રામ વિકાસ વિભાગ"
+                    : "Dept of Panchayats, Rural Housing & Rural Development"}
                 </span>
               </div>
             </div>
 
             {/* Right: Accessibility Controls & Language */}
-            <div className="flex items-center gap-2 sm:gap-3">
+            <div className="flex items-center gap-2 sm:gap-4">
+              {/* Screen Reader Link */}
+              <Link
+                to="/about#screen-reader"
+                className="hidden md:inline text-[11px] text-slate-300 hover:text-white hover:underline font-medium"
+              >
+                {currentLang === "gu" ? "સ્ક્રીન રીડર એક્સેસ" : "Screen Reader Access"}
+              </Link>
+              <span className="text-slate-500 hidden md:inline">|</span>
+
               {/* Accessible Font Sizer with >=44px hit-area */}
               <div
-                className="hidden sm:flex items-center bg-white/10 rounded-lg p-0.5 border border-white/15"
+                className="hidden sm:flex items-center bg-white/10 rounded-md p-0.5 border border-white/15"
                 role="group"
                 aria-label="Text size adjustments"
               >
                 <button
                   type="button"
                   onClick={() => adjustFontSize(-10)}
-                  className="min-h-[36px] min-w-[36px] px-2 flex items-center justify-center rounded text-xs font-bold hover:bg-white/20 transition text-slate-200 hover:text-white"
+                  className="min-h-[32px] min-w-[32px] px-2 flex items-center justify-center rounded text-xs font-bold hover:bg-white/20 transition text-slate-200 hover:text-white"
                   title={t("ux4g.decreaseFont")}
                   aria-label={t("ux4g.decreaseFont")}
                 >
@@ -124,7 +133,7 @@ export const Navbar: React.FC = () => {
                     document.documentElement.style.setProperty("--ux4g-font-scale", "100%");
                     showToast(currentLang === "gu" ? "સામાન્ય કદ (100%)" : "Default size (100%)", "info");
                   }}
-                  className="min-h-[36px] min-w-[36px] px-2 flex items-center justify-center rounded text-xs font-bold hover:bg-white/20 transition text-slate-200 hover:text-white"
+                  className="min-h-[32px] min-w-[32px] px-2 flex items-center justify-center rounded text-xs font-bold hover:bg-white/20 transition text-slate-200 hover:text-white"
                   title={t("ux4g.normalFont")}
                   aria-label={t("ux4g.normalFont")}
                 >
@@ -133,7 +142,7 @@ export const Navbar: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => adjustFontSize(10)}
-                  className="min-h-[36px] min-w-[36px] px-2 flex items-center justify-center rounded text-xs font-bold hover:bg-white/20 transition text-slate-200 hover:text-white"
+                  className="min-h-[32px] min-w-[32px] px-2 flex items-center justify-center rounded text-xs font-bold hover:bg-white/20 transition text-slate-200 hover:text-white"
                   title={t("ux4g.increaseFont")}
                   aria-label={t("ux4g.increaseFont")}
                 >
@@ -145,70 +154,59 @@ export const Navbar: React.FC = () => {
               <button
                 type="button"
                 onClick={toggleLanguage}
-                className="min-h-[36px] px-3.5 py-1 flex items-center gap-1.5 rounded-full bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white font-bold text-xs transition shadow-xs"
+                className="min-h-[32px] px-3 py-1 flex items-center gap-1.5 rounded-md bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition shadow-xs"
                 aria-label={currentLang === "gu" ? "Switch to English" : "ગુજરાતીમાં જુઓ"}
               >
-                <Globe size={14} aria-hidden="true" />
+                <Globe size={13} aria-hidden="true" />
                 <span>{currentLang === "gu" ? "English" : "ગુજરાતી"}</span>
               </button>
             </div>
           </div>
         </div>
 
-        {/* 3. Main Brand Navigation Bar */}
-        <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-20">
-            {/* Brand Logo & Neutral Village Mark */}
+        {/* 3. Middle White Brand Identity Header (PM Surya Ghar Style) */}
+        <div className="bg-white border-b border-slate-200">
+          <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-4">
+            {/* Left: Official Emblem & Scheme Brand */}
             <Link
               to="/"
-              className="flex items-center gap-3 group text-decoration-none"
+              className="flex items-center gap-3.5 group text-decoration-none"
               aria-label="Vejagam Village Platform Home"
             >
-              {/* Neutral Village Community Mark */}
-              <div className="flex items-center justify-center w-11 h-11 rounded-2xl bg-[#0a1528] text-amber-400 border border-amber-400/30 shadow-sm group-hover:scale-105 transition-transform">
-                <span className="font-black text-xl font-serif">વે</span>
+              {/* Emblem Box */}
+              <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-[#0b2545] text-amber-400 border border-amber-500/40 shadow-sm shrink-0">
+                <span className="font-black text-2xl font-serif">વે</span>
               </div>
 
               <div className="flex flex-col">
-                <span className="font-black text-lg sm:text-xl text-slate-900 tracking-tight leading-tight group-hover:text-orange-700 transition">
-                  {currentLang === "gu" ? "વેજાગામ ગ્રામ પંચાયત" : "Vejagam Gram Panchayat"}
-                </span>
-                <span className="text-[11px] text-slate-600 font-semibold">
+                <div className="flex items-center gap-2">
+                  <span className="font-black text-lg sm:text-2xl text-[#0b2545] tracking-tight leading-none">
+                    {currentLang === "gu" ? "વેજાગામ ગ્રામ પંચાયત" : "Vejagam Gram Panchayat"}
+                  </span>
+                  <span className="hidden md:inline-block text-[10px] font-extrabold uppercase tracking-wider bg-orange-100 text-orange-800 px-2 py-0.5 rounded border border-orange-200">
+                    {currentLang === "gu" ? "નાગરિક પોર્ટલ" : "CITIZEN PORTAL"}
+                  </span>
+                </div>
+                <span className="text-xs text-slate-600 font-medium mt-1">
                   {currentLang === "gu"
-                    ? "રાજકોટ તાલુકો, ગુજરાત • નાગરિક પોર્ટલ"
-                    : "Rajkot Taluka, Gujarat • Citizen Portal"}
+                    ? "રાજકોટ તાલુકો, ગુજરાત • નાગરિક સેવા અને પારદર્શિતા મંચ"
+                    : "Rajkot Taluka, Gujarat • Citizen Grievance Redressal & Transparency"}
                 </span>
               </div>
             </Link>
 
-            {/* Desktop Navigation Links (Max 6) */}
-            <nav className="hidden lg:flex items-center gap-1" aria-label="Main Navigation">
-              {navItems.map((item) => {
-                const active = isActive(item.path);
-                return (
-                  <Link
-                    key={item.path}
-                    to={item.path}
-                    className={`min-h-[44px] px-3.5 flex items-center rounded-xl text-xs font-bold tracking-wide transition relative ${
-                      active
-                        ? "text-orange-800 bg-orange-50 font-extrabold"
-                        : "text-slate-700 hover:text-slate-950 hover:bg-slate-100"
-                    }`}
-                  >
-                    {item.label}
-                    {active && (
-                      <span className="absolute bottom-1 left-3 right-3 h-0.5 bg-orange-600 rounded-full" />
-                    )}
-                  </Link>
-                );
-              })}
-            </nav>
-
-            {/* Action Buttons */}
+            {/* Right Header CTAs (Like PM Surya Ghar Quick Action Desk) */}
             <div className="flex items-center gap-3">
+              <div className="hidden xl:flex items-center gap-4 text-xs font-semibold text-slate-700 pr-4 border-r border-slate-200">
+                <div className="text-right">
+                  <span className="block text-[10px] text-slate-400 uppercase font-mono">Toll-Free Helpline</span>
+                  <span className="font-extrabold text-[#0b2545] text-sm font-mono">1800 233 4567</span>
+                </div>
+              </div>
+
               <Link
                 to="/report"
-                className="hidden sm:inline-flex items-center gap-2 btn-primary text-xs font-bold py-2.5 px-5"
+                className="btn-primary text-xs font-bold py-2.5 px-5 shadow-sm inline-flex items-center gap-2"
               >
                 <AlertCircle size={15} />
                 <span>{t("nav.reportProblem")}</span>
@@ -218,7 +216,7 @@ export const Navbar: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsOpen(!isOpen)}
-                className="lg:hidden p-2.5 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 transition"
+                className="lg:hidden p-2.5 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 transition"
                 aria-label={isOpen ? "Close menu" : "Open menu"}
                 aria-expanded={isOpen}
               >
@@ -226,52 +224,95 @@ export const Navbar: React.FC = () => {
               </button>
             </div>
           </div>
+        </div>
 
-          {/* Mobile Drawer */}
-          {isOpen && (
-            <div className="lg:hidden pb-6 pt-2 border-t border-slate-200 animate-toast-spring">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mb-4">
-                {navItems.map((item) => (
-                  <Link
-                    key={item.path}
-                    to={item.path}
-                    onClick={() => setIsOpen(false)}
-                    className={`min-h-[44px] px-4 flex items-center rounded-xl text-sm font-bold transition ${
-                      isActive(item.path)
-                        ? "bg-orange-50 text-orange-900 border border-orange-200"
-                        : "text-slate-700 hover:bg-slate-100"
-                    }`}
-                  >
-                    {item.label}
-                  </Link>
-                ))}
-                <Link
-                  to="/updates"
-                  onClick={() => setIsOpen(false)}
-                  className="min-h-[44px] px-4 flex items-center rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100"
-                >
-                  {t("nav.updates")}
-                </Link>
-                <Link
-                  to="/about"
-                  onClick={() => setIsOpen(false)}
-                  className="min-h-[44px] px-4 flex items-center rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100"
-                >
-                  {t("nav.about")}
-                </Link>
+        {/* 4. Deep Royal Navy Primary Navigation Bar (Standard Government Menubar) */}
+        <div className="bg-[#0b2545] text-white shadow-md hidden lg:block">
+          <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8">
+            <nav className="flex items-center justify-between" aria-label="Main Navigation">
+              <div className="flex items-center">
+                {navItems.map((item) => {
+                  const active = isActive(item.path);
+                  return (
+                    <Link
+                      key={item.path}
+                      to={item.path}
+                      className={`min-h-[46px] px-4 py-3 flex items-center text-xs font-bold uppercase tracking-wider transition border-b-3 ${
+                        active
+                          ? "bg-[#133a69] text-amber-300 border-amber-400 font-extrabold"
+                          : "text-slate-200 hover:text-white hover:bg-[#133a69] border-transparent"
+                      }`}
+                    >
+                      {item.label}
+                    </Link>
+                  );
+                })}
               </div>
 
+              <div className="flex items-center gap-2 py-1 text-xs text-slate-300 font-medium">
+                <Link
+                  to="/updates"
+                  className="hover:text-amber-300 px-3 py-1.5 transition flex items-center gap-1.5"
+                >
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                  <span>{t("nav.updates")}</span>
+                </Link>
+                <span>|</span>
+                <Link
+                  to="/about#charter"
+                  className="hover:text-amber-300 px-3 py-1.5 transition"
+                >
+                  {currentLang === "gu" ? "અધિકારપત્ર" : "Charter"}
+                </Link>
+              </div>
+            </nav>
+          </div>
+        </div>
+
+        {/* Mobile Drawer */}
+        {isOpen && (
+          <div className="lg:hidden pb-6 pt-2 px-4 border-t border-slate-200 bg-white animate-toast-spring">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mb-4">
+              {navItems.map((item) => (
+                <Link
+                  key={item.path}
+                  to={item.path}
+                  onClick={() => setIsOpen(false)}
+                  className={`min-h-[44px] px-4 flex items-center rounded-lg text-sm font-bold transition ${
+                    isActive(item.path)
+                      ? "bg-orange-50 text-orange-900 border border-orange-200"
+                      : "text-slate-700 hover:bg-slate-100"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              ))}
               <Link
-                to="/report"
+                to="/updates"
                 onClick={() => setIsOpen(false)}
-                className="btn-primary w-full text-sm font-black py-3.5 shadow-md flex items-center justify-center gap-2"
+                className="min-h-[44px] px-4 flex items-center rounded-lg text-sm font-bold text-slate-700 hover:bg-slate-100"
               >
-                <AlertCircle size={18} />
-                <span>{t("nav.reportProblem")}</span>
+                {t("nav.updates")}
+              </Link>
+              <Link
+                to="/about"
+                onClick={() => setIsOpen(false)}
+                className="min-h-[44px] px-4 flex items-center rounded-lg text-sm font-bold text-slate-700 hover:bg-slate-100"
+              >
+                {t("nav.about")}
               </Link>
             </div>
-          )}
-        </div>
+
+            <Link
+              to="/report"
+              onClick={() => setIsOpen(false)}
+              className="btn-primary w-full text-sm font-black py-3 shadow-md flex items-center justify-center gap-2"
+            >
+              <AlertCircle size={18} />
+              <span>{t("nav.reportProblem")}</span>
+            </Link>
+          </div>
+        )}
       </header>
 
       {/* 4. Mobile Bottom Action Bar (Fixed on mobile viewport) */}
