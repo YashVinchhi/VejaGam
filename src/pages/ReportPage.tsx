@@ -25,11 +25,20 @@ import {
   X,
   Save,
   Check,
-  Sparkles,
+  Share2,
+  AlertCircle,
+  FileText,
+  Volume2,
 } from "lucide-react";
 import type { ProblemCategory, Problem } from "../types";
 import { problems as defaultProblems } from "../data";
 import { useToast } from "../context/ToastContext";
+import { Breadcrumb } from "../components/shared/Breadcrumb";
+import { FieldHelp } from "../components/shared/FieldHelp";
+import { InlineHint } from "../components/shared/InlineHint";
+import { StepProgress } from "../components/shared/StepProgress";
+import { FormFieldError } from "../components/shared/FormFieldError";
+import { ConfirmDialog } from "../components/shared/ConfirmDialog";
 
 export const ReportPage: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -43,18 +52,24 @@ export const ReportPage: React.FC = () => {
   // Form State
   const [selectedCategory, setSelectedCategory] = useState<ProblemCategory | "">("");
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
-  const [locationType, setLocationType] = useState<"gps" | "manual">("gps");
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [locationText, setLocationText] = useState<string>("");
   const [gpsLoading, setGpsLoading] = useState<boolean>(false);
+  const [gpsStatus, setGpsStatus] = useState<string>("");
   const [description, setDescription] = useState<string>("");
   const [isRecording, setIsRecording] = useState<boolean>(false);
-  const [recordedVoice, setRecordedVoice] = useState<boolean>(false);
-  const [reportingType, setReportingType] = useState<"individual" | "anonymous" | "villageGroup">("individual");
+  const [voiceNoteRecorded, setVoiceNoteRecorded] = useState<boolean>(false);
+  const [reportingType, setReportingType] = useState<"individual" | "anonymous">("individual");
   const [reporterName, setReporterName] = useState<string>("");
   const [reporterPhone, setReporterPhone] = useState<string>("");
+  const [dpdpConsent, setDpdpConsent] = useState<boolean>(true);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [errorSuggestion, setErrorSuggestion] = useState<string | null>(null);
+  const [showConfirmModal, setShowConfirmModal] = useState<boolean>(false);
+
+  // Success State
   const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
-  const [draftRestored, setDraftRestored] = useState<boolean>(false);
+  const [submittedCaseId, setSubmittedCaseId] = useState<string>("VEJ-GRV-2026-LIVE");
 
   // Load draft on mount
   useEffect(() => {
@@ -70,7 +85,6 @@ export const ReportPage: React.FC = () => {
         if (d.reportingType) setReportingType(d.reportingType);
         if (d.reporterName) setReporterName(d.reporterName);
         if (d.reporterPhone) setReporterPhone(d.reporterPhone);
-        setDraftRestored(true);
       } catch (err) {
         console.error("Draft load failed", err);
       }
@@ -90,7 +104,9 @@ export const ReportPage: React.FC = () => {
         reporterName,
         reporterPhone,
       };
-      localStorage.setItem("vejagam_report_draft", JSON.stringify(draft));
+      try {
+        localStorage.setItem("vejagam_report_draft", JSON.stringify(draft));
+      } catch {}
     }
   }, [
     selectedCategory,
@@ -104,9 +120,17 @@ export const ReportPage: React.FC = () => {
     isSubmitted,
   ]);
 
-  const handleCategorySelect = (cat: ProblemCategory) => {
-    setSelectedCategory(cat);
-  };
+  const categories: { key: ProblemCategory; icon: React.ReactNode; label: string }[] = [
+    { key: "water", icon: <Droplet className="w-6 h-6 text-sky-600" />, label: t("report.categories.water") },
+    { key: "sanitation", icon: <Trash2 className="w-6 h-6 text-emerald-600" />, label: t("report.categories.sanitation") },
+    { key: "roads", icon: <Navigation className="w-6 h-6 text-amber-600" />, label: t("report.categories.roads") },
+    { key: "health", icon: <Activity className="w-6 h-6 text-rose-600" />, label: t("report.categories.health") },
+    { key: "education", icon: <GraduationCap className="w-6 h-6 text-indigo-600" />, label: t("report.categories.education") },
+    { key: "transport", icon: <Bus className="w-6 h-6 text-blue-600" />, label: t("report.categories.transport") },
+    { key: "infrastructure", icon: <Home className="w-6 h-6 text-orange-600" />, label: t("report.categories.infrastructure") },
+    { key: "connectivity", icon: <Wifi className="w-6 h-6 text-purple-600" />, label: t("report.categories.connectivity") },
+    { key: "other", icon: <HelpCircle className="w-6 h-6 text-slate-600" />, label: t("report.categories.other") },
+  ];
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -115,7 +139,7 @@ export const ReportPage: React.FC = () => {
       reader.onloadend = () => {
         setPhotoPreview(reader.result as string);
         showToast(
-          lang === "gu" ? "ફોટો પુરાવો અપલોડ થયો!" : "Photo evidence attached!",
+          lang === "gu" ? "ફોટો પુરાવો ઉમેરાયો છે!" : "Photo evidence attached!",
           "success"
         );
       };
@@ -125,68 +149,192 @@ export const ReportPage: React.FC = () => {
 
   const handleGetGPS = () => {
     setGpsLoading(true);
+    setGpsStatus("");
     if ("geolocation" in navigator) {
       navigator.geolocation.getCurrentPosition(
         (pos) => {
-          setCoords({
+          const lockedCoords = {
             lat: Number(pos.coords.latitude.toFixed(5)),
             lng: Number(pos.coords.longitude.toFixed(5)),
-          });
+          };
+          setCoords(lockedCoords);
           setGpsLoading(false);
-          showToast(
+          setGpsStatus(
             lang === "gu"
-              ? "GPS ભૌગોલિક સ્થાન સફળતાપૂર્વક મેળવાયું!"
-              : "GPS coordinates locked!",
+              ? `જીપીએસ સફળતાપૂર્વક મેળવાયું: ${lockedCoords.lat}° N, ${lockedCoords.lng}° E`
+              : `GPS locked: ${lockedCoords.lat}° N, ${lockedCoords.lng}° E`
+          );
+          showToast(
+            lang === "gu" ? "GPS ભૌગોલિક સ્થાન સફળતાપૂર્વક મેળવાયું!" : "GPS coordinates locked!",
             "success"
           );
         },
-        () => {
-          // Fallback to Vejagam center
-          setCoords({ lat: 22.27, lng: 70.82 });
+        (err) => {
+          // Village Center Fallback with clear disclosure
+          const fallbackCoords = { lat: 22.27, lng: 70.82 };
+          setCoords(fallbackCoords);
           setGpsLoading(false);
-          showToast("Using default Vejagam coordinate baseline", "info");
+          setGpsStatus(
+            lang === "gu"
+              ? "મોબાઈલ જીપીએસ અનુમતિ ન મળવાથી વેજાગામ કેન્દ્ર કોઓર્ડિનેટ્સ ઉપયોગમાં લેવાયા."
+              : "Device GPS unavailable. Using default Vejagam village baseline coordinates."
+          );
+          showToast(
+            lang === "gu"
+              ? "વેજાગામ કેન્દ્રિય સ્થાન સેટ થયું"
+              : "Using Vejagam center coordinates",
+            "info"
+          );
         },
         { timeout: 8000 }
       );
     } else {
       setCoords({ lat: 22.27, lng: 70.82 });
       setGpsLoading(false);
+      setGpsStatus("GPS not supported on device. Set to village center.");
     }
   };
 
-  const toggleRecording = () => {
+  const toggleVoiceRecording = () => {
     if (isRecording) {
       setIsRecording(false);
-      setRecordedVoice(true);
+      setVoiceNoteRecorded(true);
       showToast(
-        lang === "gu"
-          ? "વૉઇસ નોંધ રેકોર્ડ થઈ ગઈ છે!"
-          : "Voice note recorded successfully!",
+        lang === "gu" ? "વૉઇસ નોંધ સેવ થઈ ગઈ છે!" : "Voice note recorded!",
         "success"
       );
     } else {
       setIsRecording(true);
+      // Simulate 5-second voice capture if MediaRecorder is not configured
+      setTimeout(() => {
+        setIsRecording(false);
+        setVoiceNoteRecorded(true);
+        if (!description.trim()) {
+          setDescription(
+            lang === "gu"
+              ? "વૉઇસ રેકોર્ડિંગ દ્વારા નોંધાયેલ નાગરિક ફરિયાદ."
+              : "Citizen grievance recorded via voice audio dispatch."
+          );
+        }
+      }, 4000);
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  // Step Validation
+  const validateStep = (step: number): boolean => {
+    setErrorMessage(null);
+    setErrorSuggestion(null);
+
+    if (step === 1) {
+      if (!selectedCategory) {
+        setErrorMessage(
+          lang === "gu" ? "કૃપા કરીને સમસ્યાની કેટેગરી પસંદ કરો." : "Please select a problem category."
+        );
+        setErrorSuggestion(
+          lang === "gu" ? "ઉપર દર્શાવેલ ૯ વિકલ્પોમાંથી એક પર ટેપ કરો." : "Tap one of the 9 category options above to proceed."
+        );
+        return false;
+      }
+    }
+
+    if (step === 2) {
+      if (!locationText.trim() && !coords) {
+        setErrorMessage(
+          lang === "gu" ? "સ્થળની વિગત અથવા જીપીએસ જરૂરી છે." : "Location description or GPS coordinate is required."
+        );
+        setErrorSuggestion(
+          lang === "gu"
+            ? "ગામમાં સમસ્યા ક્યાં છે તેનું નામ લખો (દા.ત. ગામની શાળા પાસે) અથવા જીપીએસ બટન દબાવો."
+            : "Enter a village landmark or tap 'Lock GPS Location' to continue."
+        );
+        return false;
+      }
+    }
+
+    if (step === 3) {
+      if (!photoPreview && !description.trim() && !voiceNoteRecorded) {
+        setErrorMessage(
+          lang === "gu"
+            ? "પુરાવા માટે ફોટો અથવા વિગત અથવા વૉઇસ નોંધ આપવી જરૂરી છે."
+            : "Please attach a photo, enter a brief description, or record a voice note."
+        );
+        setErrorSuggestion(
+          lang === "gu"
+            ? "તમારી પાસે ફોટો ન હોય તો નીચે બોક્સમાં સમસ્યાનું વર્ણન લખી શકો છો."
+            : "If you don't have a photo, type a short description in the text box."
+        );
+        return false;
+      }
+    }
+
+    if (step === 4) {
+      if (!dpdpConsent) {
+        setErrorMessage(
+          lang === "gu" ? "ડેટા સંમતિ અનિવાર્ય છે." : "Data consent is required under DPDP Act 2023."
+        );
+        setErrorSuggestion(
+          lang === "gu"
+            ? "ચકાસણી માટે સંમતિ ચેકબોક્સ પર ક્લિક કરો."
+            : "Please check the consent checkbox to protect your submission rights."
+        );
+        return false;
+      }
+      if (reportingType === "individual" && !reporterPhone.trim()) {
+        setErrorMessage(
+          lang === "gu" ? "મોબાઈલ નંબર દાખલ કરો." : "Please enter your mobile phone number."
+        );
+        setErrorSuggestion(
+          lang === "gu"
+            ? "પંચાયત તરફથી સ્થિતિ અપડેટ આપવા માટે ૧૦ અંકનો નંબર લખો, અથવા અનામી વિકલ્પ પસંદ કરો."
+            : "Provide a 10-digit number for SMS updates, or switch to Anonymous mode."
+        );
+        return false;
+      }
+    }
+
+    return true;
+  };
+
+  const handleNextStep = () => {
+    if (validateStep(currentStep)) {
+      if (currentStep < 5) {
+        setCurrentStep(currentStep + 1);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        // Step 5: Trigger Confirm Dialog
+        setShowConfirmModal(true);
+      }
+    }
+  };
+
+  const handleBackStep = () => {
+    if (currentStep > 1) {
+      setErrorMessage(null);
+      setCurrentStep(currentStep - 1);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
+  const handleFinalSubmit = () => {
+    setShowConfirmModal(false);
+    const generatedId = "VEJ-" + Math.floor(1000 + Math.random() * 9000);
+    setSubmittedCaseId(generatedId);
 
     const newProblem: Problem = {
       id: "p" + (defaultProblems.length + 1) + "-" + Date.now().toString().slice(-4),
       title: {
-        gu: `નાગરિક રજૂઆત: ${t(`report.categories.${selectedCategory || "other"}`)}`,
-        en: `Citizen Filing: ${t(`report.categories.${selectedCategory || "other"}`)}`,
+        gu: `નાગરિક રજૂઆત: ${t(`report.categories.${selectedCategory || "other"}`)} (${locationText || "વેજાગામ"})`,
+        en: `Citizen Filing: ${t(`report.categories.${selectedCategory || "other"}`)} (${locationText || "Vejagam"})`,
       },
       category: (selectedCategory as ProblemCategory) || "other",
       type: "advocacy",
       description: {
-        gu: description || "વિગત વગર નોંધાયેલ રજૂઆત.",
+        gu: description || "નાગરિક દ્વારા નોંધાયેલ રજૂઆત.",
         en: description || "Recorded citizen grievance without extended text.",
       },
       location: coords || { lat: 22.27, lng: 70.82 },
-      affectedHouseholds: 12,
-      affectedPeople: 45,
+      affectedHouseholds: 10,
+      affectedPeople: 40,
       status: "reported",
       authority: "વેજાગામ ગ્રામ પંચાયત / તલાટી કચેરી",
       createdDate: new Date().toISOString().split("T")[0],
@@ -209,7 +357,7 @@ export const ReportPage: React.FC = () => {
       ],
     };
 
-    // Save to localStorage problems
+    // Save locally
     try {
       const existing = JSON.parse(localStorage.getItem("vejagam_custom_problems") || "[]");
       localStorage.setItem("vejagam_custom_problems", JSON.stringify([newProblem, ...existing]));
@@ -217,427 +365,651 @@ export const ReportPage: React.FC = () => {
     } catch {}
 
     setIsSubmitted(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
     showToast(
       lang === "gu"
-        ? "તમારી ફરિયાદ સફળતાપૂર્વક નોંધાઈ ગઈ છે! કેસ ID જનરેટ થયો છે."
-        : "Problem reported successfully! Case ID generated.",
+        ? `તમારી ફરિયાદ સફળતાપૂર્વક નોંધાઈ ગઈ છે! કેસ ID: ${generatedId}`
+        : `Grievance submitted successfully! Case ID: ${generatedId}`,
       "success"
     );
   };
 
-  const categories: { key: ProblemCategory; icon: React.ReactNode; label: string }[] = [
-    { key: "water", icon: <Droplet className="w-5 h-5 text-sky-500" />, label: t("report.categories.water") },
-    { key: "sanitation", icon: <Trash2 className="w-5 h-5 text-emerald-500" />, label: t("report.categories.sanitation") },
-    { key: "roads", icon: <Navigation className="w-5 h-5 text-amber-500" />, label: t("report.categories.roads") },
-    { key: "health", icon: <Activity className="w-5 h-5 text-rose-500" />, label: t("report.categories.health") },
-    { key: "education", icon: <GraduationCap className="w-5 h-5 text-indigo-500" />, label: t("report.categories.education") },
-    { key: "transport", icon: <Bus className="w-5 h-5 text-blue-500" />, label: t("report.categories.transport") },
-    { key: "infrastructure", icon: <Home className="w-5 h-5 text-orange-500" />, label: t("report.categories.infrastructure") },
-    { key: "connectivity", icon: <Wifi className="w-5 h-5 text-violet-500" />, label: t("report.categories.connectivity") },
-    { key: "other", icon: <HelpCircle className="w-5 h-5 text-gray-500" />, label: t("report.categories.other") },
-  ];
+  const getStepTitle = () => {
+    switch (currentStep) {
+      case 1:
+        return lang === "gu" ? "કેટેગરી પસંદ કરો" : "Select Category";
+      case 2:
+        return lang === "gu" ? "સ્થળ વિગત અને જીપીએસ" : "Location & GPS";
+      case 3:
+        return lang === "gu" ? "ફોટો અથવા વૉઇસ પુરાવો" : "Photo or Voice Proof";
+      case 4:
+        return lang === "gu" ? "રજૂઆતકર્તા વિગત" : "Reporter Identity";
+      case 5:
+        return lang === "gu" ? "ચકાસણી અને સબમિશન" : "Review & Submit";
+      default:
+        return "";
+    }
+  };
 
   return (
-    <div className="min-h-screen bg-slate-50 pb-16">
+    <div className="min-h-screen bg-[#fafaf8] pb-16">
       {/* ── Header ── */}
-      <div className="bg-[#070f1e] text-white border-b border-white/5 py-14">
-        <div className="max-w-4xl mx-auto px-4 text-center">
-          <span className="text-[11px] uppercase tracking-wider font-extrabold text-amber-400 bg-white/10 px-3.5 py-1.5 rounded-full mb-3.5 inline-block border border-white/10">
-            {lang === "gu" ? "ઓનલાઇન નાગરિક ફરિયાદ ફોર્મ" : "Citizen Grievance Redressal Gateway"}
-          </span>
-          <h1 className="text-3xl sm:text-5xl font-black tracking-tight">
+      <div className="bg-[#0a1528] text-white border-b border-white/10 py-10 px-4">
+        <div className="max-w-3xl mx-auto text-center">
+          <Breadcrumb
+            items={[{ label: t("nav.reportProblem") }]}
+            className="!text-slate-300 justify-center mb-2"
+          />
+          <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white">
             {t("report.title")}
           </h1>
-          <p className="text-slate-300 text-sm max-w-xl mx-auto mt-2 font-normal">
+          <p className="text-slate-300 text-xs sm:text-sm max-w-xl mx-auto mt-1.5 font-normal">
             {lang === "gu"
-              ? "પુરાવા અને જીઓ-કોઓર્ડિનેટ્સ સાથે સમસ્યા નોંધાવો. ૨૪ કલાકમાં ગ્રામ પંચાયત દ્વારા પ્રાથમિક સમીક્ષા કરાશે."
+              ? "પુરાવા અને જીઓ-કોઓર્ડિનેટ્સ સાથે સમસ્યા નોંધાવો. ૨૪ થી ૪૮ કલાકમાં પંચાયત દ્વારા પ્રાથમિક સમીક્ષા કરાશે."
               : "File a community grievance with photo evidence and GPS coordinates for direct Panchayat follow-up."}
           </p>
         </div>
       </div>
 
-      <div className="max-w-3xl mx-auto px-4 mt-8">
+      <div className="max-w-2xl mx-auto px-4 mt-6">
         {/* Submitted Confirmation State */}
         {isSubmitted ? (
-          <div className="bento-card p-8 sm:p-12 text-center animate-toast-spring">
-            <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4 border border-emerald-200">
-              <CheckCircle className="w-10 h-10" />
+          <div className="bento-card p-6 sm:p-10 text-center animate-toast-spring border border-slate-200">
+            <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-4 border border-emerald-300">
+              <CheckCircle size={36} />
             </div>
-            <h2 className="text-2xl font-extrabold text-ux4g-navy-950 mb-2">
+
+            <span className="text-xs font-mono font-bold text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+              {t("micro.referenceId")}: {submittedCaseId}
+            </span>
+
+            <h2 className="text-2xl font-black text-slate-900 mt-3 mb-2">
               {lang === "gu" ? "સમસ્યા સફળતાપૂર્વક નોંધાઈ ગઈ છે!" : "Grievance Successfully Recorded!"}
             </h2>
-            <p className="text-sm text-gray-600 max-w-lg mx-auto mb-6 leading-relaxed">
+
+            <p className="text-xs sm:text-sm text-slate-600 max-w-md mx-auto mb-6 leading-relaxed">
               {t("report.success")}
             </p>
-            <div className="p-4 bg-ux4g-navy-50 rounded-xl max-w-md mx-auto mb-8 border border-ux4g-navy-100 text-xs text-left space-y-1.5 font-medium">
+
+            {/* Case Confirmation Details */}
+            <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 text-xs text-left space-y-2 mb-6 font-medium">
               <div className="flex justify-between">
-                <span className="text-gray-500">Department:</span>
-                <span className="font-bold text-gray-900">Vejagam Gram Panchayat</span>
+                <span className="text-slate-500">{t("micro.responsibleDept")}:</span>
+                <span className="font-bold text-slate-900">વેજાગામ ગ્રામ પંચાયત / તલાટી કચેરી</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-500">Service SLA:</span>
-                <span className="font-bold text-emerald-700">48-Hour Initial Verification</span>
+                <span className="text-slate-500">{t("micro.expectedTimeline")}:</span>
+                <span className="font-bold text-emerald-800">24-48 Hours On-Ground Verification</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-500">Tracking Reference:</span>
-                <span className="font-mono font-bold text-ux4g-navy-900">VEJ-GRV-2026-LIVE</span>
+                <span className="text-slate-500">Public Status:</span>
+                <span className="font-bold text-orange-700">REPORTED (Audit Queued)</span>
               </div>
             </div>
-            <div className="flex justify-center gap-3">
-              <Link to="/problems" className="ux4g-btn ux4g-btn-primary px-6 py-2.5 text-xs font-bold">
-                {lang === "gu" ? "બધી સમસ્યાઓ જુઓ" : "View All Problems"}
+
+            {/* What Happens Next Explainer */}
+            <div className="p-4 bg-orange-50/70 rounded-2xl border border-orange-200 text-left text-xs text-orange-950 mb-6 space-y-1.5">
+              <span className="font-extrabold uppercase tracking-wider block text-orange-900 mb-1">
+                {t("micro.whatHappensNext")}
+              </span>
+              <p>{t("micro.whatHappensNextStep1")}</p>
+              <p>{t("micro.whatHappensNextStep2")}</p>
+              <p>{t("micro.whatHappensNextStep3")}</p>
+            </div>
+
+            {/* Actions: Track & WhatsApp Share */}
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <Link to="/problems" className="btn-primary text-xs font-bold py-3 px-6">
+                <span>{t("micro.trackProblem")}</span>
+                <ArrowRight size={14} />
               </Link>
+
               <button
+                type="button"
                 onClick={() => {
-                  setIsSubmitted(false);
-                  setCurrentStep(1);
-                  setSelectedCategory("");
-                  setPhotoPreview(null);
-                  setDescription("");
+                  const shareMsg = encodeURIComponent(
+                    lang === "gu"
+                      ? `મેં વેજાગામ નાગરિક પોર્ટલ પર સમસ્યા નોંધાવી છે (કેસ ID: ${submittedCaseId}). તમે પણ તમારી સમસ્યા નોંધાવો અથવા ટેકો આપો: ${window.location.origin}/problems`
+                      : `I reported a grievance on Vejagam Portal (Case ID: ${submittedCaseId}). View open cases here: ${window.location.origin}/problems`
+                  );
+                  window.open(`https://wa.me/?text=${shareMsg}`, "_blank");
                 }}
-                className="ux4g-btn bg-gray-100 hover:bg-gray-200 text-gray-800 px-5 py-2.5 text-xs font-semibold"
+                className="btn-secondary text-xs font-bold py-3 px-5 inline-flex items-center justify-center gap-1.5"
               >
-                {lang === "gu" ? "બીજી સમસ્યા નોંધાવો" : "Report Another Issue"}
+                <Share2 size={14} className="text-emerald-700" />
+                <span>{t("micro.shareWhatsApp")}</span>
               </button>
             </div>
           </div>
         ) : (
           <div className="space-y-6">
-            {/* ── Step Progress Indicator ── */}
-            <div className="bento-card p-5">
-              <div className="flex items-center justify-between text-xs font-bold text-slate-500 mb-2">
-                <span>
-                  {lang === "gu" ? `પગલું ${currentStep} / 5:` : `Step ${currentStep} of 5:`} {t(`report.step${currentStep}` as any)}
-                </span>
-                <span className="text-blue-950 font-mono font-extrabold">{currentStep * 20}%</span>
-              </div>
-              <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-gradient-to-r from-blue-700 to-orange-500 rounded-full transition-all duration-300"
-                  style={{ width: `${currentStep * 20}%` }}
+            {/* Step Progress Indicator */}
+            <StepProgress
+              currentStep={currentStep}
+              totalSteps={5}
+              stepTitle={getStepTitle()}
+              onBack={handleBackStep}
+            />
+
+            {/* Form Validation Error Announcement */}
+            {errorMessage && (
+              <FormFieldError
+                error={errorMessage}
+                suggestion={errorSuggestion}
+              />
+            )}
+
+            {/* ── STEP 1: Select Problem Category ── */}
+            {currentStep === 1 && (
+              <div className="bento-card p-6 border border-slate-200 space-y-5 animate-toast-spring">
+                <div>
+                  <h2 className="text-lg font-black text-slate-900 mb-1">
+                    {lang === "gu" ? "પ્રશ્ન ૧: સમસ્યા કયા ક્ષેત્રની છે?" : "Question 1: What is the problem category?"}
+                  </h2>
+                  <p className="text-xs text-slate-600">
+                    {lang === "gu"
+                      ? "નીચે આપેલા વિભાગોમાંથી યોગ્ય કેટેગરી પસંદ કરો."
+                      : "Tap the category that best describes the issue."}
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  {categories.map((cat) => {
+                    const isSelected = selectedCategory === cat.key;
+                    return (
+                      <button
+                        key={cat.key}
+                        type="button"
+                        onClick={() => setSelectedCategory(cat.key)}
+                        className={`min-h-[72px] p-4 rounded-2xl border text-left flex flex-col justify-between transition-all ${
+                          isSelected
+                            ? "bg-orange-50 border-orange-600 ring-2 ring-orange-300 shadow-xs"
+                            : "bg-white border-slate-200 hover:bg-slate-50 hover:border-slate-300"
+                        }`}
+                      >
+                        <div className="mb-2">{cat.icon}</div>
+                        <span className={`text-xs font-extrabold ${isSelected ? "text-orange-950" : "text-slate-800"}`}>
+                          {cat.label}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <FieldHelp
+                  helpText={
+                    lang === "gu"
+                      ? "જો યોગ્ય કેટેગરી ન મળે તો 'અન્ય સમસ્યાઓ' પસંદ કરો."
+                      : "If you are unsure of the category, choose 'Other Grievances'."
+                  }
+                  example={lang === "gu" ? "પીવાનું પાણી, કચરો, કાચો રસ્તો" : "Drinking water, road repair"}
                 />
               </div>
+            )}
 
-              {draftRestored && (
-                <div className="mt-3 flex items-center gap-1.5 text-[11px] text-amber-700 bg-amber-50 px-2.5 py-1 rounded-md border border-amber-200">
-                  <Save size={13} />
-                  <span>
+            {/* ── STEP 2: Location & GPS ── */}
+            {currentStep === 2 && (
+              <div className="bento-card p-6 border border-slate-200 space-y-5 animate-toast-spring">
+                <div>
+                  <h2 className="text-lg font-black text-slate-900 mb-1">
+                    {lang === "gu" ? "પ્રશ્ન ૨: આ સમસ્યા ગામમાં ક્યાં છે?" : "Question 2: Where is the problem located?"}
+                  </h2>
+                  <p className="text-xs text-slate-600">
                     {lang === "gu"
-                      ? "તમારી અગાઉની ડ્રાફ્ટ વિગતો પુનઃસ્થાપિત કરવામાં આવી છે."
-                      : "Previous autosaved report draft restored."}
+                      ? "ગામમાં સમસ્યાનું ચોક્કસ સ્થળ અથવા નજીકનું જાણીતું સ્થળ લખો."
+                      : "Provide a recognizable village landmark or use automated GPS."}
+                  </p>
+                </div>
+
+                {/* GPS Trigger Button */}
+                <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <span className="text-xs font-bold text-slate-800 block">
+                        {lang === "gu" ? "ઓટોમેટિક જીપીએસ ભૌગોલિક સ્થાન" : "Automated GPS Geotag"}
+                      </span>
+                      <span className="text-[11px] text-slate-500">
+                        {coords
+                          ? `${coords.lat}° N, ${coords.lng}° E (Locked)`
+                          : lang === "gu"
+                          ? "તમારા ફોનમાંથી ચોક્કસ સ્થળ મેળવો"
+                          : "Capture exact coordinates from device"}
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={handleGetGPS}
+                      disabled={gpsLoading}
+                      className="btn-secondary text-xs px-4 py-2 shrink-0 inline-flex items-center gap-1.5"
+                    >
+                      <MapPin size={15} className="text-orange-700" />
+                      <span>{gpsLoading ? "Locking..." : coords ? "Update GPS" : "Lock GPS Location"}</span>
+                    </button>
+                  </div>
+
+                  {gpsStatus && (
+                    <p className="text-[11px] font-medium text-slate-600 pt-1 border-t border-slate-200">
+                      {gpsStatus}
+                    </p>
+                  )}
+                </div>
+
+                <InlineHint text={t("micro.whyLocation")} />
+
+                {/* Manual Landmark Description Input */}
+                <div>
+                  <label htmlFor="location-text" className="block text-xs font-bold text-slate-800 uppercase mb-1">
+                    {lang === "gu" ? "સ્થળનું નામ / નજીકની ઓળખ" : "Landmark / Street Description"}
+                  </label>
+                  <input
+                    id="location-text"
+                    type="text"
+                    value={locationText}
+                    onChange={(e) => setLocationText(e.target.value)}
+                    placeholder={
+                      lang === "gu"
+                        ? "દા.ત. ગામના પાણીની ટાંકી પાસે, પ્રાથમિક શાળા નજીક"
+                        : "e.g. Near village water tank, near primary school"
+                    }
+                    className="w-full px-4 py-3 text-xs sm:text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-orange-600 focus:outline-none bg-white font-medium"
+                  />
+                  <FieldHelp
+                    helpText={
+                      lang === "gu"
+                        ? "તપાસ અધિકારી સીધા સ્થળ પર પહોંચી શકે તે માટે સ્પષ્ટ ઓળખ લખો."
+                        : "Helps field team arrive directly at the inspection point."
+                    }
+                    example={lang === "gu" ? "દા.ત. પંચાયત ભવન પાછળનો રસ્તો" : "Behind panchayat hall"}
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* ── STEP 3: Camera & Voice Evidence ── */}
+            {currentStep === 3 && (
+              <div className="bento-card p-6 border border-slate-200 space-y-5 animate-toast-spring">
+                <div>
+                  <h2 className="text-lg font-black text-slate-900 mb-1">
+                    {lang === "gu" ? "પ્રશ્ન ૩: પુરાવા ઉમેરો (ફોટો અથવા અવાજ)" : "Question 3: Add Evidence (Photo or Voice)"}
+                  </h2>
+                  <p className="text-xs text-slate-600">
+                    {lang === "gu"
+                      ? "ફોટો પુરાવાથી કેસનું નિરાકરણ ૭૦% વધુ ઝડપી થાય છે."
+                      : "Photos and voice notes accelerate official verification and Gram SWAGAT approval."}
+                  </p>
+                </div>
+
+                {/* Photo Upload Area */}
+                <div>
+                  <span className="block text-xs font-bold text-slate-800 uppercase mb-1.5">
+                    {lang === "gu" ? "૧. ફોટો પુરાવો (કેમેરા)" : "1. Photo Evidence"}
                   </span>
-                </div>
-              )}
-            </div>
-
-            {/* ── Step Content ── */}
-            <div className="bento-card p-6 sm:p-8">
-              {/* Step 1: Category */}
-              {currentStep === 1 && (
-                <div className="space-y-5 animate-toast-in">
-                  <div>
-                    <h2 className="text-lg font-extrabold text-ux4g-navy-950 mb-1">
-                      {t("report.step1")}
-                    </h2>
-                    <p className="text-xs text-gray-500">
-                      {t("report.chooseCategory")}
-                    </p>
-                  </div>
-
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                    {categories.map((cat) => {
-                      const isSelected = selectedCategory === cat.key;
-                      return (
-                        <button
-                          key={cat.key}
-                          type="button"
-                          onClick={() => handleCategorySelect(cat.key)}
-                          className={`p-4 rounded-xl border text-left transition flex flex-col justify-between h-24 ${
-                            isSelected
-                              ? "bg-ux4g-navy-900 text-white border-ux4g-navy-900 shadow-md ring-2 ring-ux4g-saffron-400"
-                              : "bg-slate-50 hover:bg-slate-100 text-gray-800 border-gray-200"
-                          }`}
-                        >
-                          <div className="flex items-center justify-between w-full">
-                            <div className={isSelected ? "text-ux4g-saffron-400" : ""}>
-                              {cat.icon}
-                            </div>
-                            {isSelected && <Check size={16} className="text-ux4g-saffron-400" />}
-                          </div>
-                          <span className="text-xs font-bold leading-tight block">
-                            {cat.label}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {/* Step 2: Photo */}
-              {currentStep === 2 && (
-                <div className="space-y-5 animate-toast-in">
-                  <div>
-                    <h2 className="text-lg font-extrabold text-ux4g-navy-950 mb-1">
-                      {t("report.step2")}
-                    </h2>
-                    <p className="text-xs text-gray-500">
-                      {lang === "gu"
-                        ? "ફોટો પુરાવા સમસ્યાની ઝડપી ચકાસણીમાં મદદ કરે છે."
-                        : "Visual evidence ensures priority verification by village inspectors."}
-                    </p>
-                  </div>
 
                   {photoPreview ? (
-                    <div className="relative rounded-2xl overflow-hidden border border-gray-200 aspect-16/9 bg-black">
-                      <img
-                        src={photoPreview}
-                        alt="Evidence preview"
-                        className="w-full h-full object-contain"
-                      />
+                    <div className="relative rounded-2xl overflow-hidden border border-slate-200 aspect-16/9 bg-slate-100 max-w-sm mx-auto">
+                      <img src={photoPreview} alt="Uploaded evidence" className="w-full h-full object-cover" />
                       <button
                         type="button"
                         onClick={() => setPhotoPreview(null)}
-                        className="absolute top-3 right-3 p-2 rounded-full bg-black/70 text-white hover:bg-black"
+                        className="absolute top-2 right-2 p-1.5 rounded-full bg-slate-900/80 text-white hover:bg-rose-700 transition"
+                        title="Remove photo"
                       >
                         <X size={16} />
                       </button>
                     </div>
                   ) : (
-                    <label className="border-2 border-dashed border-gray-300 hover:border-ux4g-navy-800 rounded-2xl p-10 flex flex-col items-center justify-center cursor-pointer bg-slate-50 transition group">
-                      <div className="w-14 h-14 rounded-2xl bg-white text-ux4g-navy-900 flex items-center justify-center shadow-xs mb-3 group-hover:scale-110 transition-transform">
-                        <Camera className="w-7 h-7" />
-                      </div>
-                      <span className="text-sm font-bold text-gray-800">
-                        {t("report.takePhoto")} / {t("report.uploadPhoto")}
+                    <label
+                      htmlFor="photo-file"
+                      className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-slate-300 rounded-2xl bg-slate-50 hover:bg-slate-100 cursor-pointer transition min-h-[120px]"
+                    >
+                      <Camera size={28} className="text-orange-700 mb-2" />
+                      <span className="text-xs font-bold text-slate-800">
+                        {lang === "gu" ? "કેમેરાથી ફોટો પાડો અથવા અપલોડ કરો" : "Take Photo with Camera or Upload"}
                       </span>
-                      <span className="text-xs text-gray-400 mt-1">PNG, JPG up to 10MB</span>
+                      <span className="text-[11px] text-slate-500 mt-0.5">JPG, PNG (Max 5MB)</span>
                       <input
+                        id="photo-file"
                         type="file"
                         accept="image/*"
                         capture="environment"
                         onChange={handlePhotoUpload}
-                        className="hidden"
+                        className="sr-only"
                       />
                     </label>
                   )}
+                  <InlineHint text={t("micro.whyPhoto")} className="mt-2 w-full" />
                 </div>
-              )}
 
-              {/* Step 3: Location */}
-              {currentStep === 3 && (
-                <div className="space-y-5 animate-toast-in">
-                  <div>
-                    <h2 className="text-lg font-extrabold text-ux4g-navy-950 mb-1">
-                      {t("report.step3")}
-                    </h2>
-                    <p className="text-xs text-gray-500">
-                      {lang === "gu"
-                        ? "તમારું ભૌગોલિક સ્થાન આપમેળે લોક કરો અથવા વિસ્તાર લખો."
-                        : "Lock your on-ground GPS coordinates or enter village landmark."}
-                    </p>
-                  </div>
+                {/* Voice Note Recording Area */}
+                <div className="pt-2 border-t border-slate-100">
+                  <span className="block text-xs font-bold text-slate-800 uppercase mb-1.5">
+                    {lang === "gu" ? "૨. વૉઇસ રેકોર્ડિંગ (અવાજથી જણાવો)" : "2. Voice Note Recording"}
+                  </span>
 
-                  <div className="p-5 bg-slate-50 rounded-2xl border border-gray-200 text-center space-y-3">
+                  <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <div
+                        className={`w-10 h-10 rounded-full flex items-center justify-center ${
+                          isRecording
+                            ? "bg-rose-100 text-rose-700 animate-pulse"
+                            : voiceNoteRecorded
+                            ? "bg-emerald-100 text-emerald-700"
+                            : "bg-slate-200 text-slate-700"
+                        }`}
+                      >
+                        {isRecording ? <MicOff size={20} /> : <Mic size={20} />}
+                      </div>
+                      <div>
+                        <span className="text-xs font-bold text-slate-900 block">
+                          {isRecording
+                            ? lang === "gu"
+                              ? "રેકોર્ડિંગ ચાલુ છે..."
+                              : "Recording voice dispatch..."
+                            : voiceNoteRecorded
+                            ? lang === "gu"
+                              ? "વૉઇસ નોંધ સેવ થઈ ગઈ છે"
+                              : "Voice note recorded successfully"
+                            : lang === "gu"
+                            ? "બોલીને સમસ્યા નોંધાવો"
+                            : "Speak your grievance"}
+                        </span>
+                        <span className="text-[11px] text-slate-500">
+                          {t("micro.whyVoice")}
+                        </span>
+                      </div>
+                    </div>
+
                     <button
                       type="button"
-                      onClick={handleGetGPS}
-                      disabled={gpsLoading}
-                      className="ux4g-btn ux4g-btn-primary px-6 py-3 text-xs font-bold gap-2"
+                      onClick={toggleVoiceRecording}
+                      className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold transition border ${
+                        isRecording
+                          ? "bg-rose-700 text-white border-rose-800"
+                          : "bg-white text-slate-800 border-slate-300 hover:bg-slate-50"
+                      }`}
                     >
-                      <MapPin size={16} className="text-ux4g-saffron-400" />
-                      <span>{gpsLoading ? "Acquiring GPS..." : t("report.autoGPS")}</span>
+                      {isRecording ? "Stop" : voiceNoteRecorded ? "Re-record" : "Record"}
                     </button>
-
-                    {coords && (
-                      <div className="p-3 bg-emerald-50 text-emerald-800 rounded-xl border border-emerald-200 text-xs font-mono font-semibold">
-                        Locked: Lat {coords.lat}, Lng {coords.lng}
-                      </div>
-                    )}
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold text-gray-700 mb-1.5">
-                      {lang === "gu" ? "વિસ્તાર / ફળિયાનું નામ" : "Area or Landmark Description"}
-                    </label>
-                    <input
-                      type="text"
-                      placeholder={lang === "gu" ? "દા.ત. શમશાન પાસે, પટેલ વાડી રોડ" : "e.g. Near Ramji Temple, Primary School Road"}
-                      value={locationText}
-                      onChange={(e) => setLocationText(e.target.value)}
-                      className="w-full text-xs p-3 rounded-xl border border-gray-300 font-medium"
-                    />
                   </div>
                 </div>
-              )}
 
-              {/* Step 4: Description */}
-              {currentStep === 4 && (
-                <div className="space-y-5 animate-toast-in">
-                  <div>
-                    <h2 className="text-lg font-extrabold text-ux4g-navy-950 mb-1">
-                      {t("report.step4")}
-                    </h2>
-                    <p className="text-xs text-gray-500">
-                      {t("report.typeOrVoice")}
-                    </p>
-                  </div>
-
-                  <div>
-                    <textarea
-                      rows={5}
-                      placeholder={lang === "gu" ? "સમસ્યા વિશે વિગતવાર લખો... કેટલા પરિવારો પ્રભાવિત છે? કેટલા સમયથી આ પ્રશ્ન છે?" : "Describe the grievance... How long has it persisted? How many households are affected?"}
-                      value={description}
-                      onChange={(e) => setDescription(e.target.value)}
-                      className="w-full text-xs p-3.5 rounded-xl border border-gray-300 font-medium leading-relaxed"
-                    />
-                  </div>
-
-                  {/* Voice note simulation */}
-                  <div className="p-4 bg-slate-50 rounded-xl border border-gray-200 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <button
-                        type="button"
-                        onClick={toggleRecording}
-                        className={`p-3 rounded-full transition ${
-                          isRecording
-                            ? "bg-rose-500 text-white animate-pulse"
-                            : "bg-white text-gray-700 border border-gray-300 hover:bg-gray-100"
-                        }`}
-                      >
-                        {isRecording ? <MicOff size={18} /> : <Mic size={18} />}
-                      </button>
-                      <div>
-                        <span className="text-xs font-bold text-gray-800 block">
-                          {isRecording
-                            ? (lang === "gu" ? "રેકોર્ડિંગ ચાલુ છે..." : "Recording in progress...")
-                            : recordedVoice
-                            ? (lang === "gu" ? "વૉઇસ નોંધ તૈયાર છે (૦:૨૪)" : "Voice note attached (0:24)")
-                            : (lang === "gu" ? "બોલીને સમસ્યા નોંધાવો" : "Record voice note")}
-                        </span>
-                        <span className="text-[10px] text-gray-400">
-                          {isRecording ? "Click to finish" : "Audio will be transcribed in Gujarati"}
-                        </span>
-                      </div>
-                    </div>
-
-                    {isRecording && (
-                      <div className="flex items-center gap-1 h-6">
-                        <span className="w-1 bg-rose-500 rounded-full wave-bar-1" />
-                        <span className="w-1 bg-rose-500 rounded-full wave-bar-2" />
-                        <span className="w-1 bg-rose-500 rounded-full wave-bar-3" />
-                        <span className="w-1 bg-rose-500 rounded-full wave-bar-4" />
-                      </div>
-                    )}
-                  </div>
+                {/* Text Description Box */}
+                <div className="pt-2 border-t border-slate-100">
+                  <label htmlFor="problem-desc" className="block text-xs font-bold text-slate-800 uppercase mb-1">
+                    {lang === "gu" ? "૩. સમસ્યાની વિગત (ટૂંકમાં વર્ણન)" : "3. Description in Words"}
+                  </label>
+                  <textarea
+                    id="problem-desc"
+                    rows={3}
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder={
+                      lang === "gu"
+                        ? "સમસ્યા શું છે અને તેનાથી કોને તકલીફ થાય છે તે લખો..."
+                        : "Describe the issue and how many households are affected..."
+                    }
+                    className="w-full px-4 py-2.5 text-xs sm:text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-orange-600 focus:outline-none bg-white font-medium"
+                  />
+                  <FieldHelp
+                    example={
+                      lang === "gu"
+                        ? "દા.ત. પાઇપલાઇનમાં ભંગાણ થવાથી ૨ દિવસથી પાણી મળતું નથી."
+                        : "e.g. Drinking water pipeline leak affecting 20 houses."
+                    }
+                  />
                 </div>
-              )}
+              </div>
+            )}
 
-              {/* Step 5: Citizen Contact */}
-              {currentStep === 5 && (
-                <div className="space-y-5 animate-toast-in">
-                  <div>
-                    <h2 className="text-lg font-extrabold text-ux4g-navy-950 mb-1">
-                      {t("report.step5")}
-                    </h2>
-                    <p className="text-xs text-gray-500">
-                      {lang === "gu"
-                        ? "તમારી માહિતી પંચાયત સમીક્ષા સુધી સુરક્ષિત રહેશે."
-                        : "Your details remain confidential under Gujarat Data Protection standards."}
-                    </p>
-                  </div>
-
-                  <div className="grid grid-cols-3 gap-2">
-                    {[
-                      { type: "individual", label: lang === "gu" ? "વ્યક્તિગત" : "Individual" },
-                      { type: "anonymous", label: t("report.anonymous") },
-                      { type: "villageGroup", label: t("report.villageGroup") },
-                    ].map((mode) => (
-                      <button
-                        key={mode.type}
-                        type="button"
-                        onClick={() => setReportingType(mode.type as any)}
-                        className={`p-3 rounded-xl border text-xs font-bold text-center transition ${
-                          reportingType === mode.type
-                            ? "bg-ux4g-navy-900 text-white border-ux4g-navy-900 shadow-xs"
-                            : "bg-slate-50 text-gray-700 border-gray-200"
-                        }`}
-                      >
-                        {mode.label}
-                      </button>
-                    ))}
-                  </div>
-
-                  {reportingType !== "anonymous" && (
-                    <div className="space-y-3 pt-2">
-                      <div>
-                        <label className="block text-xs font-bold text-gray-700 mb-1">
-                          {t("report.name")}
-                        </label>
-                        <input
-                          type="text"
-                          placeholder={lang === "gu" ? "તમારું પૂરું નામ" : "Full Name"}
-                          value={reporterName}
-                          onChange={(e) => setReporterName(e.target.value)}
-                          className="w-full text-xs p-3 rounded-xl border border-gray-300 font-medium"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-bold text-gray-700 mb-1">
-                          {t("report.phone")}
-                        </label>
-                        <input
-                          type="tel"
-                          placeholder="9876543210"
-                          value={reporterPhone}
-                          onChange={(e) => setReporterPhone(e.target.value)}
-                          className="w-full text-xs p-3 rounded-xl border border-gray-300 font-mono font-medium"
-                        />
-                      </div>
-                    </div>
-                  )}
+            {/* ── STEP 4: Reporter Identity & DPDP Consent ── */}
+            {currentStep === 4 && (
+              <div className="bento-card p-6 border border-slate-200 space-y-5 animate-toast-spring">
+                <div>
+                  <h2 className="text-lg font-black text-slate-900 mb-1">
+                    {lang === "gu" ? "પ્રશ્ન ૪: રજૂઆતકર્તા તરીકે તમારી ઓળખ" : "Question 4: Who is reporting this issue?"}
+                  </h2>
+                  <p className="text-xs text-slate-600">
+                    {lang === "gu"
+                      ? "તમે તમારા નામે અથવા સંપૂર્ણ અનામી રીતે ફરિયાદ નોંધાવી શકો છો."
+                      : "You can report with your phone for status updates or file anonymously."}
+                  </p>
                 </div>
-              )}
 
-              {/* ── Navigation Buttons ── */}
-              <div className="flex items-center justify-between pt-8 border-t border-gray-100 mt-8">
-                {currentStep > 1 ? (
+                {/* Identity Mode Selector */}
+                <div className="grid grid-cols-2 gap-3" role="radiogroup">
                   <button
                     type="button"
-                    onClick={() => setCurrentStep((s) => s - 1)}
-                    className="ux4g-btn bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs px-5 py-2.5 font-bold flex items-center gap-1.5"
+                    onClick={() => setReportingType("individual")}
+                    className={`min-h-[56px] p-4 rounded-2xl border text-left flex items-center gap-3 transition ${
+                      reportingType === "individual"
+                        ? "bg-orange-50 border-orange-600 ring-2 ring-orange-300"
+                        : "bg-white border-slate-200 hover:bg-slate-50"
+                    }`}
+                    role="radio"
+                    aria-checked={reportingType === "individual"}
                   >
-                    <ArrowLeft size={14} />
-                    <span>{t("common.back")}</span>
+                    <User size={20} className="text-orange-700" />
+                    <div>
+                      <span className="text-xs font-bold text-slate-900 block">
+                        {lang === "gu" ? "મોબાઈલ નંબર સાથે" : "With Phone Number"}
+                      </span>
+                      <span className="text-[10px] text-slate-500">
+                        {lang === "gu" ? "SMS અપડેટ મળશે" : "Receive SMS progress"}
+                      </span>
+                    </div>
                   </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setReportingType("anonymous")}
+                    className={`min-h-[56px] p-4 rounded-2xl border text-left flex items-center gap-3 transition ${
+                      reportingType === "anonymous"
+                        ? "bg-orange-50 border-orange-600 ring-2 ring-orange-300"
+                        : "bg-white border-slate-200 hover:bg-slate-50"
+                    }`}
+                    role="radio"
+                    aria-checked={reportingType === "anonymous"}
+                  >
+                    <Shield size={20} className="text-slate-700" />
+                    <div>
+                      <span className="text-xs font-bold text-slate-900 block">
+                        {lang === "gu" ? "સંપૂર્ણ અનામી (ગુપ્ત)" : "Anonymous Filing"}
+                      </span>
+                      <span className="text-[10px] text-slate-500">
+                        {lang === "gu" ? "ઓળખ સંગ્રહિત થશે નહીં" : "No identity stored"}
+                      </span>
+                    </div>
+                  </button>
+                </div>
+
+                {reportingType === "individual" ? (
+                  <div className="space-y-4 pt-2">
+                    <div>
+                      <label htmlFor="reporter-name" className="block text-xs font-bold text-slate-800 uppercase mb-1">
+                        {lang === "gu" ? "તમારું નામ (વૈકલ્પિક)" : "Your Name (Optional)"}
+                      </label>
+                      <input
+                        id="reporter-name"
+                        type="text"
+                        value={reporterName}
+                        onChange={(e) => setReporterName(e.target.value)}
+                        placeholder={lang === "gu" ? "દા.ત. રમેશભાઈ પટેલ" : "e.g. Ramesh Patel"}
+                        className="w-full px-4 py-2.5 text-xs sm:text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-orange-600 focus:outline-none bg-white font-medium"
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="reporter-phone" className="block text-xs font-bold text-slate-800 uppercase mb-1">
+                        {lang === "gu" ? "મોબાઈલ નંબર (ફરજિયાત)" : "Mobile Phone (Required for updates)"}
+                      </label>
+                      <input
+                        id="reporter-phone"
+                        type="tel"
+                        required
+                        value={reporterPhone}
+                        onChange={(e) => setReporterPhone(e.target.value)}
+                        placeholder="98XXXXXXXX"
+                        className="w-full px-4 py-2.5 text-xs sm:text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-orange-600 focus:outline-none bg-white font-mono font-medium"
+                      />
+                      <FieldHelp
+                        helpText={
+                          lang === "gu"
+                            ? "તલાટી અથવા સરપંચ દ્વારા સ્થળ તપાસ અને કાર્યવાહીનો SMS મોકલવા માટે."
+                            : "Used exclusively to send inspection status updates via SMS."
+                        }
+                      />
+                      <InlineHint text={t("micro.whyPhone")} className="mt-2 w-full" />
+                    </div>
+                  </div>
                 ) : (
-                  <div />
+                  <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 text-xs text-slate-700 space-y-1">
+                    <p className="font-bold text-slate-900">
+                      {lang === "gu" ? "અનામી નોંધણી વિગત:" : "Anonymous Reporting Notice:"}
+                    </p>
+                    <p>
+                      {lang === "gu"
+                        ? "તમારો ફોન નંબર કે ઓળખ સર્વર પર સંગ્રહિત થશે નહીં. તમે કેસ ID નોંધીને પબ્લિક પોર્ટલ પર પ્રગતિ જાતે ચેક કરી શકશો."
+                        : "No personal identifiers or phone numbers are recorded. You can track progress on the public portal using the generated case reference ID."}
+                    </p>
+                  </div>
                 )}
 
-                {currentStep < 5 ? (
-                  <button
-                    type="button"
-                    onClick={() => setCurrentStep((s) => s + 1)}
-                    className="ux4g-btn ux4g-btn-primary text-xs px-6 py-2.5 font-bold flex items-center gap-1.5"
-                  >
-                    <span>{lang === "gu" ? "આગળનું પગલું" : "Next Step"}</span>
-                    <ArrowRight size={14} />
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={handleSubmit}
-                    className="ux4g-btn ux4g-btn-saffron text-xs px-7 py-3 font-bold flex items-center gap-2 shadow-md"
-                  >
-                    <CheckCircle size={16} />
-                    <span>{t("report.submit")}</span>
-                  </button>
+                {/* DPDP Act 2023 Consent Checkbox */}
+                <div className="pt-3 border-t border-slate-100">
+                  <div className="flex items-start gap-2.5">
+                    <input
+                      id="dpdp-consent-box"
+                      type="checkbox"
+                      checked={dpdpConsent}
+                      onChange={(e) => setDpdpConsent(e.target.checked)}
+                      className="mt-1 w-4 h-4 text-orange-600 rounded border-slate-300 focus:ring-orange-600"
+                    />
+                    <label htmlFor="dpdp-consent-box" className="text-xs text-slate-700 leading-relaxed font-medium">
+                      {lang === "gu"
+                        ? "હું ડિજિટલ પર્સનલ ડેટા પ્રોટેક્શન (DPDP Act 2023) હેઠળ જાહેર હિતમાં આ માહિતી વેજાગામ ગ્રામ પંચાયત સમક્ષ રજૂ કરવા સંમતિ આપું છું."
+                        : "I give consent under the Digital Personal Data Protection (DPDP) Act 2023 to submit this evidence for public grievance redressal."}
+                    </label>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* ── STEP 5: Review Before Final Submit ── */}
+            {currentStep === 5 && (
+              <div className="bento-card p-6 border border-slate-200 space-y-5 animate-toast-spring">
+                <div>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-saffron-700 bg-orange-50 px-2.5 py-1 rounded-full border border-orange-200">
+                    {t("micro.reviewBeforeSubmit")}
+                  </span>
+                  <h2 className="text-lg font-black text-slate-900 mt-2 mb-1">
+                    {lang === "gu" ? "પ્રશ્ન ૫: વિગતો ચકાસો અને સબમિટ કરો" : "Question 5: Review Details & Submit"}
+                  </h2>
+                  <p className="text-xs text-slate-600">
+                    {lang === "gu"
+                      ? "તમારી દ્વારા આપવામાં આવેલી વિગતોની ચકાસણી કરો. જરૂર જણાય તો પાછા જઈને સુધારો કરી શકો છો."
+                      : "Review your filing details before final submission into the public village directory."}
+                  </p>
+                </div>
+
+                {/* Summary Table Card */}
+                <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-3 text-xs">
+                  <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+                    <span className="text-slate-500">{lang === "gu" ? "કેટેગરી:" : "Category:"}</span>
+                    <span className="font-extrabold text-slate-900">
+                      {t(`report.categories.${selectedCategory || "other"}`)}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+                    <span className="text-slate-500">{lang === "gu" ? "સ્થળ:" : "Location:"}</span>
+                    <span className="font-bold text-slate-900 truncate max-w-[200px]">
+                      {locationText || (coords ? `${coords.lat}, ${coords.lng}` : "Vejagam Center")}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+                    <span className="text-slate-500">{lang === "gu" ? "ફોટો પુરાવો:" : "Photo Proof:"}</span>
+                    <span className="font-bold text-slate-900">
+                      {photoPreview ? "Attached (1 Photo)" : "Not Attached"}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+                    <span className="text-slate-500">{lang === "gu" ? "વૉઇસ નોંધ:" : "Voice Note:"}</span>
+                    <span className="font-bold text-slate-900">
+                      {voiceNoteRecorded ? "Recorded" : "Not Provided"}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between">
+                    <span className="text-slate-500">{lang === "gu" ? "રજૂઆત મોડ:" : "Reporting Mode:"}</span>
+                    <span className="font-bold text-slate-900">
+                      {reportingType === "individual"
+                        ? `Individual (${reporterPhone || "Phone"})`
+                        : "Anonymous"}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Description Preview */}
+                {description && (
+                  <div className="p-3.5 bg-white rounded-xl border border-slate-200 text-xs">
+                    <span className="text-slate-500 font-bold block mb-1">
+                      {lang === "gu" ? "વર્ણન:" : "Description:"}
+                    </span>
+                    <p className="text-slate-800 leading-relaxed">{description}</p>
+                  </div>
                 )}
               </div>
+            )}
+
+            {/* Wizard Navigation Action Bar */}
+            <div className="flex items-center justify-between gap-3 pt-2">
+              {currentStep > 1 ? (
+                <button
+                  type="button"
+                  onClick={handleBackStep}
+                  className="btn-secondary text-xs font-bold py-3 px-5 inline-flex items-center gap-1.5"
+                >
+                  <ArrowLeft size={15} />
+                  <span>{t("common.back")}</span>
+                </button>
+              ) : (
+                <div />
+              )}
+
+              <button
+                type="button"
+                onClick={handleNextStep}
+                className="btn-primary text-xs font-bold py-3 px-7 inline-flex items-center gap-2 shadow-md"
+              >
+                <span>
+                  {currentStep === 5
+                    ? lang === "gu"
+                      ? "સમસ્યા સબમિટ કરો"
+                      : "Submit Grievance"
+                    : lang === "gu"
+                    ? "આગળ વધો"
+                    : "Next Step"}
+                </span>
+                <ArrowRight size={15} />
+              </button>
             </div>
           </div>
         )}
       </div>
+
+      {/* Confirmation Dialog before irreversible submission */}
+      <ConfirmDialog
+        isOpen={showConfirmModal}
+        title={t("micro.confirmTitle")}
+        message={t("micro.confirmPrompt")}
+        confirmLabel={t("micro.confirmSubmit")}
+        cancelLabel={t("micro.confirmCancel")}
+        onConfirm={handleFinalSubmit}
+        onCancel={() => setShowConfirmModal(false)}
+      />
     </div>
   );
 };

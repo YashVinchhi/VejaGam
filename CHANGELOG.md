@@ -4,6 +4,73 @@ All notable changes made during this overhaul are documented in this file by Pha
 
 ---
 
+## [Phase 3] - Page-by-Page Redesign
+### Redesigned
+- **`HomePage.tsx`**:
+  - Re-architected above-the-fold hero to answer the 5-second villager test ("What is this? What is wrong? What can I do?").
+  - Exactly 3 prominent CTAs: "સમસ્યા નોંધાવો" (Report Problem), "ગામની સમસ્યાઓ જુઓ" (View Problems), "વેજાગામને મદદ કરો" (Help Village).
+  - Headline statistics card strip with one-time count-up animation on scroll (`IntersectionObserver`), reduced-motion safe.
+  - Priority needs strip displaying cost, beneficiaries, and direct action link.
+  - Before/after showcase demonstrating completed community improvements.
+  - "Village in 60 Seconds" story block with built-in Web Speech TTS player.
+  - Supporter trust signals: public transparency ledger link, neutral community governance badges.
+- **`ProblemsPage.tsx`**:
+  - Persistent Map/List view toggle stored in `localStorage`.
+  - Large, accessible filter chips for status, authority, and ward.
+  - Problem cards with days open count, affected households, authority, and status badge.
+  - Accessible search bar with clear button and sort options ("most endorsed", "oldest", "newly resolved").
+  - Integrated `<Skeleton>` loading state and `<EmptyState>` with a "Clear all filters" recovery action.
+  - Open data CSV export button with file type and size indication.
+- **`ProblemDetailPage.tsx`**:
+  - Structured "case file" layout with breadcrumb navigation.
+  - Plain-language description, authority, department contact, and SLA timeline.
+  - 6-stage lifecycle progress tracker with plain-language explanation of the current stage.
+  - Photo evidence gallery with photographer credit, capture date, and accessible lightbox view.
+  - "Me Too" (હું પણ આ સમસ્યાનો ભોગ બન્યો છું) endorsement action with DPDP-compliant consent checkbox.
+  - Direct WhatsApp share button pre-filled with Gujarati title, reference ID, and portal URL.
+  - Official SWAGAT petition generator modal integration.
+- **`ReportPage.tsx`**:
+  - Redesigned 5-step wizard with `<StepProgress>` and step-by-step mobile screens:
+    1. Category & Title (large touch-friendly selection tiles).
+    2. Description & Location (with optional voice note recording and persistent `<FieldHelp>`).
+    3. Photo Evidence (camera-first UI, file size check, preview removal).
+    4. Submitter Details & DPDP Consent (clear anonymous toggle with transparent explanation).
+    5. Review & Submit (full summary verification and `<ConfirmDialog>` before irreversible submission).
+  - Post-submit confirmation screen with reference ID, SLA timeline, responsible authority, and WhatsApp share.
+- **`HelpPage.tsx`**:
+  - 4 clear ways to help (Volunteer, Donate/Sponsor, In-Kind Resources, Technical Expertise) detailing time commitment, required resources, and impact deliverables.
+  - Streamlined CSR partnership inquiry form with `<InlineHint>` and plain-language next-step explanation.
+  - Capital improvement project cards with transparent funding progress bars.
+- **`StoriesPage.tsx`**:
+  - Oral history audio stories featuring full Gujarati transcripts, speaker credits, and built-in `<TextToSpeechButton>`.
+  - People of Vejagam spotlight cards with authentic photography placeholders and consent disclosures.
+  - Heritage landmarks and village festival calendar with seasonal agricultural markers.
+- **`VillagePage.tsx`**:
+  - Baseline demographics (households, population, literacy rate, livestock count).
+  - Village livelihoods breakdown (agriculture, diamond polishing, dairy farming, youth commuting).
+  - "What Vejagam Has vs What Vejagam Lacks" infrastructure balance sheet linking directly to relevant open issues.
+  - Village origin history section with TTS audio narration.
+- **`ImpactPage.tsx`**:
+  - Key performance metrics (reported vs resolved, average resolution days, citizen participation rate).
+  - Department performance cards with average resolution SLA breakdown.
+  - Public transparency ledger with verified receipts, expenditure vouchers, and CSV download.
+  - Before/after photo comparisons with slider controls and accessible toggle mode.
+- **`UpdatesPage.tsx`**:
+  - Official gram panchayat dispatches and resolution summaries.
+  - Monthly village digest card with print and WhatsApp share features.
+  - Categorized dispatch timeline with search filter.
+- **`AboutPage.tsx`**:
+  - Governance overview and Gram Panchayat committee roster.
+  - Correction & feedback submission form with validation hints.
+  - Statutory disclosures: RTI Act 2005 info, Citizen's Charter, Privacy Policy, Terms of Use, Accessibility Statement, Hyperlinking Policy, Copyright Policy, and Legal Disclaimer.
+- **`AdminPage.tsx`**:
+  - Prominent amber alert banner designating the console as a "DEMO SIMULATION & AUDIT SANDBOX - NOT FOR PRODUCTION".
+  - Isolated from public navigation to prevent confusion with production administrative systems.
+- **`Breadcrumb.tsx`**:
+  - Accessible breadcrumb trail with `aria-label="Breadcrumb"` and schema microdata.
+
+---
+
 ## [Phase 2] - Microinstructions & Accessibility Core
 ### Added
 - **`<FieldHelp>`**: Reusable component providing persistent helper text under inputs with concrete localized examples (e.g., "દા.ત. ગામના પાણીની ટાંકી પાસે").

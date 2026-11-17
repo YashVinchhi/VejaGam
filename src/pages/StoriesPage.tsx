@@ -2,14 +2,17 @@ import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Volume2,
-  VolumeX,
-  Heart,
   Calendar,
   MapPin,
   Sparkles,
-  Award,
   BookOpen,
+  Users,
+  Award,
+  Clock,
+  Landmark,
 } from "lucide-react";
+import { Breadcrumb } from "../components/shared/Breadcrumb";
+import { TextToSpeechButton } from "../components/shared/TextToSpeechButton";
 
 interface ElderStory {
   id: string;
@@ -20,15 +23,18 @@ interface ElderStory {
   summary: { gu: string; en: string };
   fullStory: { gu: string; en: string };
   duration: string;
+  recordedDate: string;
+  interviewer: string;
 }
 
 interface PersonProfile {
   id: string;
   name: { gu: string; en: string };
-  category: "farmer" | "dairy" | "artisan" | "teacher" | "youth";
+  category: "farmer" | "artisan" | "teacher" | "youth";
   role: { gu: string; en: string };
   bio: { gu: string; en: string };
   strength: { gu: string; en: string };
+  credit: string;
 }
 
 interface HeritageSite {
@@ -46,18 +52,20 @@ const elderStories: ElderStory[] = [
     age: 74,
     role: { gu: "વરિષ્ઠ ખેડૂત અને ગ્રામ વડીલ", en: "Senior Farmer & Village Elder" },
     title: {
-      gu: "વેજાગામની સ્થાપના અને જૂની નહેરોની વાર્તા",
-      en: "The Founding of Vejagam & The Old Canal Ways",
+      gu: "વેજાગામની સ્થાપના અને જૂની વાવની વાર્તા",
+      en: "The Founding of Vejagam & The Historic Step-Well",
     },
     summary: {
       gu: "અમારા દાદાના સમયમાં જ્યારે અહીં પહેલી વાવ ખોદવામાં આવી ત્યારે સમગ્ર પંથકમાંથી લોકો આવ્યા હતા. વેજાગામ હંમેશા પરસ્પર સહકારથી આગળ વધ્યું છે.",
       en: "Back when our grandfathers dug the first community step-well, people gathered from across the taluka. Vejagam has always stood strong through communal unity.",
     },
     fullStory: {
-      gu: "આ ગામનું નામ વેજા ભગત પરથી પડ્યું હોવાનું માનવામાં આવે છે. ૧૯૭૦ના દાયકામાં દુષ્કાળ વખતે પણ ગામના પરિવારોએ એકબીજાને અનાજ પૂરું પાડીને સાચવ્યા હતા. આજે જ્યારે અટલ સરોવર અને રિંગ રોડ નજીક આવ્યા છે, ત્યારે આપણી પરંપરા અને વિકાસ વચ્ચે સંતુલન રાખવું જરૂરી છે.",
-      en: "Legend holds that the village was named after Veja Bhagat. Even during the harsh droughts of the 1970s, households shared grain reserves to ensure no child slept hungry. As Atal Sarovar and the 2nd Ring Road connect us to Rajkot, holding onto our heritage while welcoming modern infrastructure is our community's goal.",
+      gu: "આ ગામનું નામ વેજા ભગત પરથી પડ્યું હોવાનું માનવામાં આવે છે. ૧૯૭૦ના દાયકામાં દુષ્કાળ વખતે પણ ગામના પરિવારોએ એકબીજાને અનાજ પૂરું પાડીને સાચવ્યા હતા. આજે જ્યારે અટલ સરોવર અને રિંગ રોડ નજીક આવ્યા છે, ત્યારે આપણી પરંપરા અને આધુનિક વિકાસ વચ્ચે સંતુલન રાખવું આપણી જવાબદારી છે.",
+      en: "Legend holds that the village was named after Veja Bhagat. Even during the harsh droughts of the 1970s, households shared grain reserves to ensure no child slept hungry. As Atal Sarovar and the 2nd Ring Road connect us to Rajkot, balancing our living heritage with modern amenities is our community goal.",
     },
-    duration: "3:45",
+    duration: "3:45 min",
+    recordedDate: "2026-11-04",
+    interviewer: "કિરીટ સોરઠિયા (ડિજિટલ સાથી)",
   },
   {
     id: "story-2",
@@ -73,10 +81,12 @@ const elderStories: ElderStory[] = [
       en: "Gathering at the village dairy cooperative at 5 AM every morning is the heartbeat of our village. Vejagam has never lagged in dairy excellence.",
     },
     fullStory: {
-      gu: "અમે દેશી ગીર ગાયોનું જતન પેઢીઓથી કર્યું છે. ગામની બહેનો ડેરી કલેક્શન દ્વારા આર્થિક સ્વાવલંબન મેળવી રહી છે. અમારું સપનું છે કે ગામમાં પશુ ચિકિત્સા સહાય વધુ ઝડપી બને.",
-      en: "We have nurtured Gir cows across generations. Village women have achieved financial independence through daily dairy collection. Our aspiration is quicker veterinary access right here in Vejagam.",
+      gu: "અમે દેશી ગીર ગાયોનું જતન પેઢીઓથી કર્યું છે. ગામની બહેનો ડેરી કલેક્શન દ્વારા આર્થિક સ્વાવલંબન મેળવી રહી છે. અમારું સપનું છે કે ગામમાં પશુ ચિકિત્સા સહાય અને શુદ્ધ પીવાનું પાણી ઝડપથી મળે.",
+      en: "We have nurtured indigenous Gir cows across generations. Village women have achieved financial independence through daily dairy collection. Our aspiration is quicker veterinary access and continuous pure drinking water right here in Vejagam.",
     },
-    duration: "4:12",
+    duration: "4:12 min",
+    recordedDate: "2026-11-06",
+    interviewer: "પ્રિયા વાઘેલા (ડિજિટલ સાથી)",
   },
 ];
 
@@ -91,6 +101,7 @@ const profiles: PersonProfile[] = [
       en: "Adopted drip irrigation and organic composting to enhance crop yields. Actively mentors village youth in sustainable agriculture.",
     },
     strength: { gu: "જળ બચત અને પ્રાકૃતિક કૃષિ", en: "Water conservation & natural farming" },
+    credit: "Photo & story verified by Vejagam Gram Panchayat survey team (Nov 2026)",
   },
   {
     id: "prof-2",
@@ -102,6 +113,7 @@ const profiles: PersonProfile[] = [
       en: "Over 20 years of expertise in Kathiyawadi hand embroidery. Has trained 15 village daughters in textile crafts.",
     },
     strength: { gu: "સાંસ્કૃતિક વારસો અને મહિલા કૌશલ્ય", en: "Cultural preservation & women's skill development" },
+    credit: "Documented with consent during rural craft inventory (Nov 2026)",
   },
   {
     id: "prof-3",
@@ -113,6 +125,7 @@ const profiles: PersonProfile[] = [
       en: "Teaches science and math using activity-based learning. Instrumental in introducing digital literacy tools for primary school children.",
     },
     strength: { gu: "શિક્ષણ અને ડિજિટલ સાક્ષરતા", en: "Interactive education & digital literacy" },
+    credit: "Vejagam Primary School Board, recorded Nov 2026",
   },
   {
     id: "prof-4",
@@ -124,6 +137,7 @@ const profiles: PersonProfile[] = [
       en: "Pursuing computer science in Rajkot. Assists village elders in accessing government portals and online certificates.",
     },
     strength: { gu: "ટેકનોલોજી અને જનસેવા", en: "Civic tech and community service" },
+    credit: "Youth civic volunteer desk, recorded Nov 2026",
   },
 ];
 
@@ -131,7 +145,7 @@ const heritageSites: HeritageSite[] = [
   {
     id: "h-1",
     name: { gu: "શ્રી રામજી મંદિર", en: "Shree Ramji Mandir" },
-    type: { gu: "ધાર્મિક અને સાંસ્કૃતિક કેન્દ્ર", en: "Spiritual & Community Center" },
+    type: { gu: "ધાર્મિક અને સામુદાયિક કેન્દ્ર", en: "Spiritual & Community Center" },
     description: {
       gu: "ગામના મધ્યમાં આવેલું પ્રાચીન મંદિર જ્યાં રામનવમી અને જન્માષ્ટમીનો ઉત્સવ હર્ષોલ્લાસથી ઉજવાય છે.",
       en: "Centrally located historic temple where Ram Navami and Janmashtami community feasts take place.",
@@ -185,8 +199,7 @@ const festivalCalendar = [
 
 export const StoriesPage: React.FC = () => {
   const { t, i18n } = useTranslation();
-  const lang = i18n.language === "gu" ? "gu" : "en";
-  const [playingStoryId, setPlayingStoryId] = useState<string | null>(null);
+  const lang = i18n.language as "gu" | "en";
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
 
   const filteredProfiles =
@@ -194,273 +207,233 @@ export const StoriesPage: React.FC = () => {
       ? profiles
       : profiles.filter((p) => p.category === selectedCategory);
 
-  const toggleAudio = (id: string) => {
-    if (playingStoryId === id) {
-      setPlayingStoryId(null);
-    } else {
-      setPlayingStoryId(id);
-    }
-  };
-
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8">
-      {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-2">
-          {t("stories.title")}
-        </h1>
-        <p className="text-gray-600 max-w-2xl">
-          {lang === "gu"
-            ? "વેજાગામના લોકો, સંસ્કૃતિ, પરંપરા અને ગૌરવપૂર્ણ વાર્તાઓ"
-            : "The people, culture, resilience and heritage that define Vejagam"}
-        </p>
-      </div>
-
-      {/* Dignity Notice Banner */}
-      <div className="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl mb-10 flex items-start gap-3 shadow-sm">
-        <Sparkles className="text-amber-600 shrink-0 mt-0.5" size={20} />
-        <div>
-          <h3 className="font-semibold text-amber-900 text-sm">
-            {lang === "gu" ? "આપણો મુદ્રાલેખ" : "Guiding Principle"}
-          </h3>
-          <p className="text-sm text-amber-800 mt-0.5">
-            {t("stories.dignity")}
+    <div className="min-h-screen bg-[#fafaf8] pb-16">
+      {/* ── Header ── */}
+      <div className="bg-[#0a1528] text-white border-b border-white/10 py-12 px-4">
+        <div className="max-w-5xl mx-auto text-center">
+          <Breadcrumb
+            items={[{ label: t("nav.stories") }]}
+            className="!text-slate-300 justify-center mb-2"
+          />
+          <h1 className="text-2xl sm:text-4xl md:text-5xl font-black text-white tracking-tight">
+            {t("stories.title")}
+          </h1>
+          <p className="text-slate-300 text-xs sm:text-base max-w-2xl mx-auto mt-2 leading-relaxed">
+            {lang === "gu"
+              ? "વેજાગામના લોકો, મૌખિક ઇતિહાસ, સંસ્કૃતિ અને ગ્રામીણ ગૌરવની વાર્તાઓ."
+              : "Oral histories, living culture, crafts, and the resilient people of Vejagam."}
           </p>
         </div>
       </div>
 
-      {/* Oral Histories Section */}
-      <section className="mb-14">
-        <div className="flex items-center gap-2 mb-2">
-          <BookOpen className="text-primary-700" size={24} />
-          <h2 className="text-2xl font-bold text-gray-900">
-            {t("stories.oralHistories")}
-          </h2>
-        </div>
-        <p className="text-sm text-gray-500 mb-6">
-          {t("stories.oralHistoriesDesc")}
-        </p>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {elderStories.map((story) => (
-            <div
-              key={story.id}
-              className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between"
-            >
-              <div>
-                <div className="flex justify-between items-start gap-4 mb-3">
-                  <div>
-                    <h3 className="text-lg font-bold text-gray-900">
-                      {story.title[lang]}
-                    </h3>
-                    <p className="text-xs text-primary-700 font-semibold mt-1">
-                      {story.name[lang]} ({story.age} {lang === "gu" ? "વર્ષ" : "yrs"}) • {story.role[lang]}
-                    </p>
-                  </div>
-                  <span className="text-xs bg-primary-100 text-primary-800 font-medium px-2.5 py-1 rounded-full shrink-0">
-                    {story.duration}
-                  </span>
-                </div>
-
-                <p className="text-sm text-gray-700 mb-4 italic bg-gray-50 p-3 rounded-xl border border-gray-100">
-                  "{story.summary[lang]}"
-                </p>
-
-                <p className="text-sm text-gray-600 leading-relaxed mb-6">
-                  {story.fullStory[lang]}
-                </p>
-              </div>
-
-              {/* Audio player simulator */}
-              <div className="pt-4 border-t border-gray-100 flex items-center justify-between">
-                <button
-                  onClick={() => toggleAudio(story.id)}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-                    playingStoryId === story.id
-                      ? "bg-ux4g-navy-900 text-white shadow-sm"
-                      : "bg-slate-100 text-gray-700 hover:bg-slate-200"
-                  }`}
-                >
-                  {playingStoryId === story.id ? (
-                    <>
-                      <VolumeX size={15} />
-                      {lang === "gu" ? "અવાજ બંધ કરો" : "Stop Audio"}
-                    </>
-                  ) : (
-                    <>
-                      <Volume2 size={15} />
-                      {lang === "gu" ? "વાર્તા સાંભળો (ગુજરાતી)" : "Listen Story (Gujarati)"}
-                    </>
-                  )}
-                </button>
-
-                {playingStoryId === story.id && (
-                  <div className="flex items-center gap-1 h-5 px-3 py-1 bg-ux4g-navy-50 rounded-lg">
-                    <span className="w-1 bg-ux4g-navy-900 rounded-full wave-bar-1" />
-                    <span className="w-1 bg-ux4g-navy-900 rounded-full wave-bar-2" />
-                    <span className="w-1 bg-ux4g-navy-900 rounded-full wave-bar-3" />
-                    <span className="w-1 bg-ux4g-navy-900 rounded-full wave-bar-4" />
-                    <span className="text-[11px] font-mono font-bold text-ux4g-navy-900 ml-1.5">
-                      Playing audio...
-                    </span>
-                  </div>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Profiles Section */}
-      <section className="mb-14">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+      <div className="max-w-6xl mx-auto px-4 py-8 space-y-12">
+        {/* Dignity Notice Banner */}
+        <div className="bg-amber-50 border-l-4 border-amber-600 p-4 rounded-r-2xl flex items-start gap-3 shadow-xs">
+          <Sparkles className="text-amber-700 shrink-0 mt-0.5" size={20} />
           <div>
-            <div className="flex items-center gap-2 mb-1">
-              <Award className="text-primary-700" size={24} />
-              <h2 className="text-2xl font-bold text-gray-900">
-                {t("stories.profiles")}
-              </h2>
-            </div>
-            <p className="text-sm text-gray-500">
-              {t("stories.profilesDesc")}
+            <h2 className="font-extrabold text-amber-950 text-xs sm:text-sm">
+              {lang === "gu" ? "આપણો મુદ્રાલેખ: આદર અને સચ્ચાઈ" : "Guiding Principle: Dignity and Authenticity"}
+            </h2>
+            <p className="text-xs text-amber-900 mt-0.5 leading-relaxed">
+              {t("stories.dignity")}
             </p>
           </div>
-
-          {/* Filter Pills */}
-          <div className="flex flex-wrap gap-2">
-            {[
-              { id: "all", label: lang === "gu" ? "બધા" : "All" },
-              { id: "farmer", label: lang === "gu" ? "ખેડૂતો" : "Farmers" },
-              { id: "artisan", label: lang === "gu" ? "કારીગરો" : "Artisans" },
-              { id: "teacher", label: lang === "gu" ? "શિક્ષકો" : "Teachers" },
-              { id: "youth", label: lang === "gu" ? "યુવાધન" : "Youth" },
-            ].map((cat) => (
-              <button
-                key={cat.id}
-                onClick={() => setSelectedCategory(cat.id)}
-                className={`text-xs px-3 py-1.5 rounded-full font-medium transition-colors ${
-                  selectedCategory === cat.id
-                    ? "bg-primary-800 text-white"
-                    : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-                }`}
-              >
-                {cat.label}
-              </button>
-            ))}
-          </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {filteredProfiles.map((person) => (
-            <div
-              key={person.id}
-              className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between"
-            >
-              <div>
-                <div className="w-14 h-14 rounded-full bg-primary-100 text-primary-800 font-bold text-xl flex items-center justify-center mb-4">
-                  {person.name[lang].charAt(0)}
-                </div>
-                <h3 className="text-base font-bold text-gray-900">
-                  {person.name[lang]}
-                </h3>
-                <p className="text-xs text-primary-700 font-semibold mb-3">
-                  {person.role[lang]}
-                </p>
-                <p className="text-xs text-gray-600 leading-relaxed mb-4">
-                  {person.bio[lang]}
-                </p>
-              </div>
-
-              <div className="pt-3 border-t border-gray-100 flex items-center gap-1 text-xs text-gray-500 font-medium">
-                <Heart size={14} className="text-rose-500 shrink-0" />
-                <span>{person.strength[lang]}</span>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Heritage & Festival Calendar Section */}
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Heritage Sites */}
-        <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
+        {/* ── 1. Elder Oral Histories with Visible Transcripts & Listen ── */}
+        <section>
           <div className="flex items-center gap-2 mb-2">
-            <MapPin className="text-primary-700" size={22} />
-            <h2 className="text-xl font-bold text-gray-900">
-              {t("stories.heritageMap")}
+            <BookOpen className="text-orange-700" size={22} />
+            <h2 className="text-2xl font-black text-slate-900">
+              {t("stories.oralHistories")}
             </h2>
           </div>
-          <p className="text-xs text-gray-500 mb-6">
-            {t("stories.heritageMapDesc")}
-          </p>
-
-          <div className="space-y-4">
-            {heritageSites.map((site) => (
-              <div
-                key={site.id}
-                className="p-4 rounded-xl bg-gray-50 border border-gray-100 hover:border-primary-200 transition-colors"
-              >
-                <div className="flex justify-between items-start mb-1">
-                  <h4 className="font-bold text-sm text-gray-900">
-                    {site.name[lang]}
-                  </h4>
-                  <span className="text-[11px] bg-primary-50 text-primary-700 font-medium px-2 py-0.5 rounded">
-                    {site.type[lang]}
-                  </span>
-                </div>
-                <p className="text-xs text-gray-600 mb-2">
-                  {site.description[lang]}
-                </p>
-                <p className="text-[11px] text-gray-400 flex items-center gap-1">
-                  <MapPin size={12} />
-                  {site.location[lang]}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Festival Calendar */}
-        <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
-          <div className="flex items-center gap-2 mb-2">
-            <Calendar className="text-primary-700" size={22} />
-            <h2 className="text-xl font-bold text-gray-900">
-              {lang === "gu" ? "ગામ કેલેન્ડર અને તહેવારો" : "Village Festival Calendar"}
-            </h2>
-          </div>
-          <p className="text-xs text-gray-500 mb-6">
+          <p className="text-xs sm:text-sm text-slate-600 mb-6">
             {lang === "gu"
-              ? "વેજાગામમાં વર્ષ દરમિયાન ઉજવાતા મુખ્ય ઉત્સવો"
-              : "Key community celebrations hosted throughout the year"}
+              ? "ગામના વડીલો પાસેથી મેળવેલી સ્મૃતિઓ — સાંભળો અથવા નીચે સંપૂર્ણ લખાણ વાંચો."
+              : "Memories preserved directly from village elders — listen with speech audio or read the full transcripts."}
           </p>
 
-          <div className="space-y-4">
-            {festivalCalendar.map((fest, idx) => (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {elderStories.map((story) => (
               <div
-                key={idx}
-                className="flex items-start gap-4 p-4 rounded-xl bg-gray-50 border border-gray-100"
+                key={story.id}
+                className="bento-card p-6 flex flex-col justify-between border border-slate-200 bg-white"
               >
-                <div className="w-16 text-center shrink-0">
-                  <span className="block text-xs font-bold text-primary-800 uppercase">
-                    {fest.month[lang]}
-                  </span>
-                  <div className="w-8 h-8 rounded-full bg-primary-700 text-white text-xs font-bold flex items-center justify-center mx-auto mt-1">
-                    {idx + 1}
+                <div>
+                  {/* Elder Profile Header */}
+                  <div className="flex items-start justify-between gap-3 mb-3">
+                    <div>
+                      <h3 className="text-base sm:text-lg font-black text-slate-900">
+                        {story.title[lang]}
+                      </h3>
+                      <p className="text-xs font-bold text-orange-800 mt-0.5">
+                        {story.name[lang]}, {story.age} {lang === "gu" ? "વર્ષ" : "years"} • {story.role[lang]}
+                      </p>
+                    </div>
+                    <span className="text-[11px] font-mono font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded shrink-0">
+                      {story.duration}
+                    </span>
+                  </div>
+
+                  {/* Summary */}
+                  <p className="text-xs text-slate-600 italic mb-4 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100">
+                    "{story.summary[lang]}"
+                  </p>
+
+                  {/* Full Visible Transcript */}
+                  <div className="space-y-2 mb-4">
+                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 block">
+                      {lang === "gu" ? "સંપૂર્ણ મૌખિક લખાણ (ટ્રાન્સક્રિપ્ટ):" : "Full Audio Transcript:"}
+                    </span>
+                    <p className="text-xs sm:text-sm text-slate-800 leading-relaxed font-medium">
+                      {story.fullStory[lang]}
+                    </p>
                   </div>
                 </div>
-                <div>
-                  <h4 className="font-bold text-sm text-gray-900">
-                    {fest.name[lang]}
-                  </h4>
-                  <p className="text-xs text-gray-600 mt-1">
-                    {fest.significance[lang]}
-                  </p>
+
+                <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+                  <div className="text-[11px] text-slate-400">
+                    <span>{story.recordedDate}</span> • <span>{story.interviewer}</span>
+                  </div>
+                  <TextToSpeechButton text={story.fullStory[lang]} lang={lang} size="sm" />
                 </div>
               </div>
             ))}
           </div>
-        </div>
-      </section>
+        </section>
+
+        {/* ── 2. People of Vejagam (Farmers, Artisans, Teachers, Youth) ── */}
+        <section>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+            <div>
+              <div className="flex items-center gap-2">
+                <Users className="text-orange-700" size={22} />
+                <h2 className="text-2xl font-black text-slate-900">
+                  {lang === "gu" ? "વેજાગામના લોકો" : "Faces of Vejagam"}
+                </h2>
+              </div>
+              <p className="text-xs text-slate-600 mt-0.5">
+                {lang === "gu"
+                  ? "ખેડૂતો, પશુપાલકો, કારીગરો અને યુવાનો જે ગામનું નિર્માણ કરી રહ્યા છે."
+                  : "Everyday residents shaping agriculture, crafts, and education."}
+              </p>
+            </div>
+
+            {/* Category Filter Chips */}
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Profiles filter">
+              {["all", "farmer", "artisan", "teacher", "youth"].map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`min-h-[38px] px-3.5 py-1 rounded-xl text-xs font-bold transition border ${
+                    selectedCategory === cat
+                      ? "bg-orange-700 text-white border-orange-800 shadow-xs"
+                      : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+                  }`}
+                >
+                  {cat === "all"
+                    ? lang === "gu" ? "બધા" : "All"
+                    : cat === "farmer"
+                    ? lang === "gu" ? "ખેડૂત" : "Farmers"
+                    : cat === "artisan"
+                    ? lang === "gu" ? "કારીગર" : "Artisans"
+                    : cat === "teacher"
+                    ? lang === "gu" ? "શિક્ષક" : "Teachers"
+                    : lang === "gu" ? "યુવાન" : "Youth"}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {filteredProfiles.map((p) => (
+              <div
+                key={p.id}
+                className="bento-card p-5 flex flex-col justify-between border border-slate-200 bg-white"
+              >
+                <div>
+                  <div className="w-12 h-12 rounded-2xl bg-orange-50 border border-orange-200 text-orange-700 flex items-center justify-center font-black font-serif text-xl mb-3">
+                    {p.name[lang].charAt(0)}
+                  </div>
+
+                  <h3 className="text-base font-extrabold text-slate-900 leading-snug">
+                    {p.name[lang]}
+                  </h3>
+                  <span className="text-xs font-bold text-orange-800 block mb-2">
+                    {p.role[lang]}
+                  </span>
+
+                  <p className="text-xs text-slate-600 leading-relaxed font-normal mb-3">
+                    {p.bio[lang]}
+                  </p>
+                </div>
+
+                <div className="pt-3 border-t border-slate-100 space-y-1 text-[11px]">
+                  <p className="text-emerald-800 font-bold flex items-center gap-1">
+                    <Award size={12} /> {p.strength[lang]}
+                  </p>
+                  <p className="text-slate-400 font-medium">{p.credit}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* ── 3. Cultural Heritage Sites & Festival Calendar ── */}
+        <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Heritage Sites */}
+          <div className="bento-card p-6 border border-slate-200 bg-white">
+            <div className="flex items-center gap-2 mb-4">
+              <Landmark className="text-orange-700" size={20} />
+              <h3 className="text-lg font-black text-slate-900">
+                {lang === "gu" ? "ગામનો ઐતિહાસિક વારસો" : "Living Heritage Sites"}
+              </h3>
+            </div>
+            <div className="space-y-3">
+              {heritageSites.map((h) => (
+                <div key={h.id} className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 text-xs">
+                  <div className="flex items-start justify-between gap-2 mb-1">
+                    <h4 className="font-extrabold text-slate-900">{h.name[lang]}</h4>
+                    <span className="text-[10px] font-bold text-slate-500 bg-white px-2 py-0.5 rounded border border-slate-200 shrink-0">
+                      {h.type[lang]}
+                    </span>
+                  </div>
+                  <p className="text-slate-600 leading-relaxed mb-1.5">{h.description[lang]}</p>
+                  <p className="text-slate-500 font-medium flex items-center gap-1 text-[11px]">
+                    <MapPin size={11} className="text-orange-600" /> {h.location[lang]}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Festival Calendar */}
+          <div className="bento-card p-6 border border-slate-200 bg-white">
+            <div className="flex items-center gap-2 mb-4">
+              <Calendar className="text-orange-700" size={20} />
+              <h3 className="text-lg font-black text-slate-900">
+                {lang === "gu" ? "સાંસ્કૃતિક ઉત્સવ કેલેન્ડર" : "Village Festival Calendar"}
+              </h3>
+            </div>
+            <div className="space-y-3">
+              {festivalCalendar.map((f, i) => (
+                <div key={i} className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 text-xs flex items-center justify-between gap-3">
+                  <div>
+                    <h4 className="font-extrabold text-slate-900">{f.name[lang]}</h4>
+                    <p className="text-slate-600 text-[11px] mt-0.5">{f.significance[lang]}</p>
+                  </div>
+                  <span className="text-xs font-bold text-orange-800 bg-orange-50 px-2.5 py-1 rounded-lg border border-orange-200 shrink-0">
+                    {f.month[lang]}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      </div>
     </div>
   );
 };

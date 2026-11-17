@@ -121,14 +121,26 @@ export const AdminPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-slate-50 pb-16">
+      {/* ── Demo Notice Banner ─────────────────────────────────── */}
+      <div className="bg-amber-500 text-slate-950 px-4 py-3 font-semibold text-xs sm:text-sm border-b border-amber-600 flex items-center justify-between gap-3">
+        <div className="max-w-6xl mx-auto w-full flex items-center gap-2.5">
+          <AlertTriangle size={18} className="shrink-0 text-slate-950" />
+          <span>
+            {lang === "gu"
+              ? "ધ્યાન આપો: આ એક ડેમો મોડરેશન અને ઓડિટ સિમ્યુલેશન છે. પ્રોડક્શન ઉપયોગ માટે નથી (ડેટા તમારા બ્રાઉઝરના લોકલ સ્ટોરેજમાં સેવ થાય છે)."
+              : "Demo Moderation & Audit Simulation Only — Not for production use. Changes are saved locally to your browser."}
+          </span>
+        </div>
+      </div>
+
       {/* ── Admin Header ────────────────────────────────────────── */}
-      <header className="bg-[#070f1e] text-white py-12 px-4 border-b border-white/5">
+      <header className="bg-[#070f1e] text-white py-10 px-4 border-b border-white/5">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-400 bg-white/10 px-3 py-1 rounded-full border border-white/10">
-              {lang === "gu" ? "સત્તાવાર નિયંત્રણ કક્ષ" : "Moderation & Governance Control Center"}
+              {lang === "gu" ? "સત્તાવાર નિયંત્રણ કક્ષ (સિમ્યુલેશન)" : "Moderation Simulation Desk"}
             </span>
-            <h1 className="text-2xl sm:text-4xl font-black mt-2 tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-black mt-2 tracking-tight">
               {t("admin.title")}
             </h1>
             <p className="text-xs sm:text-sm text-slate-300 mt-1 font-medium">
@@ -138,13 +150,13 @@ export const AdminPage: React.FC = () => {
 
           {/* Role Switcher (FR13) */}
           <div className="bg-white/10 p-3 rounded-2xl border border-white/10 backdrop-blur-md">
-            <label className="block text-[11px] font-semibold text-primary-300 mb-1">
-              {t("admin.currentRole")}:
+            <label className="block text-[11px] font-semibold text-amber-300 mb-1">
+              {t("admin.currentRole")} (Simulation):
             </label>
             <select
               value={currentRole}
               onChange={(e) => setCurrentRole(e.target.value as UserRole)}
-              className="bg-primary-950 text-white font-medium text-xs px-3 py-1.5 rounded-xl border border-primary-600 outline-none"
+              className="bg-slate-900 text-white font-medium text-xs px-3 py-2 rounded-xl border border-amber-500/50 outline-none focus:ring-2 focus:ring-amber-400"
             >
               <option value="moderator">{t("admin.roles.moderator")}</option>
               <option value="panchayat">{t("admin.roles.panchayat")}</option>

@@ -5,24 +5,21 @@ import {
   ArrowLeft,
   MapPin,
   Users,
-  ThumbsUp,
   Share2,
   FileCheck,
   Calendar,
   Camera,
   ShieldCheck,
   CheckCircle2,
-  HelpCircle,
-  FileText,
-  DollarSign,
   AlertCircle,
   Clock,
   Printer,
   Copy,
   Check,
   Heart,
-  ChevronRight,
   ExternalLink,
+  Building,
+  FileText,
 } from "lucide-react";
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import L from "leaflet";
@@ -34,7 +31,10 @@ import markerShadow from "leaflet/dist/images/marker-shadow.png";
 import { problems } from "../data";
 import { StatusBadge } from "../components/shared/StatusBadge";
 import { SwagatModal } from "../components/shared/SwagatModal";
-import { SpeedTestWidget } from "../components/shared/SpeedTestWidget";
+import { Breadcrumb } from "../components/shared/Breadcrumb";
+import { TextToSpeechButton } from "../components/shared/TextToSpeechButton";
+import { AccessibleTooltip } from "../components/shared/AccessibleTooltip";
+import { InlineHint } from "../components/shared/InlineHint";
 import { useToast } from "../context/ToastContext";
 import type { BadgeLevel } from "../types";
 
@@ -57,6 +57,7 @@ export const ProblemDetailPage: React.FC = () => {
   const [meTooCountLocal, setMeTooCountLocal] = useState<number | null>(null);
   const [showMeTooDialog, setShowMeTooDialog] = useState(false);
   const [phoneInput, setPhoneInput] = useState("");
+  const [consentChecked, setConsentChecked] = useState(true);
   const [copied, setCopied] = useState(false);
   const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
 
@@ -64,19 +65,16 @@ export const ProblemDetailPage: React.FC = () => {
 
   if (!problem) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-        <div className="text-center p-8 bg-white rounded-2xl shadow-sm border border-gray-200 max-w-md">
-          <AlertCircle className="w-12 h-12 text-rose-500 mx-auto mb-3" />
-          <p className="text-lg text-gray-900 font-bold mb-1">
-            {lang === "gu" ? "સમસ્યા કેસ મળ્યો નથી" : "Problem Case Not Found"}
+      <div className="min-h-screen bg-[#fafaf8] flex items-center justify-center p-4">
+        <div className="text-center p-8 bg-white rounded-3xl shadow-sm border border-slate-200 max-w-md">
+          <AlertCircle className="w-12 h-12 text-rose-600 mx-auto mb-3" />
+          <h2 className="text-lg text-slate-900 font-black mb-1">
+            {lang === "gu" ? "કેસ ફાઇલ મળી નથી" : "Case File Not Found"}
+          </h2>
+          <p className="text-xs text-slate-600 mb-6">
+            The requested problem case does not exist or may have been consolidated.
           </p>
-          <p className="text-xs text-gray-500 mb-6">
-            The requested problem identifier does not exist or may have been consolidated.
-          </p>
-          <Link
-            to="/problems"
-            className="ux4g-btn ux4g-btn-primary px-5 py-2.5 text-xs inline-flex items-center gap-2"
-          >
+          <Link to="/problems" className="btn-primary text-xs px-5 py-2.5 inline-flex items-center gap-2">
             <ArrowLeft size={14} />
             <span>{t("problems.title")}</span>
           </Link>
@@ -91,17 +89,24 @@ export const ProblemDetailPage: React.FC = () => {
     navigator.clipboard.writeText(window.location.href);
     setCopied(true);
     showToast(
-      lang === "gu"
-        ? "કેસ લિંક કૉપિ થઈ ગઈ છે!"
-        : "Case URL copied to clipboard!",
+      lang === "gu" ? "કેસ લિંક કૉપિ થઈ ગઈ છે!" : "Case URL copied to clipboard!",
       "success"
     );
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const shareOnWhatsApp = () => {
+    const text = encodeURIComponent(
+      lang === "gu"
+        ? `[વેજાગામ ગ્રામ પંચાયત કેસ ફાઇલ: ${problem.title.gu}]: ${problem.description.gu} • સરકારી વિભાગ: ${problem.authority} • વિગતો અને પુરાવા જુઓ: ${window.location.href}`
+        : `[Vejagam Village Grievance: ${problem.title.en}]: ${problem.description.en} • Dept: ${problem.authority} • Review evidence: ${window.location.href}`
+    );
+    window.open(`https://wa.me/?text=${text}`, "_blank");
+  };
+
   const handleMeTooSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!phoneInput.trim()) return;
+    if (!phoneInput.trim() || !consentChecked) return;
 
     setMeTooCountLocal(currentCount + 1);
     setMeTooActive(true);
@@ -114,366 +119,501 @@ export const ProblemDetailPage: React.FC = () => {
     );
   };
 
-  // Pipeline steps for UX4G lifecycle visualization
-  const pipelineSteps: { key: BadgeLevel; label: string; desc: string }[] = [
-    { key: "reported", label: t("home.reported"), desc: "Citizen filing & GPS" },
-    { key: "verified", label: t("problems.verified"), desc: "On-ground audit" },
-    { key: "endorsed", label: t("problems.endorsed"), desc: "Gram Sabha resolution" },
-    { key: "filed", label: t("home.filed"), desc: "SWAGAT / Dept filing" },
-    { key: "funded", label: t("problems.funded"), desc: "Budget or CSR allocation" },
-    { key: "resolved", label: t("home.resolved"), desc: "Completed with proof" },
+  // 6 lifecycle stages with exact plain-language explanation
+  const pipelineSteps: {
+    key: BadgeLevel;
+    label: string;
+    explanation: { gu: string; en: string };
+  }[] = [
+    {
+      key: "reported",
+      label: t("home.reported"),
+      explanation: {
+        gu: "નાગરિક દ્વારા ફોટો અને ભૌગોલિક સ્થાન સાથે પ્રાથમિક રજૂઆત નોંધાઈ છે.",
+        en: "Filed by citizen with photo evidence and GPS coordinates.",
+      },
+    },
+    {
+      key: "verified",
+      label: t("problems.verified"),
+      explanation: {
+        gu: "ડિજિટલ સાથી અને પંચાયત પ્રતિનિધિ દ્વારા સ્થળ તપાસ પૂર્ણ થઈ છે.",
+        en: "On-ground physical survey completed by local field inspectors.",
+      },
+    },
+    {
+      key: "endorsed",
+      label: t("problems.endorsed"),
+      explanation: {
+        gu: "ગ્રામસભા અને પંચાયત ઠરાવ દ્વારા પ્રાથમિકતા કામ તરીકે મંજૂર થયેલ છે.",
+        en: "Officially prioritized by Gram Sabha resolution for formal redressal.",
+      },
+    },
+    {
+      key: "filed",
+      label: t("home.filed"),
+      explanation: {
+        gu: "ગુજરાત ગ્રામ સ્વાગત અથવા સંબંધિત સરકારી વિભાગમાં સત્તાવાર આવેદન પત્ર દાખલ કરાયું છે.",
+        en: "Formally represented to the competent department / Gujarat SWAGAT portal.",
+      },
+    },
+    {
+      key: "funded",
+      label: t("problems.funded"),
+      explanation: {
+        gu: "કામગીરી માટે પંચાયત ગ્રાન્ટ અથવા CSR ભંડોળ ફાળવવામાં આવ્યું છે.",
+        en: "Budget allocation or institutional CSR funding secured for execution.",
+      },
+    },
+    {
+      key: "resolved",
+      label: t("home.resolved"),
+      explanation: {
+        gu: "કામ પૂર્ણ થયેલ છે અને ગ્રામજનો દ્વારા પરિણામ ચકાસાયેલ છે.",
+        en: "Issue fully resolved on-ground with photo proof and citizen sign-off.",
+      },
+    },
   ];
 
   const currentStepIndex = pipelineSteps.findIndex((s) => s.key === problem.status);
+  const currentStepInfo = pipelineSteps[currentStepIndex] || pipelineSteps[0];
 
   return (
-    <div className="min-h-screen bg-slate-50 pb-16">
-      {/* ── 1. Official Government Case Header ── */}
-      <div className="bg-[#070f1e] text-white border-b border-white/5 py-10">
-        <div className="max-w-5xl mx-auto px-4">
-          <div className="flex items-center justify-between gap-4 mb-4">
-            <Link
-              to="/problems"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-300 hover:text-white transition"
-            >
-              <ArrowLeft size={15} />
-              <span>{lang === "gu" ? "તમામ સમસ્યાઓની યાદી" : "All Problems Directory"}</span>
-            </Link>
-
-            <div className="flex items-center gap-2">
-              <button
-                onClick={handleCopyLink}
-                className="inline-flex items-center gap-1.5 text-xs font-bold bg-white/10 hover:bg-white/20 text-white px-3.5 py-1.5 rounded-full border border-white/20 transition"
-              >
-                {copied ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />}
-                <span>{copied ? "Copied" : "Share / Copy"}</span>
-              </button>
-
-              <button
-                onClick={() => window.print()}
-                className="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold bg-white/10 hover:bg-white/20 text-white px-3.5 py-1.5 rounded-full border border-white/20 transition"
-              >
-                <Printer size={14} />
-                <span>{t("common.print")}</span>
-              </button>
-            </div>
+    <div className="min-h-screen bg-[#fafaf8] pb-16">
+      {/* ── Official Case Header ── */}
+      <div className="bg-[#0a1528] text-white border-b border-white/10 py-10 px-4">
+        <div className="max-w-5xl mx-auto">
+          {/* Breadcrumb trail */}
+          <div className="mb-4">
+            <Breadcrumb
+              items={[
+                { label: t("problems.title"), path: "/problems" },
+                { label: `Case #${problem.id.toUpperCase()}` },
+              ]}
+              className="!text-slate-300"
+            />
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 mb-3">
-            <span className="font-mono text-xs font-black text-amber-400 bg-white/10 px-3 py-1 rounded-full border border-white/10">
-              CASE #{problem.id.toUpperCase()}
-            </span>
-            <StatusBadge status={problem.status} size="md" />
-            <span className="text-xs text-slate-400 font-medium">
-              {lang === "gu" ? "નોંધણી તારીખ:" : "Filing Date:"} {problem.createdDate}
-            </span>
-          </div>
-
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-white leading-tight">
-            {problem.title[lang]}
-          </h1>
-
-          <p className="text-slate-300 text-sm mt-3 max-w-3xl leading-relaxed">
-            {problem.description[lang]}
-          </p>
-
-          <div className="flex flex-wrap items-center gap-y-2 gap-x-6 mt-6 pt-5 border-t border-white/10 text-xs text-slate-300">
-            <div className="flex items-center gap-1.5">
-              <Users size={15} className="text-amber-400" />
-              <span>
-                <strong>{problem.affectedPeople}</strong> {lang === "gu" ? "લોકો અસરગ્રસ્ત" : "citizens affected"} ({problem.affectedHouseholds} {lang === "gu" ? "કુટુંબ" : "households"})
-              </span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <ShieldCheck size={15} className="text-emerald-400" />
-              <span>
-                {lang === "gu" ? "જવાબદાર સત્તામંડળ:" : "Authority:"} <strong>{problem.authority}</strong>
-              </span>
-            </div>
-            {problem.costEstimate && (
-              <div className="flex items-center gap-1.5">
-                <DollarSign size={15} className="text-amber-400" />
-                <span>
-                  {lang === "gu" ? "અંદાજિત ખર્ચ:" : "Est. Cost:"} <strong>{problem.costEstimate}</strong>
+          <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
+            <div>
+              <div className="flex flex-wrap items-center gap-2 mb-3">
+                <StatusBadge status={problem.status} size="lg" />
+                <span className="text-xs font-mono font-bold text-amber-300 bg-white/10 px-3 py-1 rounded-full border border-white/10">
+                  CASE #{problem.id.toUpperCase()}
+                </span>
+                <span className="text-xs text-slate-300 font-medium">
+                  {lang === "gu" ? "નોંધણી તારીખ:" : "Reported on:"} {problem.createdDate}
                 </span>
               </div>
-            )}
+
+              <h1 className="text-2xl sm:text-4xl font-black text-white tracking-tight leading-snug">
+                {problem.title[lang]}
+              </h1>
+
+              <div className="mt-3 flex items-center gap-2 text-xs text-slate-300">
+                <Building size={14} className="text-amber-400 shrink-0" />
+                <span>
+                  {lang === "gu" ? "જવાબદાર વિભાગ:" : "Accountable Authority:"}{" "}
+                  <strong className="text-white font-bold">{problem.authority}</strong>
+                </span>
+              </div>
+            </div>
+
+            {/* Quick Actions Header */}
+            <div className="flex flex-wrap sm:flex-col gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={shareOnWhatsApp}
+                className="btn-primary text-xs font-bold py-2 px-4 inline-flex items-center gap-1.5 shadow-md"
+              >
+                <Share2 size={14} />
+                <span>{t("micro.shareWhatsApp")}</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleCopyLink}
+                className="btn-secondary text-xs font-bold py-2 px-4 inline-flex items-center gap-1.5"
+              >
+                {copied ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}
+                <span>{copied ? "Link Copied!" : "Copy Link"}</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
 
-      <div className="max-w-5xl mx-auto px-4 mt-8 space-y-8">
-        {/* ── 2. Grievance Lifecycle Stepper ── */}
-        <div className="bento-card p-6">
-          <h2 className="text-sm font-black text-slate-900 uppercase tracking-wider mb-5 flex items-center justify-between">
-            <span>{lang === "gu" ? "સરકારી કાર્યવાહી સ્ટેજ પાઇપલાઇન" : "Official Grievance Redressal Pipeline"}</span>
-            <span className="text-xs font-bold text-blue-900 bg-blue-50 px-2.5 py-0.5 rounded-full">
-              Stage {currentStepIndex + 1} of 6
-            </span>
-          </h2>
+      <div className="max-w-5xl mx-auto px-4 py-8 space-y-8">
+        {/* ── 1. The 6-Stage Lifecycle Tracker ── */}
+        <section className="bento-card p-6 border border-slate-200">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                {lang === "gu" ? "પ્રગતિ ટ્રેકિંગ પ્રણાલી" : "Grievance Progress Trail"}
+              </span>
+              <h2 className="text-lg font-black text-slate-900 mt-0.5">
+                {lang === "gu" ? "૬-તબક્કાની જાહેર નિવારણ સ્થિતિ" : "6-Stage Transparent Lifecycle"}
+              </h2>
+            </div>
+            <StatusBadge status={problem.status} size="sm" />
+          </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
+          {/* Stepper Progress Bar */}
+          <div className="grid grid-cols-6 gap-1.5 mb-4">
             {pipelineSteps.map((step, idx) => {
-              const isPast = idx < currentStepIndex;
+              const isPastOrCurrent = idx <= currentStepIndex;
               const isCurrent = idx === currentStepIndex;
-
               return (
-                <div
-                  key={step.key}
-                  className={`p-3 rounded-xl border text-center transition flex flex-col justify-between ${
-                    isCurrent
-                      ? "bg-ux4g-navy-900 text-white border-ux4g-navy-900 shadow-md ring-2 ring-ux4g-saffron-400"
-                      : isPast
-                      ? "bg-emerald-50 text-emerald-900 border-emerald-200"
-                      : "bg-gray-50 text-gray-400 border-gray-200"
-                  }`}
-                >
-                  <div>
-                    <div className="flex justify-center mb-1.5">
-                      {isPast ? (
-                        <CheckCircle2 size={18} className="text-emerald-600" />
-                      ) : isCurrent ? (
-                        <span className="w-4 h-4 rounded-full bg-ux4g-saffron-400 animate-ping inline-block" />
-                      ) : (
-                        <span className="w-4 h-4 rounded-full border border-gray-300 inline-block" />
-                      )}
-                    </div>
-                    <span className="text-xs font-bold block leading-tight">{step.label}</span>
-                  </div>
+                <div key={step.key} className="flex flex-col">
+                  <div
+                    className={`h-2.5 rounded-full transition-colors ${
+                      isCurrent
+                        ? "bg-orange-600 ring-2 ring-orange-300"
+                        : isPastOrCurrent
+                        ? "bg-emerald-600"
+                        : "bg-slate-200"
+                    }`}
+                  />
                   <span
-                    className={`text-[10px] mt-2 block ${
-                      isCurrent ? "text-gray-300" : isPast ? "text-emerald-700" : "text-gray-400"
+                    className={`text-[10px] font-bold mt-1.5 truncate ${
+                      isCurrent ? "text-orange-700" : isPastOrCurrent ? "text-slate-800" : "text-slate-400"
                     }`}
                   >
-                    {step.desc}
+                    {step.label}
                   </span>
                 </div>
               );
             })}
           </div>
-        </div>
 
-        {/* ── 3. Citizen Endorsement & Action Bar ── */}
-        <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div>
-            <h3 className="font-bold text-gray-900 text-base mb-1 flex items-center gap-2">
-              <Users className="w-5 h-5 text-amber-600" />
-              <span>
-                {currentCount} {lang === "gu" ? "ગ્રામજનોએ આ સમસ્યાની પુષ્ટિ કરી છે" : "citizens have endorsed this case"}
+          {/* One-Sentence Plain Language Explanation of Current Stage */}
+          <div className="p-3.5 bg-orange-50 rounded-2xl border border-orange-200 text-xs text-orange-950 font-medium flex items-start gap-2">
+            <CheckCircle2 size={16} className="text-orange-700 shrink-0 mt-0.5" />
+            <div>
+              <span className="font-extrabold">
+                {lang === "gu" ? "વર્તમાન તબક્કો: " : "Current Stage: "}
               </span>
-            </h3>
-            <p className="text-xs text-gray-600">
-              {lang === "gu"
-                ? "જો તમે વેજાગામના રહેવાસી હોવ અને આ સમસ્યાથી પ્રભાવિત હોવ, તો તમારો ટેકો આપો."
-                : "Every verified village endorsement strengthens the formal SWAGAT representation."}
+              <span>{currentStepInfo.explanation[lang]}</span>
+            </div>
+          </div>
+        </section>
+
+        {/* ── 2. Plain-Language Summary & Audio Listen ── */}
+        <section className="bento-card p-6 border border-slate-200 space-y-4">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <h2 className="text-base font-black text-slate-900">
+              {lang === "gu" ? "સમસ્યાની વિગતવાર માહિતી" : "Case Description & Overview"}
+            </h2>
+            <TextToSpeechButton text={problem.description[lang]} lang={lang} />
+          </div>
+
+          <p className="text-xs sm:text-base text-slate-700 leading-relaxed font-normal">
+            {problem.description[lang]}
+          </p>
+
+          {/* What is needed */}
+          <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200">
+            <span className="text-xs font-bold text-slate-500 uppercase block mb-1">
+              {lang === "gu" ? "જરૂરી કામગીરી અને ઉકેલ:" : "What is Needed to Resolve:"}
+            </span>
+            <p className="text-xs sm:text-sm text-slate-800 font-medium">
+              {problem.whatNeeded[lang]}
             </p>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
-            <button
-              onClick={() => setShowMeTooDialog(true)}
-              disabled={meTooActive}
-              className={`btn-pill text-xs px-6 py-2.5 font-black flex items-center gap-2 ${
-                meTooActive
-                  ? "bg-emerald-600 text-white cursor-default"
-                  : "btn-saffron-glow shadow-md"
-              }`}
-            >
-              {meTooActive ? (
-                <>
-                  <Check size={16} />
-                  <span>{lang === "gu" ? "ટેકો નોંધાયો છે" : "Endorsed"}</span>
-                </>
-              ) : (
-                <>
-                  <Heart size={16} className="fill-current" />
-                  <span>{lang === "gu" ? "મને પણ આ સમસ્યા છે" : "Me Too / Support"}</span>
-                </>
-              )}
-            </button>
+          {/* Key Case Metrics Grid */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+            <div className="p-3 bg-white rounded-xl border border-slate-200">
+              <span className="text-[10px] text-slate-500 font-bold uppercase block">
+                {lang === "gu" ? "અસરગ્રસ્ત ઘરો" : "Households"}
+              </span>
+              <span className="text-base font-bold text-slate-900 font-mono mt-0.5 block">
+                {problem.affectedHouseholds}
+              </span>
+            </div>
 
-            <button
-              onClick={() => setIsSwagatOpen(true)}
-              className="btn-pill bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-xs px-4 py-2.5 font-bold flex items-center gap-1.5 shadow-2xs"
-            >
-              <ExternalLink size={14} className="text-slate-900" />
-              <span>SWAGAT Draft</span>
-            </button>
-          </div>
-        </div>
+            <div className="p-3 bg-white rounded-xl border border-slate-200">
+              <span className="text-[10px] text-slate-500 font-bold uppercase block">
+                {lang === "gu" ? "અસરગ્રસ્ત નાગરિકો" : "People Affected"}
+              </span>
+              <span className="text-base font-bold text-slate-900 font-mono mt-0.5 block">
+                {problem.affectedPeople}
+              </span>
+            </div>
 
-        {/* Modal: "Me Too" verification dialog */}
-        {showMeTooDialog && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-toast-spring">
-            <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full p-7 border border-slate-200">
-              <h3 className="font-extrabold text-lg text-slate-900 mb-2">
-                {lang === "gu" ? "ગામવાસી તરીકે ટેકો નોંધાવો" : "Verify Citizen Endorsement"}
-              </h3>
-              <p className="text-xs text-slate-500 mb-5 leading-relaxed">
-                {lang === "gu"
-                  ? "માત્ર વાસ્તવિક ગામજનોનો ટેકો ગણતરીમાં લેવાય છે. તમારો મોબાઈલ નંબર સુરક્ષિત રહેશે."
-                  : "We prevent duplicate filings by requiring a village resident phone number for SMS OTP verification."}
-              </p>
-              <form onSubmit={handleMeTooSubmit} className="space-y-4">
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    {lang === "gu" ? "મોબાઈલ નંબર (10 અંક)" : "Mobile Number (10 digits)"}
-                  </label>
-                  <input
-                    type="tel"
-                    required
-                    pattern="[0-9]{10}"
-                    placeholder="9876543210"
-                    value={phoneInput}
-                    onChange={(e) => setPhoneInput(e.target.value)}
-                    className="w-full text-sm p-3 rounded-xl border border-slate-300 font-mono font-bold"
-                  />
-                </div>
-                <div className="flex justify-end gap-2.5 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setShowMeTooDialog(false)}
-                    className="btn-pill bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs px-4 py-2.5 font-bold"
-                  >
-                    {t("common.close")}
-                  </button>
-                  <button
-                    type="submit"
-                    className="btn-pill btn-navy-glow text-xs px-6 py-2.5 font-black"
-                  >
-                    {lang === "gu" ? "પુષ્ટિ કરો અને સબમિટ કરો" : "Confirm Endorsement"}
-                  </button>
-                </div>
-              </form>
+            <div className="p-3 bg-white rounded-xl border border-slate-200">
+              <span className="text-[10px] text-slate-500 font-bold uppercase block">
+                {lang === "gu" ? "અંદાજિત ખર્ચ" : "Estimated Cost"}
+              </span>
+              <span className="text-base font-bold text-orange-700 mt-0.5 block">
+                {problem.costEstimate || "SLA Budget"}
+              </span>
+            </div>
+
+            <div className="p-3 bg-white rounded-xl border border-slate-200">
+              <span className="text-[10px] text-slate-500 font-bold uppercase block">
+                {lang === "gu" ? "સત્તાવાર સંદર્ભ" : "Reference Code"}
+              </span>
+              <span className="text-xs font-bold text-slate-800 font-mono mt-1 truncate block">
+                {problem.endorsementRef || "VEJ-GRV-2026"}
+              </span>
             </div>
           </div>
-        )}
+        </section>
 
-        {/* Special Widget for Connectivity Problem */}
-        {problem.category === "connectivity" && <SpeedTestWidget />}
+        {/* ── 3. Photographic Proof Stack ── */}
+        {problem.evidenceList && problem.evidenceList.length > 0 && (
+          <section className="bento-card p-6 border border-slate-200">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">
+                  {lang === "gu" ? "સત્તાવાર પુરાવા" : "Proof Stack"}
+                </span>
+                <h2 className="text-lg font-black text-slate-900">
+                  {lang === "gu" ? "ફોટો પુરાવા અને ઓડિટ વિગત" : "Photographic Evidence & Site Audit"}
+                </h2>
+              </div>
+              <span className="text-xs font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">
+                {problem.evidenceList.length} Photos
+              </span>
+            </div>
 
-        {/* ── 4. Two Columns: Evidence Photos & Official Trail ── */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {/* Evidence Photos */}
-          <div className="bento-card p-6">
-            <h3 className="font-extrabold text-base text-slate-900 mb-4 flex items-center gap-2">
-              <Camera className="w-5 h-5 text-blue-900" />
-              <span>{lang === "gu" ? "ઓન-ગ્રાઉન્ડ ફોટો પુરાવા" : "On-Ground Photographic Evidence"}</span>
-            </h3>
-
-            {problem.evidencePhotos && problem.evidencePhotos.length > 0 ? (
-              <div className="grid grid-cols-2 gap-3">
-                {problem.evidencePhotos.map((photo, i) => (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {problem.evidenceList.map((ev) => (
+                <div
+                  key={ev.id}
+                  className="bg-slate-50 rounded-2xl overflow-hidden border border-slate-200 flex flex-col justify-between"
+                >
                   <div
-                    key={i}
-                    onClick={() => setSelectedPhoto(photo)}
-                    className="relative group aspect-4/3 rounded-2xl overflow-hidden bg-slate-100 cursor-pointer border border-slate-200 shadow-2xs"
+                    className="aspect-16/10 bg-slate-200 cursor-pointer overflow-hidden relative"
+                    onClick={() => setSelectedPhoto(ev.imageUrl)}
                   >
                     <img
-                      src={photo}
-                      alt={`Evidence ${i + 1}`}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      src={ev.imageUrl}
+                      alt={ev.caption[lang]}
+                      className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
                       loading="lazy"
                     />
-                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-bold backdrop-blur-2xs">
-                      Click to View
+                    <span className="absolute bottom-2 right-2 bg-slate-900/80 text-white text-[10px] px-2 py-0.5 rounded">
+                      Tap to enlarge
+                    </span>
+                  </div>
+
+                  <div className="p-3.5 space-y-1.5 text-xs">
+                    <p className="font-bold text-slate-900">{ev.caption[lang]}</p>
+                    <div className="text-[11px] text-slate-500 space-y-0.5">
+                      <p>
+                        <strong>{lang === "gu" ? "ફોટોગ્રાફર:" : "Inspector:"}</strong> {ev.photographer} ({ev.photographerRole})
+                      </p>
+                      <p>
+                        <strong>{lang === "gu" ? "તારીખ:" : "Date:"}</strong> {ev.date} • {ev.location}
+                      </p>
                     </div>
                   </div>
-                ))}
-              </div>
-            ) : (
-              <div className="p-8 text-center text-slate-400 text-xs bg-slate-50 rounded-2xl">
-                No photo evidence uploaded yet.
-              </div>
-            )}
-          </div>
-
-          {/* Official Audit Trail */}
-          <div className="bento-card p-6">
-            <h3 className="font-extrabold text-base text-slate-900 mb-4 flex items-center gap-2">
-              <FileCheck className="w-5 h-5 text-blue-900" />
-              <span>{lang === "gu" ? "સરકારી અને પંચાયત કાર્યવાહી ટ્રાયલ" : "Official Verification & Action Log"}</span>
-            </h3>
-
-            <div className="relative pl-6 space-y-6 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200">
-              {problem.officialTrail.map((trail, idx) => (
-                <div key={idx} className="relative">
-                  <div className="absolute -left-6 top-1 w-3.5 h-3.5 rounded-full bg-slate-900 border-2 border-white ring-2 ring-slate-200" />
-                  <div className="flex items-center justify-between text-xs mb-1">
-                    <span className="font-black text-slate-900">{trail.authority}</span>
-                    <span className="text-slate-400 font-mono text-[11px] font-bold">{trail.date}</span>
-                  </div>
-                  <span className="text-[11px] font-extrabold text-orange-600 block mb-1">
-                    {trail.action}
-                  </span>
-                  <p className="text-xs text-slate-600 leading-relaxed font-medium">
-                    {trail.note[lang]}
-                  </p>
                 </div>
               ))}
             </div>
+          </section>
+        )}
+
+        {/* ── 4. Geotagged Map Pin ── */}
+        <section className="bento-card p-6 border border-slate-200">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">
+                {lang === "gu" ? "ભૌગોલિક સ્થાન" : "Geotagged Location"}
+              </span>
+              <h2 className="text-lg font-black text-slate-900">
+                {lang === "gu" ? "જીપીએસ સ્થાન અને સરનામું" : "GPS Coordinates & Map Pin"}
+              </h2>
+            </div>
+            <span className="text-xs font-mono font-bold text-slate-600 bg-slate-100 px-3 py-1 rounded-full border border-slate-200">
+              {problem.location.lat.toFixed(4)}° N, {problem.location.lng.toFixed(4)}° E
+            </span>
           </div>
-        </div>
 
-        {/* ── 5. Geographic Location Map ── */}
-        <div className="bento-card p-6">
-          <h3 className="font-extrabold text-base text-slate-900 mb-4 flex items-center gap-2">
-            <MapPin className="w-5 h-5 text-blue-900" />
-            <span>{lang === "gu" ? "સ્થળ અને જીઓ-કોઓર્ડિનેટ્સ (GPS)" : "Geographic GPS Location"}</span>
-          </h3>
-
-          <div className="h-72 w-full rounded-2xl overflow-hidden border border-slate-200 shadow-2xs">
+          <div className="h-64 rounded-2xl overflow-hidden border border-slate-200 relative z-0">
             <MapContainer
               center={[problem.location.lat, problem.location.lng]}
-              zoom={16}
+              zoom={15}
               scrollWheelZoom={false}
               className="h-full w-full"
             >
               <TileLayer
-                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
                 url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
               />
               <Marker position={[problem.location.lat, problem.location.lng]}>
                 <Popup>
-                  <div className="text-xs font-sans">
+                  <div className="text-xs p-1">
                     <strong>{problem.title[lang]}</strong>
-                    <br />
-                    Lat: {problem.location.lat.toFixed(5)}, Lng: {problem.location.lng.toFixed(5)}
+                    <p>{problem.authority}</p>
                   </div>
                 </Popup>
               </Marker>
             </MapContainer>
           </div>
-          <div className="mt-3 flex items-center justify-between text-xs text-gray-500 font-mono">
-            <span>Latitude: {problem.location.lat}</span>
-            <span>Longitude: {problem.location.lng}</span>
+        </section>
+
+        {/* ── 5. Action Hub: Me Too, SWAGAT Sheet, Support ── */}
+        <section className="bento-card p-6 sm:p-8 border border-slate-200 bg-gradient-to-br from-white to-orange-50/30">
+          <h2 className="text-xl font-black text-slate-900 mb-2">
+            {lang === "gu" ? "આ કેસમાં સહયોગ કરો" : "Take Action on this Problem"}
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-600 mb-6">
+            {lang === "gu"
+              ? "તમારો ટેકો ઉમેરો, ગ્રામ સ્વાગત આવેદન પત્ર તૈયાર કરો અથવા સહયોગી તરીકે ભંડોળ આપો."
+              : "Endorse as an affected villager, generate a Gram SWAGAT petition, or back the capital project."}
+          </p>
+
+          <div className="flex flex-wrap gap-3">
+            {/* Action 1: Me Too */}
+            <button
+              type="button"
+              onClick={() => setShowMeTooDialog(true)}
+              className={`btn-primary text-xs font-bold py-3 px-6 inline-flex items-center gap-2 ${
+                meTooActive ? "!bg-emerald-700 !border-emerald-800" : ""
+              }`}
+            >
+              <Heart size={16} className={meTooActive ? "fill-white" : ""} />
+              <span>
+                {meTooActive
+                  ? lang === "gu"
+                    ? "ટેકો નોંધાયો છે"
+                    : "Endorsement Recorded"
+                  : lang === "gu"
+                  ? `મને પણ આ સમસ્યા છે (${currentCount})`
+                  : `Me Too Endorse (${currentCount})`}
+              </span>
+            </button>
+
+            {/* Action 2: SWAGAT Petition Sheet */}
+            <button
+              type="button"
+              onClick={() => setIsSwagatOpen(true)}
+              className="btn-secondary text-xs font-bold py-3 px-5 inline-flex items-center gap-2"
+            >
+              <FileText size={16} className="text-orange-700" />
+              <span>{lang === "gu" ? "સ્વાગત આવેદન પત્ર જનરેટ કરો" : "Generate SWAGAT Sheet"}</span>
+            </button>
+
+            {/* Action 3: Support / Help */}
+            <Link
+              to="/help"
+              className="btn-ghost text-xs font-bold py-3 px-5 border border-slate-300 inline-flex items-center gap-2"
+            >
+              <Users size={16} className="text-slate-700" />
+              <span>{lang === "gu" ? "પ્રોજેક્ટ સહાય જુઓ" : "Support this Project"}</span>
+            </Link>
           </div>
-        </div>
+        </section>
       </div>
 
-      {/* Lightbox photo modal */}
+      {/* SWAGAT Modal */}
+      <SwagatModal
+        problem={problem}
+        onClose={() => setIsSwagatOpen(false)}
+      />
+
+      {/* Photo Enlarge Modal */}
       {selectedPhoto && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs"
           onClick={() => setSelectedPhoto(null)}
+          role="dialog"
+          aria-modal="true"
         >
-          <div className="relative max-w-3xl max-h-[90vh] overflow-hidden rounded-2xl bg-black">
-            <img src={selectedPhoto} alt="Enlarged evidence" className="w-full h-auto object-contain" />
-            <button
-              onClick={() => setSelectedPhoto(null)}
-              className="absolute top-3 right-3 p-2 rounded-full bg-black/60 text-white hover:bg-black/90"
-            >
-              ✕
-            </button>
+          <div className="max-w-3xl w-full bg-white rounded-2xl overflow-hidden p-2">
+            <img src={selectedPhoto} alt="Evidence preview" className="w-full max-h-[80vh] object-contain rounded-xl" />
+            <div className="p-3 text-right">
+              <button
+                type="button"
+                onClick={() => setSelectedPhoto(null)}
+                className="btn-secondary text-xs px-4 py-1.5"
+              >
+                Close
+              </button>
+            </div>
           </div>
         </div>
       )}
 
-      {/* SWAGAT Modal */}
-      <SwagatModal
-        problem={isSwagatOpen ? problem : null}
-        onClose={() => setIsSwagatOpen(false)}
-      />
+      {/* Me Too Endorsement Modal */}
+      {showMeTooDialog && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="w-full max-w-md bg-white rounded-3xl p-6 sm:p-7 shadow-2xl border border-slate-200 animate-toast-spring">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="p-2.5 rounded-xl bg-orange-50 text-orange-700">
+                <Heart size={22} className="fill-orange-600" />
+              </div>
+              <div>
+                <h3 className="text-base font-extrabold text-slate-900">
+                  {lang === "gu" ? "મને પણ આ સમસ્યા અસર કરે છે" : "Add Your Endorsement"}
+                </h3>
+                <p className="text-[11px] text-slate-500">
+                  {lang === "gu" ? "વેજાગામ નાગરિક સમર્થન નોંધણી" : "Vejagam Resident Endorsement"}
+                </p>
+              </div>
+            </div>
+
+            <form onSubmit={handleMeTooSubmit} className="space-y-4">
+              <div>
+                <label htmlFor="metoo-phone" className="block text-xs font-bold text-slate-700 mb-1">
+                  {lang === "gu" ? "તમારો મોબાઈલ નંબર" : "Your Mobile Phone Number"}
+                </label>
+                <input
+                  id="metoo-phone"
+                  type="tel"
+                  required
+                  value={phoneInput}
+                  onChange={(e) => setPhoneInput(e.target.value)}
+                  placeholder="98XXXXXXXX"
+                  className="w-full px-3.5 py-2.5 text-xs sm:text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-orange-600 focus:outline-none bg-white font-mono"
+                />
+                <InlineHint
+                  text={t("micro.whyPhone")}
+                  className="mt-2 w-full"
+                />
+              </div>
+
+              <div className="flex items-start gap-2 pt-1">
+                <input
+                  type="checkbox"
+                  id="metoo-consent"
+                  checked={consentChecked}
+                  onChange={(e) => setConsentChecked(e.target.checked)}
+                  className="mt-1 w-4 h-4 text-orange-600 rounded"
+                />
+                <label htmlFor="metoo-consent" className="text-xs text-slate-600 leading-snug">
+                  {lang === "gu"
+                    ? "હું વેજાગામનો રહીશ છું અને આ રજૂઆત સાથે સંમત છું. (DPDP Act 2023 મુજબ મારો ડેટા સુરક્ષિત રહેશે)."
+                    : "I am a local resident agreeing to this grievance. My data is protected under the DPDP Act 2023."}
+                </label>
+              </div>
+
+              <div className="flex gap-2 pt-2 justify-end">
+                <button
+                  type="button"
+                  onClick={() => setShowMeTooDialog(false)}
+                  className="btn-secondary text-xs px-4 py-2"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={!consentChecked || !phoneInput.trim()}
+                  className="btn-primary text-xs px-5 py-2"
+                >
+                  Confirm Endorsement
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

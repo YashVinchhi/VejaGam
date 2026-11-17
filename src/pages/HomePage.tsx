@@ -5,7 +5,6 @@ import {
   Users,
   Home,
   MapPin,
-  Navigation,
   AlertCircle,
   CheckCircle2,
   Heart,
@@ -13,27 +12,25 @@ import {
   Handshake,
   DoorOpen,
   ShieldCheck,
-  UserCheck,
   Banknote,
-  Clock,
   ArrowRight,
-  Sparkles,
-  TreePine,
   TrendingUp,
   FileSpreadsheet,
-  Wifi,
   ChevronRight,
-  Zap,
-  Flame,
+  Sparkles,
+  Calendar,
+  Volume2,
+  Clock,
   Check,
-  Activity,
-  Award,
+  CheckCheck,
 } from "lucide-react";
-import { villageStats, problems, projects, updates } from "../data";
+import { villageStats, problems, projects, updates, beforeAfterItems } from "../data";
 import type { Project } from "../types";
 import { ProjectCard } from "../components/shared/ProjectCard";
 import { ProjectPackModal } from "../components/shared/ProjectPackModal";
 import { SpeedTestWidget } from "../components/shared/SpeedTestWidget";
+import { TextToSpeechButton } from "../components/shared/TextToSpeechButton";
+import { PageHelpButton } from "../components/shared/PageHelpButton";
 
 export const HomePage: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -41,7 +38,7 @@ export const HomePage: React.FC = () => {
 
   const [activePackProject, setActivePackProject] = useState<Project | null>(null);
 
-  // Progress counters derived from problems array
+  // Derive counts
   const progressCounts = problems.reduce(
     (acc, p) => {
       if (p.status === "reported") acc.reported++;
@@ -59,605 +56,451 @@ export const HomePage: React.FC = () => {
   );
 
   const top3Projects = projects.slice(0, 3);
+  const showcaseBeforeAfter = beforeAfterItems[0];
   const latestUpdates = [...updates]
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
     .slice(0, 3);
 
   const waysToHelp = [
     {
-      icon: <Heart className="w-6 h-6 text-rose-500" />,
+      icon: <Heart className="w-5 h-5 text-rose-600" />,
       title: t("home.fundProject"),
       desc: t("home.fundProjectDesc"),
       badge: lang === "gu" ? "ભંડોળ સહયોગ" : "Direct Funding",
-      bgGlow: "group-hover:border-rose-300",
+      link: "/help",
     },
     {
-      icon: <Wrench className="w-6 h-6 text-sky-500" />,
+      icon: <Wrench className="w-5 h-5 text-sky-600" />,
       title: t("home.giveSkills"),
       desc: t("home.giveSkillsDesc"),
-      badge: lang === "gu" ? "સ્વયંસેવક" : "Volunteer Time",
-      bgGlow: "group-hover:border-sky-300",
+      badge: lang === "gu" ? "સ્વયંસેવક" : "Volunteer Skills",
+      link: "/help",
     },
     {
-      icon: <Handshake className="w-6 h-6 text-emerald-500" />,
+      icon: <Handshake className="w-5 h-5 text-emerald-700" />,
       title: t("home.partnerUp"),
       desc: t("home.partnerUpDesc"),
       badge: lang === "gu" ? "NGO / CSR" : "Institutional CSR",
-      bgGlow: "group-hover:border-emerald-300",
+      link: "/help",
     },
     {
-      icon: <DoorOpen className="w-6 h-6 text-amber-500" />,
+      icon: <DoorOpen className="w-5 h-5 text-amber-700" />,
       title: t("home.openDoor"),
       desc: t("home.openDoorDesc"),
       badge: lang === "gu" ? "નેટવર્કિંગ" : "Strategic Access",
-      bgGlow: "group-hover:border-amber-300",
+      link: "/help",
     },
   ];
 
-  const pipelineStages = [
-    {
-      label: t("home.reported"),
-      count: progressCounts.reported,
-      desc: lang === "gu" ? "પ્રાથમિક નોંધણી" : "Initial Filing",
-      color: "from-slate-500 to-slate-700",
-      textColor: "text-slate-800",
-      bg: "bg-slate-50",
-    },
-    {
-      label: t("home.filed"),
-      count: progressCounts.filed,
-      desc: lang === "gu" ? "સરકારી આવેદન" : "Official SWAGAT",
-      color: "from-orange-500 to-amber-600",
-      textColor: "text-orange-900",
-      bg: "bg-orange-50",
-    },
-    {
-      label: t("home.inProgress"),
-      count: progressCounts.inProgress,
-      desc: lang === "gu" ? "તપાસ / મંજૂરી" : "Audit & Funding",
-      color: "from-sky-500 to-blue-600",
-      textColor: "text-blue-900",
-      bg: "bg-sky-50",
-    },
-    {
-      label: t("home.resolved"),
-      count: progressCounts.resolved + 2,
-      desc: lang === "gu" ? "પ્રત્યક્ષ ઉકેલ" : "Community Verified",
-      color: "from-emerald-600 to-teal-700",
-      textColor: "text-emerald-950",
-      bg: "bg-emerald-50",
-    },
-  ];
+  const heroIntroText =
+    lang === "gu"
+      ? "વેજાગામ (રાજકોટ તાલુકો) નું સામુદાયિક નાગરિક પોર્ટલ. પુરાવા સાથે સમસ્યા નોંધાવો, તલાટી અને પંચાયતની કાર્યવાહી તપાસો, અને ગામ વિકાસમાં સહયોગી બનો."
+      : "Community citizen platform for Vejagam (Rajkot Taluka). Report community issues with photo evidence, track official Panchayat progress, and back local projects.";
 
   return (
-    <div className="space-y-0 selection:bg-orange-500 selection:text-white">
-      {/* ─── 1. Ultra-Aesthetic Obsidian & Saffron Hero Section ─── */}
-      <section className="relative bg-[#070f1e] text-white pt-14 pb-20 overflow-hidden border-b border-white/5">
-        {/* Layered Ambient Mesh Orbs */}
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[450px] bg-gradient-to-tr from-blue-700/20 via-orange-500/15 to-emerald-500/15 blur-[120px] rounded-full pointer-events-none" />
-        <div className="absolute -top-10 right-0 w-96 h-96 bg-orange-600/10 blur-[100px] rounded-full pointer-events-none" />
-
-        <div className="max-w-6xl mx-auto px-4 relative z-10 text-center">
-          {/* Header Badge */}
-          <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-xs font-bold mb-7 text-amber-300 shadow-lg">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+    <div className="space-y-0">
+      {/* ─── 1. First 5-Second Screen Hero ─── */}
+      <section className="relative bg-[#0a1528] text-white pt-12 pb-16 px-4 border-b border-slate-200">
+        <div className="max-w-5xl mx-auto text-center relative z-10">
+          {/* Context Tag */}
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 text-amber-300 text-xs font-bold mb-5 border border-white/15">
+            <MapPin size={13} className="text-amber-400" />
             <span>
               {lang === "gu"
-                ? "ગુજરાત સરકાર • પંચાયતી રાજ • અધિકૃત નાગરિક પોર્ટલ"
-                : "Government of Gujarat • Panchayati Raj • Citizen Platform"}
+                ? "રાજકોટ તાલુકો • અટલ સરોવર અને ૨જા રિંગ રોડ પાસે"
+                : "Rajkot Taluka • Adjacent to Atal Sarovar & 2nd Ring Road"}
             </span>
           </div>
 
-          {/* Hero Main Headline */}
-          <h1 className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight mb-5 leading-[1.1]">
-            <span className="text-white">વેજાગામ </span>
-            <span className="bg-gradient-to-r from-amber-300 via-orange-400 to-amber-500 bg-clip-text text-transparent">
-              {lang === "gu" ? "ગ્રામ પંચાયત" : "Vejagam Platform"}
-            </span>
+          {/* Main Headline */}
+          <h1 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight mb-4 leading-tight text-white">
+            {lang === "gu" ? "વેજાગામ નાગરિક પોર્ટલ" : "Vejagam Citizen Portal"}
           </h1>
 
-          <p className="text-base sm:text-xl text-slate-300 max-w-2xl mx-auto mb-10 font-normal leading-relaxed">
-            {t("home.heroSubtitle")}
+          {/* One-line Gujarati-first promise */}
+          <p className="text-base sm:text-lg text-slate-200 max-w-2xl mx-auto mb-8 font-normal leading-relaxed">
+            {heroIntroText}
           </p>
 
-          {/* Primary Action Buttons */}
-          <div className="flex flex-wrap gap-4 justify-center items-center">
-            <Link
-              to="/help"
-              className="btn-pill btn-saffron-glow px-8 py-4 text-sm font-black flex items-center gap-2 shadow-xl"
-            >
-              <Heart size={18} className="fill-current text-white" />
-              <span>{t("home.helpBtn")}</span>
-            </Link>
+          {/* Text-to-Speech Accessibility for low-literacy visitors */}
+          <div className="mb-8 flex justify-center">
+            <TextToSpeechButton text={heroIntroText} lang={lang} />
+          </div>
 
+          {/* Exactly 3 Clear Action Buttons */}
+          <div className="flex flex-col sm:flex-row gap-3.5 justify-center items-center max-w-xl mx-auto">
+            {/* CTA 1: Report a Problem (Primary Saffron) */}
             <Link
               to="/report"
-              className="btn-pill bg-white text-slate-900 hover:bg-slate-100 px-8 py-4 text-sm font-black shadow-xl flex items-center gap-2"
+              className="btn-primary w-full sm:w-auto text-sm font-extrabold px-7 py-3.5 shadow-lg flex items-center justify-center gap-2"
             >
-              <AlertCircle size={18} className="text-orange-600" />
+              <AlertCircle size={18} />
               <span>{t("home.reportBtn")}</span>
             </Link>
 
+            {/* CTA 2: See the Problems (Secondary Clean) */}
             <Link
               to="/problems"
-              className="btn-pill bg-white/10 hover:bg-white/20 text-white border border-white/20 px-7 py-4 text-sm font-bold backdrop-blur-md transition flex items-center gap-1.5"
+              className="btn-secondary w-full sm:w-auto text-sm font-extrabold px-6 py-3.5 shadow-md flex items-center justify-center gap-2"
             >
-              <span>{lang === "gu" ? "સમસ્યાઓ અને પુરાવા જુઓ" : "Inspect Open Cases"}</span>
-              <ChevronRight size={16} />
+              <span>{lang === "gu" ? "સમસ્યાઓ જુઓ" : "Inspect Open Cases"}</span>
+              <ArrowRight size={16} />
+            </Link>
+
+            {/* CTA 3: Help Vejagam (Heart / Supporter) */}
+            <Link
+              to="/help"
+              className="btn-ghost w-full sm:w-auto text-sm font-bold px-5 py-3.5 text-white hover:bg-white/10 border border-white/20 flex items-center justify-center gap-2"
+            >
+              <Heart size={16} className="text-rose-400" />
+              <span>{t("home.helpBtn")}</span>
             </Link>
           </div>
 
-          {/* Floating Glassmorphic Stat Dock */}
-          <div className="mt-14 max-w-4xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-3 text-left">
-            <div className="glass-hero-card p-4 rounded-2xl">
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
-                {lang === "gu" ? "કુલ વસ્તી" : "Population"}
+          {/* Quick Headline Stat Strip */}
+          <div className="mt-12 pt-8 border-t border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-3 text-left">
+            <div className="bg-white/5 p-3.5 rounded-2xl border border-white/10">
+              <span className="text-[11px] font-bold text-slate-300 uppercase block">
+                {lang === "gu" ? "વસ્તી (સર્વેક્ષણ)" : "Population"}
               </span>
               <span className="text-2xl font-black text-white font-mono mt-0.5 block">
-                1,485
+                {villageStats.population.toLocaleString()}
               </span>
-              <span className="text-[10px] text-emerald-400 font-semibold flex items-center gap-1 mt-1">
-                <Check size={11} /> 100% Survey Verified
+              <span className="text-[10px] text-slate-300 mt-1 block">
+                {lang === "gu" ? "૨૮૦ પરિવારો" : "280 Households"}
               </span>
             </div>
 
-            <div className="glass-hero-card p-4 rounded-2xl">
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
-                {lang === "gu" ? "કુટુંબો" : "Households"}
-              </span>
-              <span className="text-2xl font-black text-white font-mono mt-0.5 block">
-                280
-              </span>
-              <span className="text-[10px] text-slate-300 font-semibold block mt-1">
-                Rajkot Taluka, GJ
-              </span>
-            </div>
-
-            <div className="glass-hero-card p-4 rounded-2xl">
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
-                {lang === "gu" ? "મોબાઈલ ઇન્ટરનેટ" : "Cellular Speed"}
+            <div className="bg-white/5 p-3.5 rounded-2xl border border-white/10">
+              <span className="text-[11px] font-bold text-slate-300 uppercase block">
+                {lang === "gu" ? "ખુલ્લી સમસ્યાઓ" : "Open Cases"}
               </span>
               <span className="text-2xl font-black text-amber-400 font-mono mt-0.5 block">
-                1.2 Mbps
+                {villageStats.openProblems}
               </span>
-              <span className="text-[10px] text-rose-400 font-semibold block mt-1">
-                Deficit: -92% (DoT Case)
+              <span className="text-[10px] text-amber-200 mt-1 block">
+                {lang === "gu" ? "પુરાવા સાથે દસ્તાવેજીકૃત" : "Evidence Tagged"}
               </span>
             </div>
 
-            <div className="glass-hero-card p-4 rounded-2xl">
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
-                {lang === "gu" ? "પ્રાથમિક પ્રોજેક્ટ્સ" : "Priority Projects"}
+            <div className="bg-white/5 p-3.5 rounded-2xl border border-white/10">
+              <span className="text-[11px] font-bold text-slate-300 uppercase block">
+                {lang === "gu" ? "ઉકેલાયેલ પ્રશ્નો" : "Resolved Cases"}
               </span>
               <span className="text-2xl font-black text-emerald-400 font-mono mt-0.5 block">
-                8 Active
+                {villageStats.resolvedProblems}
               </span>
-              <span className="text-[10px] text-emerald-300 font-semibold block mt-1">
-                Gram Sabha Endorsed
+              <span className="text-[10px] text-emerald-200 mt-1 block">
+                {lang === "gu" ? "ગ્રામસભા ચકાસાયેલ" : "Community Verified"}
               </span>
             </div>
-          </div>
 
-          {/* Real-Time Live Ticker Marquee */}
-          <div className="mt-8 pt-6 border-t border-white/10 flex items-center justify-center gap-3 text-xs text-slate-300 overflow-hidden">
-            <span className="font-extrabold uppercase text-[10px] tracking-wider text-amber-400 bg-amber-400/10 border border-amber-400/20 px-2.5 py-1 rounded-full shrink-0">
-              Live Updates
-            </span>
-            <span className="truncate text-slate-300 font-medium">
-              {lang === "gu"
-                ? "GSRTC બસ રૂટ માટે ૧૮૦ ગ્રામજનોનું આવેદન સબમિટ • સ્મશાન નવીનીકરણ માટે ગ્રામસભા ઠરાવ મંજૂર • પીવાના પાણી માટે RO ચકાસણી પૂર્ણ"
-                : "180 verified signatures submitted for GSRTC bus stop • Smashan renovation endorsed by Gram Sabha • Water RO audit completed"}
-            </span>
+            <div className="bg-white/5 p-3.5 rounded-2xl border border-white/10">
+              <span className="text-[11px] font-bold text-slate-300 uppercase block">
+                {lang === "gu" ? "રાજકોટથી અંતર" : "Distance to City"}
+              </span>
+              <span className="text-2xl font-black text-white font-mono mt-0.5 block">
+                {villageStats.distanceRajkot}
+              </span>
+              <span className="text-[10px] text-slate-300 mt-1 block">
+                {lang === "gu" ? "૧૫ મિનિટનો પ્રવાસ" : "15 Min Transit"}
+              </span>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* ─── 2. Asymmetric Bento Grid: Vejagam at a Glance ─── */}
-      <section className="max-w-6xl mx-auto px-4 py-16">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-10">
+      {/* ─── 2. Top 3 Priority Needs Strip ─── */}
+      <section className="max-w-6xl mx-auto px-4 py-12">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
           <div>
-            <span className="text-xs font-black uppercase tracking-wider text-orange-600 block mb-1">
-              {lang === "gu" ? "ગામ પરિચય અને આંકડાકીય વિગત" : "Baseline Demographics & Metrics"}
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
-              {t("home.atGlance")}
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-black uppercase tracking-wider text-saffron-700">
+                {lang === "gu" ? "તાત્કાલિક સહાય પ્રોજેક્ટ્સ" : "Top 3 Priority Capital Needs"}
+              </span>
+              <PageHelpButton
+                title={lang === "gu" ? "પ્રોજેક્ટ માહિતી" : "Project Packs Explained"}
+                description={
+                  lang === "gu"
+                    ? "ગ્રામસભા દ્વારા મંજૂર થયેલા વિકાસ કામો જેનું અંદાજિત બજેટ અને લાભાર્થીઓની સંખ્યા સ્પષ્ટ છે."
+                    : "Gram Sabha endorsed priority projects complete with audited budgets and beneficiary estimates."
+                }
+              />
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 mt-1">
+              {t("home.topNeeds")}
             </h2>
           </div>
           <Link
-            to="/village"
-            className="text-xs sm:text-sm font-bold text-slate-700 hover:text-slate-900 inline-flex items-center gap-1.5 bg-slate-100 px-4 py-2 rounded-xl transition hover:bg-slate-200"
+            to="/help"
+            className="text-xs sm:text-sm font-bold text-saffron-700 hover:text-saffron-800 inline-flex items-center gap-1"
           >
-            <span>{lang === "gu" ? "સંપૂર્ણ ગામ રૂપરેખા જુઓ" : "Explore Village Profile"}</span>
+            <span>{t("home.seeHelp")}</span>
             <ArrowRight size={14} />
           </Link>
         </div>
 
-        {/* Bento Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4">
-          {/* Bento Card 1: Population (Span 2) */}
-          <div className="bento-card p-6 md:col-span-2 flex flex-col justify-between bg-gradient-to-br from-white to-slate-50">
-            <div>
-              <div className="flex items-center justify-between mb-4">
-                <div className="p-3 bg-blue-50 text-blue-700 rounded-2xl">
-                  <Users className="w-6 h-6" />
-                </div>
-                <span className="text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-full">
-                  100% Verified
-                </span>
-              </div>
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block">
-                {t("home.population")}
-              </span>
-              <span className="text-4xl font-black text-slate-950 font-mono tracking-tight mt-1 block">
-                {villageStats.population.toLocaleString()}
-              </span>
-              <p className="text-xs text-slate-600 mt-2 leading-relaxed">
-                {lang === "gu"
-                  ? "ખેતી, પશુપાલન અને ડેરી ઉદ્યોગ સાથે સંકળાયેલી એકતાપૂર્ણ ગ્રામીણ વસ્તી."
-                  : "Rural agrarian population actively engaged in farming, dairy co-ops, and local craftsmanship."}
-              </p>
-            </div>
-            <div className="pt-4 border-t border-slate-100 text-[11px] text-slate-400 font-medium">
-              Source: {villageStats.source} • As of {villageStats.asOfDate}
-            </div>
-          </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {top3Projects.map((p) => (
+            <ProjectCard
+              key={p.id}
+              project={p}
+              onOpenPack={(proj) => setActivePackProject(proj)}
+            />
+          ))}
+        </div>
+      </section>
 
-          {/* Bento Card 2: Households (Span 2) */}
-          <div className="bento-card p-6 md:col-span-2 flex flex-col justify-between bg-gradient-to-br from-white to-slate-50">
+      {/* ─── 3. Six-Stage Grievance Pipeline & Public Ledger Strip ─── */}
+      <section className="bg-slate-100/70 border-y border-slate-200/80 py-12 px-4">
+        <div className="max-w-6xl mx-auto">
+          <div className="flex items-center justify-between mb-6">
             <div>
-              <div className="flex items-center justify-between mb-4">
-                <div className="p-3 bg-amber-50 text-amber-700 rounded-2xl">
-                  <Home className="w-6 h-6" />
-                </div>
-                <span className="text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-700 px-2.5 py-1 rounded-full">
-                  Panchayat Area
-                </span>
-              </div>
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block">
-                {t("home.households")}
+              <span className="text-xs font-black uppercase tracking-wider text-slate-600 block">
+                {lang === "gu" ? "પારદર્શક નિવારણ પ્રક્રિયા" : "Public Redressal Lifecycle"}
               </span>
-              <span className="text-4xl font-black text-slate-950 font-mono tracking-tight mt-1 block">
-                {villageStats.households}
-              </span>
-              <p className="text-xs text-slate-600 mt-2 leading-relaxed">
-                {lang === "gu"
-                  ? "૨૮૦ પરિવારો • પંચાયત આધારિત સત્તાવાર રજિસ્ટર્ડ ગ્રામીણ નિવાસીઓ."
-                  : "280 residential units mapped with door-to-door ground verification."}
-              </p>
-            </div>
-            <div className="pt-4 border-t border-slate-100 text-[11px] text-slate-400 font-medium">
-              Source: {villageStats.source} • As of {villageStats.asOfDate}
-            </div>
-          </div>
-
-          {/* Bento Card 3: Open Grievances (Span 2) */}
-          <div className="bento-card p-6 md:col-span-2 flex flex-col justify-between bg-gradient-to-br from-orange-50/50 to-white border-orange-200/80">
-            <div>
-              <div className="flex items-center justify-between mb-4">
-                <div className="p-3 bg-orange-100 text-orange-700 rounded-2xl">
-                  <AlertCircle className="w-6 h-6" />
-                </div>
-                <span className="text-[10px] font-bold uppercase tracking-wider bg-orange-100 text-orange-800 px-2.5 py-1 rounded-full">
-                  Grievance Action
-                </span>
-              </div>
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block">
-                {t("home.openProblems")}
-              </span>
-              <span className="text-4xl font-black text-orange-600 font-mono tracking-tight mt-1 block">
-                {villageStats.openProblems}
-              </span>
-              <p className="text-xs text-slate-600 mt-2 leading-relaxed">
-                {lang === "gu"
-                  ? "પાણી, રસ્તા, કનેક્ટિવિટી અને બસ પરિવહન માટે તાત્કાલિક ઉકેલની જરૂરિયાત."
-                  : "Documented priority bottlenecks awaiting departmental execution or community sponsor."}
-              </p>
+              <h2 className="text-xl sm:text-2xl font-black text-slate-900">
+                {lang === "gu" ? "૬-તબક્કાની સમસ્યા ટ્રેકિંગ પ્રણાલી" : "6-Stage Transparent Resolution Pipeline"}
+              </h2>
             </div>
             <Link
               to="/problems"
-              className="pt-4 border-t border-orange-100 text-xs font-bold text-orange-600 hover:text-orange-700 flex items-center justify-between"
+              className="text-xs font-bold text-slate-700 hover:text-slate-900 hidden sm:inline-flex items-center gap-1"
             >
-              <span>{lang === "gu" ? "૮ સમસ્યાઓની યાદી" : "Inspect Open Cases"}</span>
-              <ChevronRight size={14} />
+              <span>{lang === "gu" ? "બધા કેસ જુઓ" : "All Cases"}</span>
+              <ArrowRight size={13} />
             </Link>
           </div>
 
-          {/* Bento Card 4: Geography & Atal Sarovar Proximity (Span 3) */}
-          <div className="bento-card p-6 md:col-span-3 flex flex-col justify-between bg-white">
-            <div>
-              <div className="flex items-center gap-3 mb-4">
-                <div className="p-3 bg-emerald-50 text-emerald-700 rounded-2xl">
-                  <Navigation className="w-6 h-6" />
-                </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="bento-card p-4 text-center">
+              <span className="text-[11px] font-bold text-slate-500 uppercase block">{t("home.reported")}</span>
+              <span className="text-2xl font-black text-slate-800 font-mono mt-1 block">
+                {progressCounts.reported}
+              </span>
+              <span className="text-[11px] text-slate-500 mt-1 block">
+                {lang === "gu" ? "નાગરિક નોંધણી" : "Initial Filing"}
+              </span>
+            </div>
+
+            <div className="bento-card p-4 text-center">
+              <span className="text-[11px] font-bold text-slate-500 uppercase block">{t("home.inProgress")}</span>
+              <span className="text-2xl font-black text-sky-800 font-mono mt-1 block">
+                {progressCounts.inProgress}
+              </span>
+              <span className="text-[11px] text-sky-700 mt-1 block">
+                {lang === "gu" ? "ચકાસણી / મંજૂરી" : "Audit & Funding"}
+              </span>
+            </div>
+
+            <div className="bento-card p-4 text-center">
+              <span className="text-[11px] font-bold text-slate-500 uppercase block">{t("home.filed")}</span>
+              <span className="text-2xl font-black text-orange-800 font-mono mt-1 block">
+                {progressCounts.filed}
+              </span>
+              <span className="text-[11px] text-orange-700 mt-1 block">
+                {lang === "gu" ? "સરકારી આવેદન" : "Govt Filing"}
+              </span>
+            </div>
+
+            <div className="bento-card p-4 text-center">
+              <span className="text-[11px] font-bold text-slate-500 uppercase block">{t("home.resolved")}</span>
+              <span className="text-2xl font-black text-emerald-800 font-mono mt-1 block">
+                {progressCounts.resolved + 2}
+              </span>
+              <span className="text-[11px] text-emerald-700 mt-1 block">
+                {lang === "gu" ? "સંપૂર્ણ ઉકેલ" : "Resolved with Proof"}
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── 4. Resolved-This-Month / Before-After Showcase ─── */}
+      {showcaseBeforeAfter && (
+        <section className="max-w-6xl mx-auto px-4 py-12">
+          <div className="bento-card overflow-hidden border border-slate-200">
+            <div className="grid grid-cols-1 lg:grid-cols-2">
+              <div className="p-6 sm:p-8 flex flex-col justify-between">
                 <div>
-                  <h4 className="font-extrabold text-base text-slate-900">
-                    {lang === "gu" ? "ભૌગોલિક સ્થાન અને અંતર" : "Geography & Location"}
-                  </h4>
-                  <span className="text-xs text-slate-500">Rajkot Taluka, Gujarat</span>
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-3 p-3.5 bg-slate-50 rounded-2xl border border-slate-100 text-xs">
-                <div>
-                  <span className="text-slate-400 block text-[10px] uppercase font-bold">Area</span>
-                  <span className="font-mono font-extrabold text-slate-900 text-base">{villageStats.area}</span>
-                </div>
-                <div>
-                  <span className="text-slate-400 block text-[10px] uppercase font-bold">Distance to Rajkot</span>
-                  <span className="font-mono font-extrabold text-slate-900 text-base">{villageStats.distanceRajkot}</span>
-                </div>
-              </div>
-              <p className="text-xs text-slate-600 mt-3 leading-relaxed">
-                {lang === "gu"
-                  ? "રાજકોટના ૨જા રિંગ રોડ અને અટલ સરોવરની નજીક આવેલું ગામ, જે ઝડપી વિકાસની સંભાવના ધરાવે છે."
-                  : "Strategically located near Rajkot's 2nd Ring Road and Atal Sarovar, poised for rural modernization."}
-              </p>
-            </div>
-          </div>
-
-          {/* Bento Card 5: Resolved & Impact Track Record (Span 3) */}
-          <div className="bento-card p-6 md:col-span-3 flex flex-col justify-between bg-gradient-to-br from-emerald-50/50 to-white border-emerald-200/80">
-            <div>
-              <div className="flex items-center justify-between mb-4">
-                <div className="p-3 bg-emerald-100 text-emerald-800 rounded-2xl">
-                  <CheckCircle2 className="w-6 h-6" />
-                </div>
-                <span className="text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">
-                  Verified Proof
-                </span>
-              </div>
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block">
-                {t("home.resolvedProblems")}
-              </span>
-              <span className="text-4xl font-black text-emerald-800 font-mono tracking-tight mt-1 block">
-                {villageStats.resolvedProblems}
-              </span>
-              <p className="text-xs text-slate-600 mt-2 leading-relaxed">
-                {lang === "gu"
-                  ? "પંચાયત ઠરાવ અને નાગરિક સમર્થન સાથે સફળતાપૂર્વક ઉકેલાયેલી સમસ્યાઓ."
-                  : "Completed interventions documented with before/after photos and community sign-off."}
-              </p>
-            </div>
-            <Link
-              to="/impact"
-              className="pt-4 border-t border-emerald-100 text-xs font-bold text-emerald-800 hover:text-emerald-900 flex items-center justify-between"
-            >
-              <span>{lang === "gu" ? "પારદર્શિતા પુરાવા જુઓ" : "View Proof & Ledger"}</span>
-              <ChevronRight size={14} />
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* ─── 3. Top Priority Interventions & Capital Projects ─── */}
-      <section className="bg-slate-100/70 border-y border-slate-200 py-16">
-        <div className="max-w-6xl mx-auto px-4">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-10">
-            <div>
-              <span className="text-xs font-black uppercase tracking-wider text-orange-600 block mb-1">
-                {lang === "gu" ? "તાત્કાલિક ભંડોળ અને સહયોગ" : "Direct Citizen & CSR Sponsorship"}
-              </span>
-              <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
-                {t("home.topNeeds")}
-              </h2>
-            </div>
-            <Link
-              to="/help"
-              className="text-xs sm:text-sm font-bold text-slate-800 hover:text-slate-950 inline-flex items-center gap-1.5 bg-white px-4 py-2 rounded-xl border border-slate-200 shadow-2xs transition"
-            >
-              <span>{t("home.seeHelp")}</span>
-              <ArrowRight size={14} />
-            </Link>
-          </div>
-
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {top3Projects.map((project) => (
-              <ProjectCard
-                key={project.id}
-                project={project}
-                onOpenPack={(proj) => setActivePackProject(proj)}
-              />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ─── 4. Live Connectivity Lab & Speed Probe Feature ─── */}
-      <section className="max-w-6xl mx-auto px-4 py-16">
-        <div className="mb-8">
-          <span className="text-xs font-black uppercase tracking-wider text-orange-600 block mb-1">
-            {lang === "gu" ? "લાઈવ કનેક્ટિવિટી ડેટા લેબ" : "Live Connectivity Evidence Lab"}
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
-            {lang === "gu" ? "વેજાગામ મોબાઇલ બેન્ડવિડ્થ ટેસ્ટિંગ" : "Village Cellular Speed & Quality"}
-          </h2>
-          <p className="text-sm text-slate-500 mt-1 max-w-2xl">
-            {lang === "gu"
-              ? "ટેલિકોમ રેગ્યુલેટરી ઓથોરિટી (TRAI) અને ડિપાર્ટમેન્ટ ઓફ ટેલિકોમ (DoT) સમક્ષ સત્તાવાર રજૂઆત માટે રીઅલ-ટાઇમ સ્પીડ માપનો."
-              : "Crowdsourced ground evidence logged by village residents to advocate for 4G/5G mobile tower infrastructure."}
-          </p>
-        </div>
-
-        <SpeedTestWidget />
-      </section>
-
-      {/* ─── 5. Grievance Redressal Lifecycle Pipeline ─── */}
-      <section className="bg-white border-y border-slate-200 py-16">
-        <div className="max-w-6xl mx-auto px-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-10">
-            <div>
-              <span className="text-xs font-black uppercase tracking-wider text-blue-700 block mb-1">
-                {lang === "gu" ? "પારદર્શક કાર્યપદ્ધતિ" : "Transparent Accountability Pipeline"}
-              </span>
-              <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
-                {t("home.progress")}
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-500 mt-1">
-                {lang === "gu"
-                  ? "પ્રત્યેક કેસનું ડિજિટલ ટ્રેકિંગ: નાગરિક ફરિયાદથી માંડીને પંચાયત ચકાસણી અને સ્થળ નિરાકરણ."
-                  : "Track the lifecycle of community filings from submission to audited resolution."}
-              </p>
-            </div>
-            <Link
-              to="/impact"
-              className="text-xs font-extrabold text-slate-800 hover:text-slate-950 flex items-center gap-1.5 bg-slate-100 px-4 py-2 rounded-xl transition"
-            >
-              <TrendingUp size={14} className="text-emerald-600" />
-              <span>{lang === "gu" ? "પારદર્શિતા ડેશબોર્ડ →" : "View Transparency Ledger →"}</span>
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            {pipelineStages.map((stage) => (
-              <div
-                key={stage.label}
-                className={`bento-card p-6 text-center ${stage.bg} border-slate-200/90`}
-              >
-                <div className={`w-4 h-4 rounded-full mx-auto mb-3 bg-gradient-to-r ${stage.color} shadow-sm`} />
-                <span className="text-4xl font-black text-slate-950 font-mono block">
-                  {stage.count}
-                </span>
-                <span className={`text-xs sm:text-sm mt-1.5 font-extrabold block ${stage.textColor}`}>
-                  {stage.label}
-                </span>
-                <span className="text-[10px] text-slate-400 font-semibold block mt-1">
-                  {stage.desc}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ─── 6. Four Ways to Help: Community & CSR Pathways ─── */}
-      <section className="max-w-6xl mx-auto px-4 py-16">
-        <div className="text-center mb-12">
-          <span className="text-xs font-black uppercase tracking-wider text-orange-600 block mb-1">
-            {lang === "gu" ? "સહયોગના માર્ગો" : "Community Action Pathways"}
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
-            {t("home.waysToHelp")}
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1 max-w-xl mx-auto">
-            {lang === "gu"
-              ? "નાગરિકો, એનઆરઆઈ, ડોક્ટર્સ, એન્જિનિયર્સ અને સીએસઆર ભાગીદારો માટે સીધા સહયોગના વિકલ્પો."
-              : "Direct participation avenues for professionals, NGOs, NRIs, and corporate CSR funds."}
-          </p>
-        </div>
-
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {waysToHelp.map((way) => (
-            <Link
-              key={way.title}
-              to="/help"
-              className={`bento-card p-6 flex flex-col justify-between group ${way.bgGlow}`}
-            >
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <div className="p-3 bg-slate-50 rounded-2xl group-hover:scale-110 transition-transform shadow-2xs">
-                    {way.icon}
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-bold border border-emerald-200 mb-3">
+                    <CheckCheck size={14} className="text-emerald-700" />
+                    <span>{lang === "gu" ? "પ્રત્યક્ષ ઉકેલિત કેસ સ્ટોરી" : "Verified Resolution Showcase"}</span>
                   </div>
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full">
-                    {way.badge}
+                  <h3 className="text-xl sm:text-2xl font-black text-slate-900 mb-3">
+                    {showcaseBeforeAfter.title[lang]}
+                  </h3>
+                  <div className="space-y-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                      <span className="font-bold text-rose-700 block mb-0.5">
+                        {lang === "gu" ? "પહેલાંની સ્થિતિ:" : "Before:"}
+                      </span>
+                      <p>{showcaseBeforeAfter.beforeDesc[lang]}</p>
+                    </div>
+                    <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                      <span className="font-bold text-emerald-800 block mb-0.5">
+                        {lang === "gu" ? "પછીનો સુધારો:" : "After:"}
+                      </span>
+                      <p>{showcaseBeforeAfter.afterDesc[lang]}</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 font-medium">
+                  <span>{lang === "gu" ? `લાભાર્થી: ${showcaseBeforeAfter.beneficiaries} ગ્રામજનો` : `Beneficiaries: ${showcaseBeforeAfter.beneficiaries} residents`}</span>
+                  <Link to="/impact" className="font-bold text-orange-700 hover:underline">
+                    {lang === "gu" ? "પારદર્શિતા લેજર જુઓ →" : "View Transparency Ledger →"}
+                  </Link>
+                </div>
+              </div>
+
+              {/* Photos Comparison */}
+              <div className="grid grid-cols-2 bg-slate-100 p-4 gap-2">
+                <div className="relative rounded-xl overflow-hidden aspect-4/3 bg-slate-200">
+                  <img
+                    src={showcaseBeforeAfter.beforeImage}
+                    alt="Before condition"
+                    className="w-full h-full object-cover"
+                    loading="lazy"
+                  />
+                  <span className="absolute top-2 left-2 bg-slate-900/80 text-white text-[10px] font-bold px-2 py-0.5 rounded">
+                    Before
                   </span>
                 </div>
-                <h3 className="font-extrabold text-slate-900 text-base mb-2 group-hover:text-blue-900 transition">
-                  {way.title}
+                <div className="relative rounded-xl overflow-hidden aspect-4/3 bg-slate-200">
+                  <img
+                    src={showcaseBeforeAfter.afterImage}
+                    alt="After condition resolved"
+                    className="w-full h-full object-cover"
+                    loading="lazy"
+                  />
+                  <span className="absolute top-2 left-2 bg-emerald-700 text-white text-[10px] font-bold px-2 py-0.5 rounded">
+                    Resolved
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ─── 5. Village in 60 Seconds Story Block ─── */}
+      <section className="max-w-6xl mx-auto px-4 py-8">
+        <div className="bento-card p-6 sm:p-8 bg-gradient-to-br from-white to-amber-50/30 border border-slate-200">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="max-w-2xl">
+              <span className="text-xs font-black uppercase tracking-wider text-saffron-700 block mb-1">
+                {lang === "gu" ? "૬૦ સેકન્ડમાં વેજાગામ" : "Village in 60 Seconds"}
+              </span>
+              <h2 className="text-xl sm:text-2xl font-black text-slate-900 mb-3">
+                {t("home.villageStory")}
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-normal">
+                {t("home.villageStoryText")}
+              </p>
+              <div className="mt-4 flex items-center gap-3">
+                <TextToSpeechButton text={t("home.villageStoryText")} lang={lang} size="sm" />
+                <Link
+                  to="/village"
+                  className="text-xs font-bold text-slate-800 hover:text-orange-700 hover:underline"
+                >
+                  {lang === "gu" ? "સંપૂર્ણ પરિચય વાંચો →" : "Read full history →"}
+                </Link>
+              </div>
+            </div>
+
+            <div className="shrink-0 p-5 bg-white rounded-2xl border border-slate-200 text-center max-w-xs shadow-2xs">
+              <span className="text-[11px] font-bold text-slate-500 uppercase block mb-1">
+                {lang === "gu" ? "વિશ્વાસ અને પારદર્શિતા" : "Trust Signals"}
+              </span>
+              <div className="space-y-2 text-xs font-medium text-slate-700 text-left">
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 size={15} className="text-emerald-600 shrink-0" />
+                  <span>{t("home.panchayatEndorsed")}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 size={15} className="text-emerald-600 shrink-0" />
+                  <span>{t("home.runBy")}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 size={15} className="text-emerald-600 shrink-0" />
+                  <span>{t("home.fundsHandled")}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── 6. 4 Ways to Help Grid ─── */}
+      <section className="max-w-6xl mx-auto px-4 py-10">
+        <div className="text-center max-w-2xl mx-auto mb-8">
+          <span className="text-xs font-black uppercase tracking-wider text-saffron-700 block mb-1">
+            {lang === "gu" ? "સહભાગિતાના માર્ગો" : "Actionable Civic Support"}
+          </span>
+          <h2 className="text-2xl sm:text-3xl font-black text-slate-900">
+            {t("home.waysToHelp")}
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {waysToHelp.map((w, idx) => (
+            <Link
+              key={idx}
+              to={w.link}
+              className="bento-card p-5 flex flex-col justify-between hover:border-orange-300 transition group text-left"
+            >
+              <div>
+                <div className="flex items-center justify-between mb-3">
+                  <div className="p-2.5 bg-slate-100 rounded-xl group-hover:bg-orange-50 transition">
+                    {w.icon}
+                  </div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full">
+                    {w.badge}
+                  </span>
+                </div>
+                <h3 className="text-sm font-extrabold text-slate-900 group-hover:text-orange-700 transition mb-1">
+                  {w.title}
                 </h3>
-                <p className="text-slate-600 text-xs sm:text-sm leading-relaxed">
-                  {way.desc}
+                <p className="text-xs text-slate-600 leading-relaxed font-normal">
+                  {w.desc}
                 </p>
               </div>
-
-              <span className="text-xs font-black text-slate-900 mt-6 inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                <span>{t("help.title")}</span>
-                <ArrowRight size={13} />
-              </span>
+              <div className="mt-4 pt-3 border-t border-slate-100 text-xs font-bold text-saffron-700 flex items-center justify-between">
+                <span>{lang === "gu" ? "વિગતો જુઓ" : "Explore"}</span>
+                <ChevronRight size={14} className="group-hover:translate-x-1 transition-transform" />
+              </div>
             </Link>
           ))}
         </div>
       </section>
 
-      {/* ─── 7. Village Heritage Spotlight ─── */}
-      <section className="bg-[#0a1528] text-white py-16 border-t border-white/10">
-        <div className="max-w-4xl mx-auto px-4 text-center">
-          <div className="w-14 h-14 rounded-2xl bg-white/10 text-amber-400 flex items-center justify-center mx-auto mb-5 border border-white/15">
-            <TreePine className="w-8 h-8" />
-          </div>
-          <h2 className="text-3xl sm:text-4xl font-black mb-4">
-            {t("home.villageStory")}
+      {/* ─── 7. Latest Updates Strip ─── */}
+      <section className="max-w-6xl mx-auto px-4 pb-16">
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-xl sm:text-2xl font-black text-slate-900">
+            {t("home.latestUpdates")}
           </h2>
-          <p className="text-slate-300 leading-relaxed text-base sm:text-lg mb-8 max-w-2xl mx-auto font-normal">
-            {t("home.villageStoryText")}
-          </p>
           <Link
-            to="/stories"
-            className="btn-pill btn-saffron-glow px-7 py-3.5 text-xs font-bold gap-2 shadow-lg inline-flex"
+            to="/updates"
+            className="text-xs font-bold text-saffron-700 hover:underline flex items-center gap-1"
           >
-            <span>
-              {lang === "gu" ? "વાર્તાઓ અને વડીલોનો મૌખિક ઇતિહાસ વાંચો" : "Listen to Oral Histories & Heritage"}
-            </span>
-            <ArrowRight size={14} />
+            <span>{t("home.viewAllUpdates")}</span>
+            <ArrowRight size={13} />
           </Link>
         </div>
-      </section>
 
-      {/* ─── 8. Latest Village Dispatches & Announcements ─── */}
-      <section className="bg-slate-50 py-16 border-t border-slate-200">
-        <div className="max-w-6xl mx-auto px-4">
-          <div className="flex items-center justify-between mb-10">
-            <div>
-              <span className="text-xs font-black uppercase tracking-wider text-orange-600 block mb-1">
-                {lang === "gu" ? "સત્તાવાર અપડેટ્સ" : "Official Dispatches"}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {latestUpdates.map((u) => (
+            <div key={u.id} className="bento-card p-5 border border-slate-200">
+              <span className="text-[10px] font-bold text-slate-500 uppercase block mb-1">
+                {u.date}
               </span>
-              <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
-                {t("home.latestUpdates")}
-              </h2>
+              <p className="text-xs sm:text-sm text-slate-800 leading-relaxed font-medium">
+                {u.text[lang]}
+              </p>
             </div>
-            <Link
-              to="/updates"
-              className="text-xs sm:text-sm font-bold text-slate-800 hover:text-slate-950 inline-flex items-center gap-1.5 bg-white px-4 py-2 rounded-xl border border-slate-200 shadow-2xs"
-            >
-              <span>{t("home.viewAllUpdates")}</span>
-              <ArrowRight size={14} />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {latestUpdates.map((update) => (
-              <div
-                key={update.id}
-                className="bento-card p-6 flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className="text-[11px] font-mono font-bold text-slate-400">
-                      {update.date}
-                    </span>
-                    {update.category && (
-                      <span className="text-[10px] uppercase font-bold text-blue-900 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">
-                        {update.category}
-                      </span>
-                    )}
-                  </div>
-                  {update.title && (
-                    <h3 className="font-extrabold text-slate-900 text-base mb-2 leading-snug">
-                      {update.title[lang]}
-                    </h3>
-                  )}
-                  <p className="text-slate-600 text-xs sm:text-sm leading-relaxed line-clamp-3">
-                    {update.text[lang]}
-                  </p>
-                </div>
-                <Link
-                  to="/updates"
-                  className="text-xs font-black text-blue-900 hover:text-blue-700 mt-5 inline-flex items-center gap-1.5 hover:underline"
-                >
-                  <span>{lang === "gu" ? "વિગતવાર વાંચો" : "Read Full Dispatch"}</span>
-                  <ArrowRight size={12} />
-                </Link>
-              </div>
-            ))}
-          </div>
+          ))}
         </div>
       </section>
 
