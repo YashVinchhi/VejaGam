@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
@@ -20,6 +20,16 @@ export const Navbar: React.FC = () => {
   const location = useLocation();
   const { showToast } = useToast();
   const currentLang = i18n.language === "gu" ? "gu" : "en";
+
+  // GIGW 3.0 / WCAG 2.1 AA: Keep document language and title in sync with current locale
+  useEffect(() => {
+    document.documentElement.lang = currentLang;
+    document.documentElement.dir = "ltr";
+    document.title =
+      currentLang === "gu"
+        ? "વેજાગામ ગ્રામ પંચાયત | સત્તાવાર નાગરિક ડિજિટલ પોર્ટલ - ગુજરાત સરકાર"
+        : "Vejagam Gram Panchayat | Official Citizen Digital Portal - Govt of Gujarat";
+  }, [currentLang]);
 
   const toggleLanguage = () => {
     const nextLang = currentLang === "gu" ? "en" : "gu";

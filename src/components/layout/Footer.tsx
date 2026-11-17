@@ -155,6 +155,18 @@ export const Footer: React.FC = () => {
                 </Link>
               </li>
               <li>
+                <Link to="/about#rti" className="hover:text-white transition flex items-center gap-1.5 hover:underline text-amber-300">
+                  <ShieldCheck size={13} className="text-amber-400" />
+                  <span>{lang === "gu" ? "માહિતી અધિકાર (RTI Act 2005)" : "RTI Act 2005 Proactive Disclosure"}</span>
+                </Link>
+              </li>
+              <li>
+                <Link to="/about#charter" className="hover:text-white transition flex items-center gap-1.5 hover:underline">
+                  <CheckCircle2 size={13} className="text-emerald-400" />
+                  <span>{lang === "gu" ? "નાગરિક અધિકારપત્ર (Citizen's Charter)" : "Citizen's Charter"}</span>
+                </Link>
+              </li>
+              <li>
                 <a
                   href="https://swagat.gujarat.gov.in"
                   target="_blank"
@@ -196,9 +208,61 @@ export const Footer: React.FC = () => {
           </div>
         </div>
 
-        {/* 3. Mandatory Legal & GIGW Compliance Strip */}
-        <div className="border-t border-white/10 mt-12 pt-6 flex flex-col md:flex-row justify-between items-center gap-4 text-[11px] text-slate-400">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 font-medium">
+        {/* 3. Official National Portals Strip (GIGW 3.0 Mandate) */}
+        <div className="border-t border-white/10 mt-10 pt-6">
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-[11px] text-slate-400">
+            <span className="font-bold text-slate-300">
+              {lang === "gu" ? "અધિકૃત સરકારી પોર્ટલ્સ:" : "Official Government Portals:"}
+            </span>
+            <a
+              href="https://india.gov.in"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-amber-300 transition hover:underline"
+            >
+              National Portal of India (india.gov.in)
+            </a>
+            <span className="text-slate-600">•</span>
+            <a
+              href="https://digitalindia.gov.in"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-amber-300 transition hover:underline"
+            >
+              Digital India
+            </a>
+            <span className="text-slate-600">•</span>
+            <a
+              href="https://panchayat.gov.in"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-amber-300 transition hover:underline"
+            >
+              Ministry of Panchayati Raj
+            </a>
+            <span className="text-slate-600">•</span>
+            <a
+              href="https://gujaratindia.gov.in"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-amber-300 transition hover:underline"
+            >
+              Gujarat State Portal
+            </a>
+          </div>
+        </div>
+
+        {/* 4. Mandatory Legal & GIGW Compliance Strip */}
+        <div className="border-t border-white/10 mt-6 pt-6 flex flex-col md:flex-row justify-between items-center gap-4 text-[11px] text-slate-400">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 font-medium">
+            <Link to="/about#rti" className="hover:text-white hover:underline text-amber-300 font-bold">
+              {lang === "gu" ? "માહિતી અધિકાર (RTI)" : "RTI Act 2005"}
+            </Link>
+            <span>•</span>
+            <Link to="/about#charter" className="hover:text-white hover:underline">
+              {lang === "gu" ? "નાગરિક અધિકારપત્ર" : "Citizen's Charter"}
+            </Link>
+            <span>•</span>
             <Link to="/about#privacy" className="hover:text-white hover:underline">
               {t("ux4g.privacyPolicy")}
             </Link>
@@ -218,11 +282,15 @@ export const Footer: React.FC = () => {
             <Link to="/about#copyright" className="hover:text-white hover:underline">
               {t("ux4g.copyrightPolicy")}
             </Link>
+            <span>•</span>
+            <Link to="/about#disclaimer" className="hover:text-white hover:underline">
+              {t("ux4g.disclaimer")}
+            </Link>
           </div>
 
           <div className="flex items-center gap-4 text-slate-400 font-mono">
             <span>
-              {t("footer.lastUpdated")}: 16 Nov 2026
+              {t("footer.lastUpdated")}: 17 Nov 2026
             </span>
             <span>•</span>
             <span>Visitors: 28,490</span>
@@ -230,7 +298,7 @@ export const Footer: React.FC = () => {
         </div>
 
         <div className="text-center text-[10px] text-slate-500 mt-6 font-medium">
-          © 2026 Vejagam Gram Panchayat. Maintained under Panchayati Raj, Government of Gujarat.
+          © 2026 Vejagam Gram Panchayat. Website Content Managed by Gram Panchayat Vejagam, Department of Panchayats, Rural Housing and Rural Development, Government of Gujarat.
         </div>
       </div>
     </footer>

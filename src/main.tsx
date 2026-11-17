@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import "./i18n";
 import "./index.css";
+import { ErrorBoundary } from "./components/shared/ErrorBoundary";
 import { Layout } from "./components/layout/Layout";
 import { HomePage } from "./pages/HomePage";
 import { VillagePage } from "./pages/VillagePage";
@@ -18,22 +19,24 @@ import { AdminPage } from "./pages/AdminPage";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <BrowserRouter>
-      <Routes>
-        <Route element={<Layout />}>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/village" element={<VillagePage />} />
-          <Route path="/problems" element={<ProblemsPage />} />
-          <Route path="/problems/:id" element={<ProblemDetailPage />} />
-          <Route path="/help" element={<HelpPage />} />
-          <Route path="/stories" element={<StoriesPage />} />
-          <Route path="/about" element={<AboutPage />} />
-          <Route path="/report" element={<ReportPage />} />
-          <Route path="/impact" element={<ImpactPage />} />
-          <Route path="/updates" element={<UpdatesPage />} />
-          <Route path="/admin" element={<AdminPage />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+    <ErrorBoundary>
+      <BrowserRouter>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/village" element={<VillagePage />} />
+            <Route path="/problems" element={<ProblemsPage />} />
+            <Route path="/problems/:id" element={<ProblemDetailPage />} />
+            <Route path="/help" element={<HelpPage />} />
+            <Route path="/stories" element={<StoriesPage />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/report" element={<ReportPage />} />
+            <Route path="/impact" element={<ImpactPage />} />
+            <Route path="/updates" element={<UpdatesPage />} />
+            <Route path="/admin" element={<AdminPage />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </ErrorBoundary>
   </React.StrictMode>
 );

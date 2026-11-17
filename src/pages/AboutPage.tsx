@@ -12,6 +12,11 @@ import {
   Send,
   AlertCircle,
   HelpCircle,
+  FileText,
+  Scale,
+  BookOpen,
+  Clock,
+  ShieldAlert,
 } from "lucide-react";
 
 export const AboutPage: React.FC = () => {
@@ -320,8 +325,109 @@ export const AboutPage: React.FC = () => {
         </div>
       </section>
 
-      {/* ── Official Government Policies (GIGW 3.0 Compliance) ── */}
+      {/* ── Official Government Policies & Statutory Disclosures (GIGW 3.0 Compliance) ── */}
       <section className="mt-12 space-y-6">
+        <h2 className="text-2xl font-bold text-slate-900 border-b border-slate-200 pb-3">
+          {lang === "gu" ? "વહીવટી અને વૈધાનિક જાહેરનામા (GIGW 3.0 Compliance)" : "Administrative & Statutory Disclosures (GIGW 3.0)"}
+        </h2>
+
+        {/* Right to Information (RTI) Section */}
+        <div id="rti" className="bento-card p-6 border-l-4 border-l-orange-500">
+          <div className="flex items-center gap-2 mb-3">
+            <Scale className="text-orange-600" size={22} />
+            <h3 className="text-lg font-extrabold text-slate-900">
+              {lang === "gu" ? "માહિતી અધિકાર અધિનિયમ ૨૦૦૫ (RTI Act 2005 - Section 4(1)(b))" : "Right to Information Act 2005 (RTI 4(1)(b) Proactive Disclosures)"}
+            </h3>
+          </div>
+          <p className="text-xs text-slate-600 leading-relaxed mb-4">
+            {lang === "gu"
+              ? "માહિતી અધિકાર અધિનિયમ ૨૦૦૫ હેઠળ નાગરિકોને વેજાગામ ગ્રામ પંચાયતના રેકોર્ડ્સ, હિસાબો અને ઠરાવોની ચકાસણી કરવાનો કાનૂની અધિકાર છે."
+              : "In accordance with Section 4(1)(b) of the RTI Act 2005, Vejagam Gram Panchayat proactively publishes public authority information, fee structures, and designated appellate officers."}
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs bg-slate-50 p-4 rounded-xl border border-slate-100">
+            <div>
+              <span className="font-bold text-slate-800 block mb-1">
+                {lang === "gu" ? "જાહેર માહિતી અધિકારી (PIO):" : "Public Information Officer (PIO):"}
+              </span>
+              <p className="text-slate-600">
+                {lang === "gu"
+                  ? "તલાટી-કમ-મંત્રીશ્રી, વેજાગામ ગ્રામ પંચાયત કચેરી, રાજકોટ તાલુકો."
+                  : "Talati-cum-Mantri, Vejagam Gram Panchayat Office, Rajkot Taluka."}
+              </p>
+              <p className="text-slate-500 mt-1">
+                {lang === "gu" ? "અરજી ફી: ₹૨૦ (BPL કાર્ડધારકો માટે વિનામૂલ્યે)" : "Application Fee: ₹20 (Free for BPL Cardholders)"}
+              </p>
+            </div>
+            <div>
+              <span className="font-bold text-slate-800 block mb-1">
+                {lang === "gu" ? "પ્રથમ અપીલ સત્તાધિકારી (FAA):" : "First Appellate Authority (FAA):"}
+              </span>
+              <p className="text-slate-600">
+                {lang === "gu"
+                  ? "તાલુકા વિકાસ અધિકારીશ્રી (TDO), તાલુકા પંચાયત કચેરી, રાજકોટ."
+                  : "Taluka Development Officer (TDO), Taluka Panchayat Office, Rajkot."}
+              </p>
+              <a
+                href="https://onlinerti.gujarat.gov.in"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block mt-1 font-bold text-orange-600 hover:underline"
+              >
+                Gujarat Online RTI Portal →
+              </a>
+            </div>
+          </div>
+        </div>
+
+        {/* Citizen's Charter Section */}
+        <div id="charter" className="bento-card p-6 border-l-4 border-l-emerald-600">
+          <div className="flex items-center gap-2 mb-3">
+            <BookOpen className="text-emerald-700" size={22} />
+            <h3 className="text-lg font-extrabold text-slate-900">
+              {lang === "gu" ? "નાગરિક અધિકારપત્ર (Citizen's Charter)" : "Citizen's Charter & Service Delivery Commitments"}
+            </h3>
+          </div>
+          <p className="text-xs text-slate-600 leading-relaxed mb-4">
+            {lang === "gu"
+              ? "ગુજરાત પંચાયત સેવા અધિનિયમ અંતર્ગત ગ્રામજનોને મળવાપાત્ર સેવાઓની સમયમર્યાદા નીચે મુજબ નિર્ધારિત છે:"
+              : "Standard service guarantee timelines committed by the Gram Panchayat for transparent citizen services:"}
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr className="bg-slate-100 text-slate-800 font-bold border-b border-slate-200">
+                  <th className="p-2.5">{lang === "gu" ? "સેવાનું નામ" : "Service Name"}</th>
+                  <th className="p-2.5">{lang === "gu" ? "જરૂરી પુરાવા" : "Required Proofs"}</th>
+                  <th className="p-2.5">{lang === "gu" ? "મહત્તમ સમયમર્યાદા" : "Guaranteed SLA"}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 text-slate-700">
+                <tr>
+                  <td className="p-2.5 font-medium">{lang === "gu" ? "જન્મ / મરણ નોંધણી પ્રમાણપત્ર" : "Birth / Death Registration Certificate"}</td>
+                  <td className="p-2.5">{lang === "gu" ? "હોસ્પિટલ કાપલી / આધાર કાર્ડ" : "Hospital Discharge / Aadhaar"}</td>
+                  <td className="p-2.5 font-bold text-emerald-700">{lang === "gu" ? "૩ કામકાજના દિવસો" : "3 Working Days"}</td>
+                </tr>
+                <tr>
+                  <td className="p-2.5 font-medium">{lang === "gu" ? "મિલકત આકારણી / વેરા પહોંચ" : "Property Tax & Assessment Receipt"}</td>
+                  <td className="p-2.5">{lang === "gu" ? "મિલકત નંબર / અગાઉની પહોંચ" : "Property No. / Prior Receipt"}</td>
+                  <td className="p-2.5 font-bold text-emerald-700">{lang === "gu" ? "તાત્કાલિક / ૨૪ કલાક" : "Immediate / 24 Hours"}</td>
+                </tr>
+                <tr>
+                  <td className="p-2.5 font-medium">{lang === "gu" ? "સ્ટ્રીટ લાઇટ / કચરા સફાઈ ફરિયાદ" : "Street Light & Sanitation Grievance"}</td>
+                  <td className="p-2.5">{lang === "gu" ? "સ્થળ વિગત / ફોટો" : "Location description"}</td>
+                  <td className="p-2.5 font-bold text-emerald-700">{lang === "gu" ? "૪૮ કલાકની અંદર" : "Within 48 Hours"}</td>
+                </tr>
+                <tr>
+                  <td className="p-2.5 font-medium">{lang === "gu" ? "પીવાના પાણી પાઇપલાઇન સમારકામ" : "Drinking Water Pipeline Leakage Repair"}</td>
+                  <td className="p-2.5">{lang === "gu" ? "સ્થળ / લાઇન વિગત" : "Pipeline area"}</td>
+                  <td className="p-2.5 font-bold text-emerald-700">{lang === "gu" ? "૨૪ થી ૪૮ કલાક" : "24 to 48 Hours"}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* Terms of Service */}
         <div id="terms" className="bento-card p-6">
           <h3 className="text-base font-extrabold text-slate-900 mb-2">
             {lang === "gu" ? "નિયમો અને શરતો (Terms of Service)" : "Terms of Service & Usage"}
@@ -333,6 +439,7 @@ export const AboutPage: React.FC = () => {
           </p>
         </div>
 
+        {/* Accessibility Statement */}
         <div id="accessibility" className="bento-card p-6">
           <h3 className="text-base font-extrabold text-slate-900 mb-2">
             {lang === "gu" ? "સુગમ્યતા નિવેદન (Accessibility Statement)" : "Citizen Accessibility Statement"}
@@ -344,6 +451,7 @@ export const AboutPage: React.FC = () => {
           </p>
         </div>
 
+        {/* Hyperlink Policy */}
         <div id="hyperlink" className="bento-card p-6">
           <h3 className="text-base font-extrabold text-slate-900 mb-2">
             {lang === "gu" ? "હાઇપરલિંકિંગ નીતિ (Hyperlinking Policy)" : "Hyperlinking Policy"}
@@ -355,6 +463,7 @@ export const AboutPage: React.FC = () => {
           </p>
         </div>
 
+        {/* Copyright Policy */}
         <div id="copyright" className="bento-card p-6">
           <h3 className="text-base font-extrabold text-slate-900 mb-2">
             {lang === "gu" ? "કૉપિરાઇટ નીતિ (Copyright Policy)" : "Copyright & Attribution Policy"}
@@ -363,6 +472,18 @@ export const AboutPage: React.FC = () => {
             {lang === "gu"
               ? "આ પોર્ટલ પર પ્રદર્શિત સામગ્રી કોઈપણ યોગ્ય માધ્યમમાં વેજાગામ ગ્રામ પંચાયતનો સ્પષ્ટ સંદર્ભ આપીને સાર્વજનિક ઉપયોગમાં લઈ શકાશે."
               : "Material featured on this portal may be reproduced free of charge in any format or media with explicit attribution to Vejagam Gram Panchayat."}
+          </p>
+        </div>
+
+        {/* Official Disclaimer */}
+        <div id="disclaimer" className="bento-card p-6">
+          <h3 className="text-base font-extrabold text-slate-900 mb-2">
+            {lang === "gu" ? "અસ્વીકરણ (Disclaimer)" : "Official Disclaimer"}
+          </h3>
+          <p className="text-xs text-slate-600 leading-relaxed">
+            {lang === "gu"
+              ? "આ પોર્ટલ પરની માહિતી વેજાગામ ગ્રામ પંચાયત દ્વારા સામાન્ય નાગરિક માર્ગદર્શન માટે પૂરી પાડવામાં આવે છે. કાનૂની વિવાદ કે અર્થઘટન સંદર્ભે અધિકૃત સરકારી રાજપત્ર (Gazette) અને ગ્રામ પંચાયત ઠરાવ પુસ્તકના દસ્તાવેજો આખરી ગણાશે."
+              : "Content on this website is published for general citizen information and community welfare. For all legal and official administrative purposes, the physical resolution registers of the Gram Panchayat and official Government Gazettes shall prevail."}
           </p>
         </div>
       </section>

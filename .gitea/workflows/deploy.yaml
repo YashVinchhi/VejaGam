@@ -1,0 +1,73 @@
+name: Deploy Vejagam Portal to Gitea Host
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    name: Build & Deploy on Port 5173
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm install
+
+      - name: Build Production Assets
+        run: npm run build
+
+      - name: Deploy to Host Machine via SSH
+        env:
+          SSH_HOST: "192.168.1.64"
+          SSH_USER: "gitea"
+          SSH_PASS: ${{ secrets.GITEA_PASSWORD || 'Ro0t1234' }}
+        run: |
+          echo "Installing sshpass and rsync..."
+          sudo apt-get update -qq && sudo apt-get install -y -qq sshpass rsync
+
+          echo "Synchronizing project files to /home/gitea/vejagam..."
+          sshpass -p "$SSH_PASS" ssh -o StrictHostKeyChecking=no ${SSH_USER}@${SSH_HOST} "mkdir -p /home/gitea/vejagam"
+
+          sshpass -p "$SSH_PASS" rsync -avz -e "ssh -o StrictHostKeyChecking=no" \
+            --delete \
+            --exclude '.git' \
+            --exclude 'node_modules' \
+            ./ ${SSH_USER}@${SSH_HOST}:/home/gitea/vejagam/
+
+          echo "Launching application on port 5173 on ${SSH_HOST}..."
+          sshpass -p "$SSH_PASS" ssh -o StrictHostKeyChecking=no ${SSH_USER}@${SSH_HOST} << 'EOF'
+            set -e
+            cd /home/gitea/vejagam
+
+            # Ensure production dependencies are available
+            npm install --silent
+
+            # Terminate any previously running process on port 5173
+            echo "Checking port 5173..."
+            fuser -k 5173/tcp || true
+
+            # Run with PM2 if installed, otherwise run with nohup
+            if command -v pm2 >/dev/null 2>&1; then
+              echo "Starting with PM2..."
+              pm2 delete vejagam 2>/dev/null || true
+              pm2 start "npx vite preview --host 0.0.0.0 --port 5173" --name "vejagam"
+              pm2 save
+            else
+              echo "Starting with nohup in background..."
+              nohup npx vite preview --host 0.0.0.0 --port 5173 > /home/gitea/vejagam/app.log 2>&1 &
+            fi
+
+            sleep 3
+            echo "Deployment completed successfully! Accessible at http://192.168.1.64:5173"
+          EOF
