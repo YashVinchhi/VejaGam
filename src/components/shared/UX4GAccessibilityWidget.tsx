@@ -48,6 +48,16 @@ export const UX4GAccessibilityWidget: React.FC = () => {
 
   // Apply settings to DOM root whenever state changes
   useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (isOpen && e.key === "Escape") {
+        setIsOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen]);
+
+  useEffect(() => {
     const root = document.documentElement;
 
     root.style.setProperty("--ux4g-font-scale", `${state.fontScale}%`);
@@ -115,10 +125,10 @@ export const UX4GAccessibilityWidget: React.FC = () => {
   return (
     <>
       {/* Floating Trigger Button */}
-      <div className="fixed bottom-6 right-6 z-40">
+      <div className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-40">
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="group flex items-center gap-2.5 bg-gradient-to-r from-slate-900 to-slate-800 text-white hover:from-slate-800 hover:to-slate-700 p-3.5 sm:px-4 sm:py-3 rounded-full shadow-2xl shadow-slate-950/40 transition-all duration-300 hover:scale-105 active:scale-95 border border-white/20"
+          className="group flex items-center gap-2.5 bg-gradient-to-r from-slate-900 to-slate-800 text-white hover:from-slate-800 hover:to-slate-700 p-3 sm:px-4 sm:py-3 rounded-full shadow-2xl shadow-slate-950/40 transition-all duration-300 hover:scale-105 active:scale-95 border border-white/20 min-h-[44px] min-w-[44px]"
           aria-label={t("ux4g.accessibilityOptions")}
           title={t("ux4g.accessibilityOptions")}
           aria-expanded={isOpen}

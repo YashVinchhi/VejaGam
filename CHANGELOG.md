@@ -4,6 +4,26 @@ All notable changes made during this overhaul are documented in this file by Pha
 
 ---
 
+## [Phase 2] - Microinstructions & Accessibility Core
+### Added
+- **`<FieldHelp>`**: Reusable component providing persistent helper text under inputs with concrete localized examples (e.g., "દા.ત. ગામના પાણીની ટાંકી પાસે").
+- **`<InlineHint>`**: "Why we ask this" micro-banners for sensitive fields (phone, location, voice, photo).
+- **`<StepProgress>`**: 5-step wizard progress indicator showing "Step X of Y - Title", progress percentage bar, and accessible back button.
+- **`<FormFieldError>`**: Clear, accessible validation errors announced via `aria-live="polite"` and `role="alert"`.
+- **`<Skeleton>`**: Accessible loading skeleton placeholders for cards, text, and maps (reduced-motion safe).
+- **`<EmptyState>`**: Friendly empty states with clear recovery actions ("Clear all filters").
+- **`<WelcomeModal>`**: Dismissible, keyboard-accessible 3-step welcome guide stored in `localStorage`.
+- **`<PageHelpButton>`**: Accessible '?' help buttons opening plain-language explainer modals for complex features.
+- **`<AccessibleTooltip>`**: Interactive tooltips operating on tap, click, and keyboard focus (never hover-only).
+- **`<TextToSpeechButton>`**: Browser `SpeechSynthesis` text-to-speech button with Gujarati/Hindi voice fallback.
+- **`<ConfirmDialog>`**: Accessible confirmation modal with keyboard focus trap for irreversible actions.
+- **Mobile Bottom Navigation Bar**: Fixed bottom action bar on mobile viewport featuring a prominent "Report a Problem" action and quick links.
+- **Max 6 Top-Level Nav Items**: Simplified main desktop navigation to 6 items (Home, Problems, Village, Help, Stories, Impact).
+- **Modal Focus Management**: Added Escape key handlers and focus traps to all modals (`UX4GAccessibilityWidget`, `SwagatModal`, `VolunteerModal`, `ProjectPackModal`).
+- **Footer Updates**: Replaced unverified certification badges with honest audit-in-progress disclosure, neutral village mark, and safe external link attributes.
+
+---
+
 ## [Phase 1] - Design System & Token Architecture
 ### Refined
 - **Root Palette & Surfaces**: Switched default base from sterile grey/dark navy to warm off-white (`#fafaf8`), generous white space, and high-contrast text (`#0f172a`, `#334155`).
