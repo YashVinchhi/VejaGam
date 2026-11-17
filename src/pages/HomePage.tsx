@@ -136,17 +136,18 @@ export const HomePage: React.FC = () => {
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-2">
+                {/* Von Restorff: Standout primary action */}
                 <Link
                   to="/report"
-                  className="btn-primary text-xs sm:text-sm font-bold py-3 px-6 shadow-md inline-flex items-center gap-2"
+                  className="von-restorff-primary text-xs sm:text-sm font-extrabold py-3.5 px-7 rounded-xl shadow-lg inline-flex items-center gap-2"
                 >
-                  <AlertCircle size={16} />
+                  <AlertCircle size={17} />
                   <span>{t("home.reportBtn")}</span>
                 </Link>
 
                 <Link
                   to="/problems"
-                  className="bg-white hover:bg-slate-100 text-[#0b2545] text-xs sm:text-sm font-bold py-3 px-6 rounded-lg border border-white shadow-sm inline-flex items-center gap-2 transition"
+                  className="bg-white hover:bg-slate-100 text-[#0b2545] text-xs sm:text-sm font-extrabold py-3.5 px-6 rounded-xl border border-white shadow-sm inline-flex items-center gap-2 transition"
                 >
                   <span>{lang === "gu" ? "સમસ્યાઓની સ્થિતિ તપાસો" : "Track Grievances"}</span>
                   <ArrowRight size={15} />
@@ -154,7 +155,7 @@ export const HomePage: React.FC = () => {
 
                 <Link
                   to="/help"
-                  className="bg-transparent hover:bg-white/10 text-white text-xs sm:text-sm font-bold py-3 px-5 rounded-lg border border-white/30 inline-flex items-center gap-2 transition"
+                  className="bg-transparent hover:bg-white/10 text-white text-xs sm:text-sm font-bold py-3.5 px-5 rounded-xl border border-white/30 inline-flex items-center gap-2 transition"
                 >
                   <Heart size={15} className="text-rose-400" />
                   <span>{t("home.helpBtn")}</span>
@@ -181,32 +182,36 @@ export const HomePage: React.FC = () => {
               </div>
 
               <div className="grid grid-cols-2 gap-3 mb-4">
+                {/* Von Restorff: The primary citizen action is visually isolated from secondary actions */}
                 <Link
                   to="/report"
-                  className="p-3 bg-slate-50 hover:bg-orange-50 border border-slate-200 hover:border-orange-300 rounded-lg text-left transition group"
+                  className="p-3.5 bg-gradient-to-br from-orange-50 to-amber-50/50 border-2 border-orange-500 rounded-xl text-left transition group shadow-sm ring-1 ring-orange-200 relative"
                 >
-                  <div className="w-8 h-8 rounded bg-orange-100 text-orange-700 flex items-center justify-center font-bold mb-2 group-hover:scale-105 transition-transform">
-                    <AlertCircle size={18} />
-                  </div>
-                  <span className="text-xs font-extrabold text-[#0b2545] block group-hover:text-orange-700">
-                    {lang === "gu" ? "નવી ફરિયાદ" : "New Grievance"}
+                  <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider bg-orange-600 text-white">
+                    {lang === "gu" ? "મુખ્ય સેવા" : "Primary"}
                   </span>
-                  <span className="text-[11px] text-slate-500">
+                  <div className="w-9 h-9 rounded-lg bg-orange-600 text-white flex items-center justify-center font-bold mb-2 group-hover:scale-105 transition-transform shadow-xs">
+                    <AlertCircle size={20} />
+                  </div>
+                  <span className="text-xs font-black text-slate-900 block group-hover:text-orange-700">
+                    {lang === "gu" ? "નવી ફરિયાદ નોંધાવો" : "New Grievance"}
+                  </span>
+                  <span className="text-[11px] text-slate-600 font-medium">
                     {lang === "gu" ? "ફોટો/જીપીએસ સાથે" : "With Photo & GPS"}
                   </span>
                 </Link>
 
                 <Link
                   to="/problems"
-                  className="p-3 bg-slate-50 hover:bg-sky-50 border border-slate-200 hover:border-sky-300 rounded-lg text-left transition group"
+                  className="p-3.5 bg-slate-50 hover:bg-sky-50 border border-slate-200 hover:border-sky-300 rounded-xl text-left transition group"
                 >
-                  <div className="w-8 h-8 rounded bg-sky-100 text-sky-700 flex items-center justify-center font-bold mb-2 group-hover:scale-105 transition-transform">
-                    <TrendingUp size={18} />
+                  <div className="w-9 h-9 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center font-bold mb-2 group-hover:scale-105 transition-transform">
+                    <TrendingUp size={20} />
                   </div>
                   <span className="text-xs font-extrabold text-[#0b2545] block group-hover:text-sky-700">
                     {lang === "gu" ? "કેસ ટ્રેકર" : "Track Status"}
                   </span>
-                  <span className="text-[11px] text-slate-500">
+                  <span className="text-[11px] text-slate-500 font-medium">
                     {lang === "gu" ? "૬-તબક્કાની સ્થિતિ" : "6-Stage Pipeline"}
                   </span>
                 </Link>

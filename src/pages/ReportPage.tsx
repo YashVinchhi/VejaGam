@@ -428,7 +428,7 @@ export const ReportPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#fafaf8] pb-16">
+    <div className="min-h-screen bg-[#fafaf8] pb-28 lg:pb-16">
       {/* ── Header ── */}
       <div className="bg-[#0a1528] text-white border-b border-white/10 py-10 px-4">
         <div className="max-w-[1720px] mx-auto text-center px-4 sm:px-6 lg:px-8">
@@ -556,39 +556,72 @@ export const ReportPage: React.FC = () => {
               />
             )}
 
-            {/* ── STEP 1: Select Problem Category ── */}
+            {/* ── STEP 1: Select Problem Category (Hick's Law: Grouped in 3 intuitive clusters) ── */}
             {currentStep === 1 && (
-              <div className="bento-card p-6 border border-slate-200 space-y-5 animate-toast-spring">
+              <div className="bento-card p-6 border border-slate-200 space-y-6 animate-toast-spring">
                 <div>
                   <h2 className="text-lg font-black text-slate-900 mb-1">
                     {lang === "gu" ? "પ્રશ્ન ૧: સમસ્યા કયા ક્ષેત્રની છે?" : "Question 1: What is the problem category?"}
                   </h2>
                   <p className="text-xs text-slate-600">
                     {lang === "gu"
-                      ? "નીચે આપેલા વિભાગોમાંથી યોગ્ય કેટેગરી પસંદ કરો."
-                      : "Tap the category that best describes the issue."}
+                      ? "નીચે આપેલા ૩ મુખ્ય વિભાગોમાંથી યોગ્ય કેટેગરી પસંદ કરો."
+                      : "Choose the category that best describes your grievance."}
                   </p>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5">
-                  {categories.map((cat) => {
-                    const isSelected = selectedCategory === cat.key;
+                {/* Hick's Law: 3 Intuitive Groupings to reduce cognitive load */}
+                <div className="space-y-5">
+                  {[
+                    {
+                      groupTitle: lang === "gu" ? "🚰 પાયાની સેવાઓ (Essential Utilities)" : "🚰 Essential Public Utilities",
+                      keys: ["water", "sanitation", "roads"],
+                    },
+                    {
+                      groupTitle: lang === "gu" ? "🏫 સામુદાયિક અને સ્વાસ્થ્ય (Community & Health)" : "🏫 Community & Health Services",
+                      keys: ["health", "education", "transport"],
+                    },
+                    {
+                      groupTitle: lang === "gu" ? "⚡ ઇન્ફ્રાસ્ટ્રક્ચર અને નેટવર્ક (Infra & Digital)" : "⚡ Infrastructure & Connectivity",
+                      keys: ["infrastructure", "connectivity", "other"],
+                    },
+                  ].map((group) => {
+                    const groupCats = categories.filter((c) => group.keys.includes(c.key));
                     return (
-                      <button
-                        key={cat.key}
-                        type="button"
-                        onClick={() => setSelectedCategory(cat.key)}
-                        className={`min-h-[72px] p-4 rounded-2xl border text-left flex flex-col justify-between transition-all ${
-                          isSelected
-                            ? "bg-orange-50 border-orange-600 ring-2 ring-orange-300 shadow-xs"
-                            : "bg-white border-slate-200 hover:bg-slate-50 hover:border-slate-300"
-                        }`}
-                      >
-                        <div className="mb-2">{cat.icon}</div>
-                        <span className={`text-xs font-extrabold ${isSelected ? "text-orange-950" : "text-slate-800"}`}>
-                          {cat.label}
+                      <div key={group.groupTitle} className="space-y-2">
+                        <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">
+                          {group.groupTitle}
                         </span>
-                      </button>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                          {groupCats.map((cat) => {
+                            const isSelected = selectedCategory === cat.key;
+                            return (
+                              <button
+                                key={cat.key}
+                                type="button"
+                                onClick={() => setSelectedCategory(cat.key)}
+                                className={`min-h-[64px] p-4 rounded-xl border text-left flex items-center gap-3 transition-all ${
+                                  isSelected
+                                    ? "bg-orange-50 border-orange-600 ring-2 ring-orange-400 shadow-sm"
+                                    : "bg-white border-slate-200 hover:bg-slate-50 hover:border-slate-300"
+                                }`}
+                              >
+                                <div className="shrink-0">{cat.icon}</div>
+                                <div>
+                                  <span className={`text-xs font-black block ${isSelected ? "text-orange-950" : "text-slate-800"}`}>
+                                    {cat.label}
+                                  </span>
+                                  <span className="text-[10px] text-slate-500">
+                                    {isSelected
+                                      ? lang === "gu" ? "પસંદ કરેલ ✓" : "Selected ✓"
+                                      : lang === "gu" ? "ટેપ કરો" : "Tap to select"}
+                                  </span>
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
                     );
                   })}
                 </div>
@@ -1021,13 +1054,46 @@ export const ReportPage: React.FC = () => {
               </div>
             )}
 
-            {/* Wizard Navigation Action Bar */}
-            <div className="flex items-center justify-between gap-3 pt-2">
+            {/* Desktop Wizard Navigation Action Bar (Von Restorff: High-contrast primary action) */}
+            <div className="hidden lg:flex items-center justify-between gap-3 pt-4 border-t border-slate-100">
               {currentStep > 1 ? (
                 <button
                   type="button"
                   onClick={handleBackStep}
-                  className="btn-secondary text-xs font-bold py-3 px-5 inline-flex items-center gap-1.5"
+                  className="btn-secondary text-xs font-bold py-3 px-5 min-h-[44px] inline-flex items-center gap-1.5"
+                >
+                  <ArrowLeft size={16} />
+                  <span>{t("common.back")}</span>
+                </button>
+              ) : (
+                <div />
+              )}
+
+              <button
+                type="button"
+                onClick={handleNextStep}
+                className="von-restorff-primary text-xs sm:text-sm font-extrabold py-3.5 px-8 min-h-[48px] rounded-xl inline-flex items-center gap-2"
+              >
+                <span>
+                  {currentStep === 5
+                    ? lang === "gu"
+                      ? "સમસ્યા સબમિટ કરો"
+                      : "Submit Grievance"
+                    : lang === "gu"
+                    ? "આગળ વધો (Next)"
+                    : "Next Step"}
+                </span>
+                <ArrowRight size={16} />
+              </button>
+            </div>
+
+            {/* Mobile Sticky Action Bar (Fitts's Law: Keep primary action directly reachable in the thumb zone) */}
+            <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/98 backdrop-blur-md border-t border-slate-200 px-4 py-2.5 shadow-2xl flex items-center justify-between gap-2.5">
+              {currentStep > 1 ? (
+                <button
+                  type="button"
+                  onClick={handleBackStep}
+                  className="btn-secondary text-xs font-bold py-2.5 px-4 min-h-[44px] inline-flex items-center gap-1 shrink-0"
                 >
                   <ArrowLeft size={15} />
                   <span>{t("common.back")}</span>
@@ -1039,7 +1105,7 @@ export const ReportPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleNextStep}
-                className="btn-primary text-xs font-bold py-3 px-7 inline-flex items-center gap-2 shadow-md"
+                className="von-restorff-primary flex-1 text-xs font-black py-3 px-4 min-h-[44px] rounded-xl inline-flex items-center justify-center gap-2 shadow-md"
               >
                 <span>
                   {currentStep === 5
@@ -1047,8 +1113,8 @@ export const ReportPage: React.FC = () => {
                       ? "સમસ્યા સબમિટ કરો"
                       : "Submit Grievance"
                     : lang === "gu"
-                    ? "આગળ વધો"
-                    : "Next Step"}
+                    ? `આગળ વધો (${currentStep}/5)`
+                    : `Next Step (${currentStep}/5)`}
                 </span>
                 <ArrowRight size={15} />
               </button>

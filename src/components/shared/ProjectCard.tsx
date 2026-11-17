@@ -110,19 +110,20 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
         </div>
       </div>
 
-      {/* Action Footer */}
+      {/* Action Footer (Fitts's Law: Ergonomic touch targets >= 44px; Von Restorff: Clear primary button) */}
       {showActions && (
-        <div className="px-5 pb-5 pt-3 flex items-center justify-between gap-2 border-t border-slate-100">
+        <div className="px-5 pb-5 pt-3.5 flex items-center justify-between gap-2 border-t border-slate-100">
           <button
+            type="button"
             onClick={handleEndorse}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold transition ${
+            className={`min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition ${
               endorsed
-                ? "bg-rose-50 text-rose-700 border border-rose-200"
-                : "bg-slate-100 hover:bg-slate-200 text-slate-700 border border-transparent"
+                ? "bg-rose-50 text-rose-700 border border-rose-300 shadow-xs"
+                : "bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200"
             }`}
           >
             <Heart
-              size={14}
+              size={15}
               className={`${endorsed ? "fill-rose-500 text-rose-500" : "text-slate-400"} ${
                 bouncing ? "animate-heart-pulse" : ""
               }`}
@@ -136,19 +137,20 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
           <div className="flex items-center gap-2">
             {onOpenPack && (
               <button
+                type="button"
                 onClick={() => onOpenPack(project)}
-                className="btn-secondary text-xs px-3.5 py-1.5 !min-h-[36px]"
+                className="btn-secondary text-xs px-3.5 py-2 min-h-[44px] rounded-lg"
               >
-                <FileText size={13} className="mr-1 text-slate-700" />
-                {lang === "gu" ? "પ્રોજેક્ટ પેક" : "Pack"}
+                <FileText size={14} className="mr-1 text-slate-700" />
+                <span>{lang === "gu" ? "પ્રોજેક્ટ પેક" : "Pack"}</span>
               </button>
             )}
 
             <Link
               to={`/problems/${project.problemId}`}
-              className="btn-primary text-xs px-4 py-1.5 !min-h-[36px]"
+              className="von-restorff-primary text-xs px-4 py-2 min-h-[44px] rounded-lg inline-flex items-center gap-1 font-bold shadow-xs"
             >
-              <span>{lang === "gu" ? "વિગત" : "Inspect"}</span>
+              <span>{lang === "gu" ? "વિગત જુઓ" : "Inspect"}</span>
               <ArrowRight size={13} className="ml-1" />
             </Link>
           </div>

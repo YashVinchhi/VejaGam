@@ -180,18 +180,25 @@ export const ProblemDetailPage: React.FC = () => {
   const currentStepInfo = pipelineSteps[currentStepIndex] || pipelineSteps[0];
 
   return (
-    <div className="min-h-screen bg-[#fafaf8] pb-16">
+    <div className="min-h-screen bg-[#fafaf8] pb-28 lg:pb-16">
       {/* ── Official Case Header ── */}
       <div className="bg-[#0a1528] text-white border-b border-white/10 py-10 px-4">
         <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Breadcrumb trail */}
-          <div className="mb-4">
+          {/* Breadcrumb trail & Back Navigation (Jakob's Law) */}
+          <div className="flex items-center justify-between gap-4 mb-4">
+            <Link
+              to="/problems"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300 hover:text-white transition"
+            >
+              <ArrowLeft size={14} />
+              <span>{lang === "gu" ? "← સમસ્યા ડિરેક્ટરી પર પાછા જાઓ" : "← Back to Grievance Directory"}</span>
+            </Link>
             <Breadcrumb
               items={[
                 { label: t("problems.title"), path: "/problems" },
                 { label: `Case #${problem.id.toUpperCase()}` },
               ]}
-              className="!text-slate-300"
+              className="!text-slate-300 hidden sm:flex"
             />
           </div>
 
@@ -466,24 +473,25 @@ export const ProblemDetailPage: React.FC = () => {
               : "Endorse as an affected villager, generate a Gram SWAGAT petition, or back the capital project."}
           </p>
 
-          <div className="flex flex-wrap gap-3">
-            {/* Action 1: Me Too */}
+          {/* Action Hub Buttons (Von Restorff: Standout primary action; Fitts's Law: 44px+ tap target) */}
+          <div className="flex flex-wrap items-center gap-3">
+            {/* Action 1: Me Too (Von Restorff Primary CTA) */}
             <button
               type="button"
               onClick={() => setShowMeTooDialog(true)}
-              className={`btn-primary text-xs font-bold py-3 px-6 inline-flex items-center gap-2 ${
-                meTooActive ? "!bg-emerald-700 !border-emerald-800" : ""
+              className={`von-restorff-primary text-xs sm:text-sm font-extrabold py-3.5 px-6 min-h-[48px] rounded-xl inline-flex items-center gap-2 ${
+                meTooActive ? "!bg-emerald-700 !border-emerald-800 !shadow-none" : ""
               }`}
             >
-              <Heart size={16} className={meTooActive ? "fill-white" : ""} />
+              <Heart size={18} className={meTooActive ? "fill-white" : "fill-white/70"} />
               <span>
                 {meTooActive
                   ? lang === "gu"
-                    ? "ટેકો નોંધાયો છે"
+                    ? "ટેકો નોંધાયો છે (Endorsed)"
                     : "Endorsement Recorded"
                   : lang === "gu"
-                  ? `મને પણ આ સમસ્યા છે (${currentCount})`
-                  : `Me Too Endorse (${currentCount})`}
+                  ? `મને પણ આ સમસ્યા છે (${currentCount} પરિવારો)`
+                  : `Me Too Endorse (${currentCount} households)`}
               </span>
             </button>
 
@@ -491,18 +499,18 @@ export const ProblemDetailPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsSwagatOpen(true)}
-              className="btn-secondary text-xs font-bold py-3 px-5 inline-flex items-center gap-2"
+              className="btn-secondary text-xs sm:text-sm font-bold py-3.5 px-5 min-h-[48px] rounded-xl inline-flex items-center gap-2"
             >
-              <FileText size={16} className="text-orange-700" />
+              <FileText size={17} className="text-orange-700" />
               <span>{lang === "gu" ? "સ્વાગત આવેદન પત્ર જનરેટ કરો" : "Generate SWAGAT Sheet"}</span>
             </button>
 
             {/* Action 3: Support / Help */}
             <Link
               to="/help"
-              className="btn-ghost text-xs font-bold py-3 px-5 border border-slate-300 inline-flex items-center gap-2"
+              className="btn-ghost text-xs sm:text-sm font-bold py-3.5 px-5 min-h-[48px] rounded-xl border border-slate-300 inline-flex items-center gap-2"
             >
-              <Users size={16} className="text-slate-700" />
+              <Users size={17} className="text-slate-700" />
               <span>{lang === "gu" ? "પ્રોજેક્ટ સહાય જુઓ" : "Support this Project"}</span>
             </Link>
           </div>
@@ -529,6 +537,40 @@ export const ProblemDetailPage: React.FC = () => {
             to: "/problems",
           }}
         />
+      </div>
+
+      {/* Mobile Sticky Endorsement Bar (Fitts's Law: Primary action pinned directly in mobile thumb zone) */}
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/98 backdrop-blur-md border-t border-slate-200 px-4 py-2.5 shadow-2xl flex items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={() => setShowMeTooDialog(true)}
+          className={`flex-1 min-h-[46px] rounded-xl text-xs font-black inline-flex items-center justify-center gap-2 shadow-md transition ${
+            meTooActive
+              ? "bg-emerald-700 text-white"
+              : "von-restorff-primary text-white"
+          }`}
+        >
+          <Heart size={16} className={meTooActive ? "fill-white" : "fill-white/80"} />
+          <span>
+            {meTooActive
+              ? lang === "gu"
+                ? "ટેકો નોંધાયો છે"
+                : "Endorsed"
+              : lang === "gu"
+              ? `મને પણ આ સમસ્યા છે (${currentCount})`
+              : `Me Too (${currentCount})`}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={shareOnWhatsApp}
+          className="btn-secondary min-h-[46px] px-3.5 text-xs font-bold shrink-0 inline-flex items-center gap-1.5"
+          aria-label="Share on WhatsApp"
+        >
+          <Share2 size={16} className="text-emerald-700" />
+          <span className="hidden sm:inline">WhatsApp</span>
+        </button>
       </div>
 
       {/* SWAGAT Modal */}

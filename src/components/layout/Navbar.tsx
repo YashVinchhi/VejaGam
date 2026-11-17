@@ -204,9 +204,10 @@ export const Navbar: React.FC = () => {
                 </div>
               </div>
 
+              {/* Von Restorff Effect: The primary action button stands out with elevated contrast */}
               <Link
                 to="/report"
-                className="btn-primary text-xs font-bold py-2.5 px-5 shadow-sm inline-flex items-center gap-2"
+                className="von-restorff-primary text-xs font-extrabold py-2.5 px-5 rounded-lg shadow-md inline-flex items-center gap-2"
               >
                 <AlertCircle size={15} />
                 <span>{t("nav.reportProblem")}</span>
@@ -340,14 +341,14 @@ export const Navbar: React.FC = () => {
           <span className="mt-0.5">{t("nav.problems")}</span>
         </Link>
 
-        {/* Highlighted Report Problem CTA in bottom bar */}
+        {/* Highlighted Report Problem CTA in bottom bar (Fitts's Law: Central thumb placement; Von Restorff: Floating distinct shape) */}
         <Link
           to="/report"
-          className="flex flex-col items-center justify-center -mt-4 bg-orange-600 text-white rounded-full w-14 h-14 shadow-lg border-2 border-white hover:bg-orange-700 active:scale-95 transition"
+          className="flex flex-col items-center justify-center -mt-5 bg-gradient-to-tr from-orange-700 via-orange-600 to-amber-500 text-white rounded-full w-14 h-14 shadow-xl border-3 border-white hover:brightness-110 active:scale-95 transition"
           aria-label={t("nav.reportProblem")}
         >
           <AlertCircle size={22} />
-          <span className="text-[9px] font-extrabold leading-none mt-0.5">
+          <span className="text-[9px] font-black leading-none mt-0.5">
             {currentLang === "gu" ? "ફરિયાદ" : "Report"}
           </span>
         </Link>

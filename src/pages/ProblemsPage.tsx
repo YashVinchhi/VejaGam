@@ -13,6 +13,9 @@ import {
   Filter,
   Download,
   Calendar,
+  X,
+  AlertTriangle,
+  CheckCircle2,
 } from "lucide-react";
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import L from "leaflet";
@@ -61,6 +64,7 @@ const allStatuses: BadgeLevel[] = [
 
 type ViewMode = "list" | "map";
 type SortOption = "mostEndorsed" | "oldest" | "newlyResolved";
+type QuickPreset = "all" | "urgent" | "inProgress" | "resolved";
 
 export const ProblemsPage: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -76,6 +80,7 @@ export const ProblemsPage: React.FC = () => {
     }
   });
 
+  const [presetFilter, setPresetFilter] = useState<QuickPreset>("all");
   const [categoryFilter, setCategoryFilter] = useState<ProblemCategory | "all">("all");
   const [statusFilter, setStatusFilter] = useState<BadgeLevel | "all">("all");
   const [sortBy, setSortBy] = useState<SortOption>("mostEndorsed");
@@ -96,8 +101,20 @@ export const ProblemsPage: React.FC = () => {
 
   const filtered = problems
     .filter((p) => {
+      // 1. Hick's Law: High-level quick preset filter
+      if (presetFilter === "urgent") {
+        if (p.meTooCount < 40 || p.status === "resolved") return false;
+      } else if (presetFilter === "inProgress") {
+        if (!["verified", "endorsed", "filed", "funded"].includes(p.status)) return false;
+      } else if (presetFilter === "resolved") {
+        if (p.status !== "resolved") return false;
+      }
+
+      // 2. Specific category & status filters
       if (categoryFilter !== "all" && p.category !== categoryFilter) return false;
       if (statusFilter !== "all" && p.status !== statusFilter) return false;
+
+      // 3. Search query
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
         const matchTitle = p.title[lang].toLowerCase().includes(q);
@@ -123,6 +140,7 @@ export const ProblemsPage: React.FC = () => {
     });
 
   const clearAllFilters = () => {
+    setPresetFilter("all");
     setCategoryFilter("all");
     setStatusFilter("all");
     setSearchQuery("");
@@ -234,17 +252,80 @@ export const ProblemsPage: React.FC = () => {
         {/* Breadcrumb */}
         <Breadcrumb items={[{ label: t("problems.title") }]} />
 
-        {/* ── Search Bar & View Mode Toggle ── */}
+        {/* ── 1. Hick's Law: High-Level Quick Presets (Reduces 9 choices to 4 clear paths) ── */}
+        <div className="flex flex-wrap items-center gap-2 mb-4">
+          <span className="text-xs font-bold text-slate-500 uppercase tracking-wider mr-1">
+            {lang === "gu" ? "ઝડપી પસંદગી:" : "Quick Focus:"}
+          </span>
+          <button
+            type="button"
+            onClick={() => setPresetFilter("all")}
+            className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-extrabold transition border ${
+              presetFilter === "all"
+                ? "bg-[#0b2545] text-amber-300 border-[#0b2545] shadow-xs"
+                : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+            }`}
+          >
+            {lang === "gu" ? "તમામ ફરિયાદો" : "All Grievances"} ({problems.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setPresetFilter("urgent")}
+            className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-extrabold transition border inline-flex items-center gap-1.5 ${
+              presetFilter === "urgent"
+                ? "bg-rose-700 text-white border-rose-800 shadow-xs"
+                : "bg-white text-rose-700 border-rose-200 hover:bg-rose-50"
+            }`}
+          >
+            <AlertTriangle size={14} className="shrink-0" />
+            <span>{lang === "gu" ? "અતિ મહત્વના (૪૦+ ટેકો)" : "Urgent / High Priority"}</span>
+            <span className="opacity-80">
+              ({problems.filter((p) => p.meTooCount >= 40 && p.status !== "resolved").length})
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setPresetFilter("inProgress")}
+            className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-extrabold transition border inline-flex items-center gap-1.5 ${
+              presetFilter === "inProgress"
+                ? "bg-amber-600 text-white border-amber-700 shadow-xs"
+                : "bg-white text-amber-800 border-amber-200 hover:bg-amber-50"
+            }`}
+          >
+            <Clock size={14} className="shrink-0" />
+            <span>{lang === "gu" ? "કાર્યવાહી હેઠળ" : "In Progress"}</span>
+            <span className="opacity-80">
+              ({problems.filter((p) => ["verified", "endorsed", "filed", "funded"].includes(p.status)).length})
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setPresetFilter("resolved")}
+            className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-extrabold transition border inline-flex items-center gap-1.5 ${
+              presetFilter === "resolved"
+                ? "bg-emerald-700 text-white border-emerald-800 shadow-xs"
+                : "bg-white text-emerald-800 border-emerald-200 hover:bg-emerald-50"
+            }`}
+          >
+            <CheckCircle2 size={14} className="shrink-0" />
+            <span>{lang === "gu" ? "ઉકેલાયેલ કેસ" : "Resolved"}</span>
+            <span className="opacity-80">
+              ({problems.filter((p) => p.status === "resolved").length})
+            </span>
+          </button>
+        </div>
+
+        {/* ── Search Bar & View Mode Toggle (Jakob's Law Standard Conventions) ── */}
         <div className="bento-card p-4 sm:p-5 mb-6">
           <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-            {/* Search Input with accessible label */}
+            {/* Search Input with Clear Button (Jakob's Law) */}
             <div className="relative flex-1">
               <label htmlFor="problems-search" className="sr-only">
                 {lang === "gu" ? "સમસ્યાઓ શોધો" : "Search problems"}
               </label>
               <Search
                 size={18}
-                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
                 aria-hidden="true"
               />
               <input
@@ -257,12 +338,27 @@ export const ProblemsPage: React.FC = () => {
                     ? "સમસ્યાનું નામ, વિભાગ અથવા વિસ્તાર શોધો..."
                     : "Search by title, department, or keyword..."
                 }
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-orange-600 bg-white"
+                className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-orange-600 bg-white"
               />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
+                  aria-label="Clear search"
+                >
+                  <X size={16} />
+                </button>
+              )}
             </div>
 
-            {/* Sort Dropdown */}
+            {/* Sort Dropdown & Result Count */}
             <div className="flex items-center gap-2">
+              <span className="text-xs text-slate-500 font-semibold hidden md:inline mr-2">
+                {lang === "gu"
+                  ? `${filtered.length} પરિણામ દર્શાવાયા`
+                  : `Showing ${filtered.length} of ${problems.length}`}
+              </span>
               <label htmlFor="problems-sort" className="text-xs font-bold text-slate-600 shrink-0">
                 {lang === "gu" ? "ક્રમ:" : "Sort:"}
               </label>
@@ -319,11 +415,23 @@ export const ProblemsPage: React.FC = () => {
             </div>
           </div>
 
-          {/* ── Large Tappable Filter Chips (>=44px touch targets) ── */}
+          {/* ── Category Filter Chips (Fitts's Law >=44px touch targets) ── */}
           <div className="mt-4 pt-4 border-t border-slate-100">
-            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mb-2">
-              {lang === "gu" ? "કેટેગરી ફિલ્ટર:" : "Filter by Category:"}
-            </span>
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">
+                {lang === "gu" ? "કેટેગરી ફિલ્ટર:" : "Filter by Category:"}
+              </span>
+              {(categoryFilter !== "all" || presetFilter !== "all" || searchQuery) && (
+                <button
+                  type="button"
+                  onClick={clearAllFilters}
+                  className="text-xs font-bold text-orange-700 hover:text-orange-900 underline inline-flex items-center gap-1"
+                >
+                  <RotateCcw size={12} />
+                  <span>{lang === "gu" ? "ફિલ્ટર રીસેટ" : "Reset Filters"}</span>
+                </button>
+              )}
+            </div>
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
@@ -410,17 +518,36 @@ export const ProblemsPage: React.FC = () => {
             </div>
           </div>
         ) : (
-          /* List View */
+          /* List View (Jakob's Law: Standard interactive card pattern; Von Restorff: Urgent callout) */
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6">
             {filtered.map((problem) => {
               const daysOpen = getDaysOpen(problem.createdDate, problem.resolvedDate);
+              const isUrgent = problem.meTooCount >= 40 && problem.status !== "resolved";
+
               return (
                 <div
                   key={problem.id}
-                  className="bento-card p-5 flex flex-col justify-between hover:border-orange-300 transition group bg-white"
+                  className={`bento-card p-5 flex flex-col justify-between transition-all group relative bg-white border ${
+                    isUrgent
+                      ? "border-orange-400 shadow-md ring-1 ring-orange-200"
+                      : "border-slate-200 hover:border-orange-300 hover:shadow-md"
+                  }`}
                 >
+                  {/* Von Restorff Effect: Visual isolation badge for urgent grievances */}
+                  {isUrgent && (
+                    <div className="mb-3 flex items-center justify-between">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-orange-600 text-white text-[10px] font-black uppercase tracking-wider shadow-xs">
+                        <AlertTriangle size={11} />
+                        <span>{lang === "gu" ? "અતિ મહત્વની સમસ્યા" : "High Priority Case"}</span>
+                      </span>
+                      <span className="text-[10px] text-orange-800 font-bold">
+                        {lang === "gu" ? "તાત્કાલિક ધ્યાન અપેક્ષિત" : "Urgent Action Queued"}
+                      </span>
+                    </div>
+                  )}
+
                   <div>
-                    {/* Header: Status, Authority & Days Open */}
+                    {/* Header: Status & Days Open (Law of Proximity: Grouped cleanly at top) */}
                     <div className="flex items-start justify-between gap-2 mb-3">
                       <StatusBadge status={problem.status} size="sm" />
                       <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 bg-slate-50 px-2.5 py-1 rounded-full border border-slate-200">
@@ -437,9 +564,9 @@ export const ProblemsPage: React.FC = () => {
                       </div>
                     </div>
 
-                    {/* Title */}
+                    {/* Title (Jakob's Law: Primary title links directly to detail) */}
                     <h3 className="text-base font-extrabold text-slate-900 group-hover:text-orange-700 transition leading-snug mb-2">
-                      <Link to={`/problems/${problem.id}`} className="hover:underline">
+                      <Link to={`/problems/${problem.id}`} className="hover:underline focus:outline-none">
                         {problem.title[lang]}
                       </Link>
                     </h3>
@@ -449,19 +576,19 @@ export const ProblemsPage: React.FC = () => {
                       {problem.description[lang]}
                     </p>
 
-                    {/* Metadata strip */}
-                    <div className="p-3 bg-slate-50 rounded-xl text-xs space-y-1 font-medium border border-slate-100 mb-4">
+                    {/* Law of Proximity: Tightly coupled metadata cluster */}
+                    <div className="p-3 bg-slate-50 rounded-xl text-xs space-y-1.5 font-medium border border-slate-100 mb-4">
                       <div className="flex items-center justify-between text-slate-700">
-                        <span className="text-slate-500 flex items-center gap-1">
+                        <span className="text-slate-500 flex items-center gap-1 text-[11px]">
                           <Building size={13} />
                           {lang === "gu" ? "જવાબદાર વિભાગ:" : "Authority:"}
                         </span>
-                        <span className="font-bold text-slate-900 truncate max-w-[180px]">
+                        <span className="font-bold text-slate-900 truncate max-w-[180px] text-right">
                           {problem.authority}
                         </span>
                       </div>
                       <div className="flex items-center justify-between text-slate-700">
-                        <span className="text-slate-500">
+                        <span className="text-slate-500 text-[11px]">
                           {lang === "gu" ? "અસરગ્રસ્ત પરિવારો:" : "Affected:"}
                         </span>
                         <span className="font-bold text-slate-900">
@@ -471,10 +598,10 @@ export const ProblemsPage: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Footer Action Strip */}
-                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-rose-700 bg-rose-50 px-3 py-1 rounded-full border border-rose-200">
-                      <Heart size={13} className="fill-rose-500 text-rose-500" />
+                  {/* Footer Action Strip (Fitts's Law: Minimum 44px tap target; Von Restorff: Clear button styling) */}
+                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-rose-700 bg-rose-50 px-3 py-1.5 rounded-full border border-rose-200">
+                      <Heart size={13} className="fill-rose-500 text-rose-500 shrink-0" />
                       <span>{problem.meTooCount}</span>
                       <span className="hidden sm:inline">
                         {lang === "gu" ? "પરિવારોનો ટેકો" : "supporters"}
@@ -483,9 +610,13 @@ export const ProblemsPage: React.FC = () => {
 
                     <Link
                       to={`/problems/${problem.id}`}
-                      className="btn-secondary text-xs font-bold py-2 px-4 inline-flex items-center gap-1"
+                      className={`min-h-[44px] px-4 py-2 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition ${
+                        isUrgent
+                          ? "bg-orange-700 hover:bg-orange-800 text-white shadow-xs"
+                          : "btn-secondary text-slate-800 hover:text-[#0b2545]"
+                      }`}
                     >
-                      <span>{lang === "gu" ? "કેસ ફાઇલ" : "Inspect Case"}</span>
+                      <span>{lang === "gu" ? "કેસ ફાઇલ જુઓ" : "Inspect Case"}</span>
                       <ArrowRight size={13} />
                     </Link>
                   </div>
