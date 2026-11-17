@@ -28,6 +28,7 @@ import { VolunteerModal } from "../components/shared/VolunteerModal";
 import { Breadcrumb } from "../components/shared/Breadcrumb";
 import { FieldHelp } from "../components/shared/FieldHelp";
 import { InlineHint } from "../components/shared/InlineHint";
+import { NextStepBanner } from "../components/shared/NextStepBanner";
 import { useToast } from "../context/ToastContext";
 
 interface PartnerFormState {
@@ -414,6 +415,28 @@ export const HelpPage: React.FC = () => {
             )}
           </div>
         </section>
+
+        {/* ── Relevant Next Step (Phase 4) ─────────────────────── */}
+        <NextStepBanner
+          title={
+            lang === "gu"
+              ? "અગાઉ ફંડ થયેલા પ્રોજેક્ટ્સ અને ખર્ચ લેજર તપાસવું છે?"
+              : "Want to inspect past funding allocations & impact?"
+          }
+          subtitle={
+            lang === "gu"
+              ? "વેજાગામ પંચાયતના પારદર્શિતા લેજરમાં દરેક ખર્ચ, વાઉચર અને પરિણામો જાહેર જનતા માટે ઉપલબ્ધ છે."
+              : "Review itemized vouchers, contractor milestones, and before-and-after proof on our open ledger."
+          }
+          primaryAction={{
+            label: lang === "gu" ? "જાહેર પારદર્શિતા લેજર જુઓ" : "Inspect Open Ledger",
+            to: "/impact",
+          }}
+          secondaryAction={{
+            label: lang === "gu" ? "ગામના લોકો અને પ્રોફાઇલ્સ" : "Stories & People",
+            to: "/stories",
+          }}
+        />
       </div>
 
       {/* Project Pack Modal */}

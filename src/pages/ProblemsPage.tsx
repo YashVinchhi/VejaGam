@@ -26,6 +26,7 @@ import type { ProblemCategory, BadgeLevel, Problem } from "../types";
 import { StatusBadge } from "../components/shared/StatusBadge";
 import { Breadcrumb } from "../components/shared/Breadcrumb";
 import { EmptyState } from "../components/shared/EmptyState";
+import { NextStepBanner } from "../components/shared/NextStepBanner";
 import { useToast } from "../context/ToastContext";
 import { PageHelpButton } from "../components/shared/PageHelpButton";
 
@@ -493,6 +494,28 @@ export const ProblemsPage: React.FC = () => {
             })}
           </div>
         )}
+
+        {/* ── Relevant Next Step (Phase 4) ─────────────────────── */}
+        <NextStepBanner
+          title={
+            lang === "gu"
+              ? "તમારા મહોલ્લા કે વાડી વિસ્તારની સમસ્યા નથી મળી?"
+              : "Don't see your neighborhood grievance listed?"
+          }
+          subtitle={
+            lang === "gu"
+              ? "માત્ર ૨ મિનિટમાં ફોટો અને વિગત સાથે નવી સમસ્યા નોંધાવો, અથવા અગાઉ ઉકેલાયેલા કેસો અને ઇમ્પેક્ટ લેજર જુઓ."
+              : "File a verified grievance with photo evidence in 2 minutes, or inspect previously resolved village cases."
+          }
+          primaryAction={{
+            label: lang === "gu" ? "નવી સમસ્યા નોંધાવો" : "Report a Grievance",
+            to: "/report",
+          }}
+          secondaryAction={{
+            label: lang === "gu" ? "ઉકેલાયેલા કેસો અને લેજર" : "See Resolved Cases & Ledger",
+            to: "/impact",
+          }}
+        />
       </div>
     </div>
   );

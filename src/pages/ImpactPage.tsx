@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { problems, ledgerItems, beforeAfterItems } from "../data";
 import { Breadcrumb } from "../components/shared/Breadcrumb";
+import { NextStepBanner } from "../components/shared/NextStepBanner";
 import { useToast } from "../context/ToastContext";
 
 export const ImpactPage: React.FC = () => {
@@ -344,6 +345,28 @@ export const ImpactPage: React.FC = () => {
             ))}
           </div>
         </section>
+
+        {/* ── Relevant Next Step (Phase 4) ─────────────────────── */}
+        <NextStepBanner
+          title={
+            lang === "gu"
+              ? "ચાલુ સમસ્યાઓનું નિરાકરણ લાવવામાં મદદ કરવા તૈયાર છો?"
+              : "Ready to help resolve open village grievances?"
+          }
+          subtitle={
+            lang === "gu"
+              ? "તમારા વિસ્તારની સમસ્યા જુઓ, સમર્થન આપો અથવા CSR/દાતા સહયોગ દ્વારા ફંડિંગ પૂરું પાડો."
+              : "Endorse open community issues or back priority village initiatives as an institutional partner."
+          }
+          primaryAction={{
+            label: lang === "gu" ? "ખુલ્લી સમસ્યાઓ જુઓ" : "View Open Grievances",
+            to: "/problems",
+          }}
+          secondaryAction={{
+            label: lang === "gu" ? "CSR / દાતા ભાગીદારી" : "CSR / Donor Support",
+            to: "/help",
+          }}
+        />
       </main>
     </div>
   );

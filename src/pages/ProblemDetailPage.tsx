@@ -35,6 +35,7 @@ import { Breadcrumb } from "../components/shared/Breadcrumb";
 import { TextToSpeechButton } from "../components/shared/TextToSpeechButton";
 import { AccessibleTooltip } from "../components/shared/AccessibleTooltip";
 import { InlineHint } from "../components/shared/InlineHint";
+import { NextStepBanner } from "../components/shared/NextStepBanner";
 import { useToast } from "../context/ToastContext";
 import type { BadgeLevel } from "../types";
 
@@ -506,6 +507,28 @@ export const ProblemDetailPage: React.FC = () => {
             </Link>
           </div>
         </section>
+
+        {/* ── Relevant Next Step (Phase 4) ─────────────────────── */}
+        <NextStepBanner
+          title={
+            lang === "gu"
+              ? "આ સમસ્યાનો ઉકેલ કેવી રીતે લાવવામાં આવી રહ્યો છે તે જાણવું છે?"
+              : "Want to see how problems like this get resolved?"
+          }
+          subtitle={
+            lang === "gu"
+              ? "સરકારી વિભાગોના SLA નિવારણ સમય, પૂર્ણ થયેલ કામો અને જાહેર પારદર્શિતા લેજર તપાસો."
+              : "Review departmental resolution SLA metrics, completed works, and the public expenditure ledger."
+          }
+          primaryAction={{
+            label: lang === "gu" ? "પારદર્શિતા લેજર અને ઉકેલો જુઓ" : "Inspect Resolution Ledger",
+            to: "/impact",
+          }}
+          secondaryAction={{
+            label: lang === "gu" ? "તમામ સમસ્યાઓની યાદી" : "All Open Problems",
+            to: "/problems",
+          }}
+        />
       </div>
 
       {/* SWAGAT Modal */}

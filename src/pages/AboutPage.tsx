@@ -17,6 +17,7 @@ import {
 import { Breadcrumb } from "../components/shared/Breadcrumb";
 import { FieldHelp } from "../components/shared/FieldHelp";
 import { InlineHint } from "../components/shared/InlineHint";
+import { NextStepBanner } from "../components/shared/NextStepBanner";
 import { useToast } from "../context/ToastContext";
 
 export const AboutPage: React.FC = () => {
@@ -384,6 +385,28 @@ export const AboutPage: React.FC = () => {
             </p>
           </div>
         </section>
+
+        {/* ── Relevant Next Step (Phase 4) ─────────────────────── */}
+        <NextStepBanner
+          title={
+            lang === "gu"
+              ? "વેજાગામ પોર્ટલ પર આપનું યોગદાન આપવા માંગો છો?"
+              : "Ready to get involved with Vejagam?"
+          }
+          subtitle={
+            lang === "gu"
+              ? "ગામની સક્રિય સમસ્યાઓ જુઓ, અથવા પંચાયતના વિકાસ પ્રોજેક્ટ્સમાં સહયોગ કરો."
+              : "Explore open community grievances or partner with us on priority rural development works."
+          }
+          primaryAction={{
+            label: lang === "gu" ? "ગામની સમસ્યાઓ જુઓ" : "Explore Open Grievances",
+            to: "/problems",
+          }}
+          secondaryAction={{
+            label: lang === "gu" ? "પ્રોજેક્ટ્સમાં સહાય કરો" : "Support Village Projects",
+            to: "/help",
+          }}
+        />
       </main>
     </div>
   );

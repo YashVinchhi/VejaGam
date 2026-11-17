@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { Breadcrumb } from "../components/shared/Breadcrumb";
 import { TextToSpeechButton } from "../components/shared/TextToSpeechButton";
+import { NextStepBanner } from "../components/shared/NextStepBanner";
 
 interface ElderStory {
   id: string;
@@ -433,6 +434,28 @@ export const StoriesPage: React.FC = () => {
             </div>
           </div>
         </section>
+
+        {/* ── Relevant Next Step (Phase 4) ─────────────────────── */}
+        <NextStepBanner
+          title={
+            lang === "gu"
+              ? "વેજાગામના વિકાસ કાર્યો અને સમુદાયને સહયોગ આપવો છે?"
+              : "Inspired to support Vejagam's heritage & future?"
+          }
+          subtitle={
+            lang === "gu"
+              ? "ગામના શિક્ષણ, જળ સંરક્ષણ કે આરોગ્ય પ્રોજેક્ટ્સમાં સ્વયંસેવક અથવા દાતા તરીકે જોડાઓ."
+              : "Partner with our community on school modernization, water recharge, or youth digital literacy."
+          }
+          primaryAction={{
+            label: lang === "gu" ? "વેજાગામને સહાય કરો" : "Support Our Projects",
+            to: "/help",
+          }}
+          secondaryAction={{
+            label: lang === "gu" ? "ગામનો પરિચય અને આંકડા" : "Explore Village Profile",
+            to: "/village",
+          }}
+        />
       </div>
     </div>
   );

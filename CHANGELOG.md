@@ -4,6 +4,26 @@ All notable changes made during this overhaul are documented in this file by Pha
 
 ---
 
+## [Phase 4] - "Make Them Stay" (Engagement & Purposeful Navigation)
+### Added & Enhanced
+- **`<NextStepBanner>`**: Reusable purposeful navigation component guiding visitors at the conclusion of every page to relevant next steps (e.g., from grievance case file to impact ledger, from village story to community help options).
+- **Page-Level Next Steps**:
+  - `ProblemsPage.tsx`: Integrated prompt to either file a new report or examine the public resolution ledger.
+  - `ProblemDetailPage.tsx`: Embedded path to inspect departmental SLAs, completed works, or return to open cases.
+  - `VillagePage.tsx`: Directed visitors to tangible community support projects and elder oral histories.
+  - `StoriesPage.tsx`: Concluded with calls to partner on education and water conservation projects.
+  - `ImpactPage.tsx`: Connected readers to open community grievances and institutional CSR partnerships.
+  - `UpdatesPage.tsx`: Linked dispatches directly to active problem case files and community narratives.
+  - `AboutPage.tsx`: Routed governance inquiries into active problem explorations and verified ledger data.
+- **Social Sharing & WhatsApp Previews**:
+  - Re-architected `index.html` metadata conforming to Open Graph protocol with rich WhatsApp card attributes (`og:image`, `og:title`, `og:description`, `og:locale="gu_IN"`).
+  - Ensured truthful community labeling ("Community initiative in support of Vejagam Gram Panchayat") across preview tags.
+- **Dignity & Anti-Dark-Pattern Verification**:
+  - Audited codebase to verify 0 autoplay media, 0 auto-advancing carousels, and 0 fake countdown timers.
+  - All metrics, photo credits, dates, and locations explicitly grounded in verified survey and panchayat records.
+
+---
+
 ## [Phase 3] - Page-by-Page Redesign
 ### Redesigned
 - **`HomePage.tsx`**:

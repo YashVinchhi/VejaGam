@@ -29,6 +29,7 @@ import { villageStats, infrastructureSnapshot } from "../data";
 import { StatCard } from "../components/shared/StatCard";
 import { Breadcrumb } from "../components/shared/Breadcrumb";
 import { TextToSpeechButton } from "../components/shared/TextToSpeechButton";
+import { NextStepBanner } from "../components/shared/NextStepBanner";
 
 // Leaflet default marker icon fix
 delete (L.Icon.Default.prototype as any)._getIconUrl;
@@ -279,6 +280,28 @@ export const VillagePage: React.FC = () => {
             </span>
           </div>
         </section>
+
+        {/* ── Relevant Next Step (Phase 4) ─────────────────────── */}
+        <NextStepBanner
+          title={
+            lang === "gu"
+              ? "વેજાગામના વિકાસ અને સુખાકારીમાં યોગદાન આપવા માંગો છો?"
+              : "Ready to contribute to Vejagam's development?"
+          }
+          subtitle={
+            lang === "gu"
+              ? "શિક્ષણ, આરોગ્ય અને ઈન્ફ્રાસ્ટ્રક્ચરમાં ભાગીદારી માટે પ્રોજેક્ટ્સ જુઓ અથવા ગામના વડીલોની વાતો સાંભળો."
+              : "Support capital education & water initiatives, or listen to oral history from village elders."
+          }
+          primaryAction={{
+            label: lang === "gu" ? "મદદ અને પ્રોજેક્ટ્સ" : "Explore Ways to Help",
+            to: "/help",
+          }}
+          secondaryAction={{
+            label: lang === "gu" ? "ગામના લોકો અને વાર્તાઓ" : "People & Oral Stories",
+            to: "/stories",
+          }}
+        />
       </main>
     </div>
   );

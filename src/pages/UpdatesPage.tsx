@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { updates } from "../data";
 import { Breadcrumb } from "../components/shared/Breadcrumb";
+import { NextStepBanner } from "../components/shared/NextStepBanner";
 import { useToast } from "../context/ToastContext";
 
 export const UpdatesPage: React.FC = () => {
@@ -162,6 +163,28 @@ export const UpdatesPage: React.FC = () => {
             </div>
           ))}
         </div>
+
+        {/* ── Relevant Next Step (Phase 4) ─────────────────────── */}
+        <NextStepBanner
+          title={
+            lang === "gu"
+              ? "વેજાગામના વિકાસની દૈનિક પ્રગતિ સાથે જોડાયેલા રહો"
+              : "Stay connected with Vejagam's civic progress"
+          }
+          subtitle={
+            lang === "gu"
+              ? "તાજેતરની સમસ્યાઓ અને પંચાયત ઠરાવો જુઓ, અથવા ગામના લોકોના વાસ્તવિક અનુભવો વાંચો."
+              : "Track active problem files across departments, or read stories from the people of Vejagam."
+          }
+          primaryAction={{
+            label: lang === "gu" ? "સમસ્યાઓની સ્થિતિ જુઓ" : "Track Problems",
+            to: "/problems",
+          }}
+          secondaryAction={{
+            label: lang === "gu" ? "લોકો અને મૌખિક ઇતિહાસ" : "Stories & People",
+            to: "/stories",
+          }}
+        />
       </main>
     </div>
   );
