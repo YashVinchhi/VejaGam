@@ -4,26 +4,30 @@
   --font-gujarati: "Noto Sans Gujarati", "Shruti", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-sans: "Inter", "Noto Sans Gujarati", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
-  /* Premium Obsidian Navy & Regal Slate */
+  /* Premium Obsidian Navy & Deep Slate (used sparingly for header, footer, deep contrast) */
   --color-obsidian-950: #050b17;
   --color-obsidian-900: #0a1528;
   --color-obsidian-850: #0f1e38;
   --color-obsidian-800: #14284b;
 
-  /* National Saffron & Amber Glow */
+  /* Accessible National Saffron (tuned for WCAG 2.1 AA >= 4.5:1 on light surfaces) */
   --color-saffron-500: #f97316;
   --color-saffron-600: #ea580c;
-  --color-saffron-700: #c2410c;
-  --color-amber-gold: #f59e0b;
+  --color-saffron-700: #c2410c; /* 4.9:1 on white */
+  --color-saffron-800: #9a3412; /* 7.0:1 on white */
+  --color-amber-gold: #b45309;  /* 5.2:1 on white */
 
-  /* Forest & Emerald Success */
-  --color-emerald-accent: #10b981;
-  --color-emerald-deep: #047857;
+  /* Accessible Emerald & Forest Green (>= 4.5:1 on light surfaces) */
+  --color-emerald-deep: #047857; /* 4.7:1 on white */
+  --color-emerald-accent: #065f46; /* 6.8:1 on white */
 
-  /* Modern Surface Tokens */
-  --color-surface-bg: #f8fafc;
+  /* Warm, Trustworthy Rural Gujarat Surface Palette */
+  --color-surface-bg: #fafaf8;
   --color-surface-card: #ffffff;
   --color-surface-border: #e2e8f0;
+  --color-text-primary: #0f172a;
+  --color-text-secondary: #334155;
+  --color-text-muted: #475569;
 }
 
 @layer base {
@@ -31,6 +35,9 @@
     --ux4g-font-scale: 100%;
     --ux4g-focus-ring: 2px solid #0a1528;
     --ux4g-focus-offset: 2px;
+    --motion-duration-fast: 150ms;
+    --motion-duration-base: 250ms;
+    --motion-easing: cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   html {
@@ -39,16 +46,20 @@
     font-size: var(--ux4g-font-scale);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    background-color: #f8fafc;
+    background-color: var(--color-surface-bg, #fafaf8);
     color: #0f172a;
+    line-height: 1.6;
   }
 
+  /* Generous line-height for Gujarati text to prevent matra clipping */
   [lang="gu"] body,
+  [lang="gu"],
   .font-gujarati {
     font-family: var(--font-gujarati);
+    line-height: 1.75;
   }
 
-  /* Accessible focus indicators conforming to WCAG 2.1 AA */
+  /* Accessible focus rings conforming to WCAG 2.1 AA and UX4G standards */
   a:focus-visible,
   button:focus-visible,
   input:focus-visible,
@@ -58,59 +69,164 @@
     outline-offset: var(--ux4g-focus-offset);
     border-radius: 6px;
   }
+
+  /* Ensure touch targets meet 44x44px minimum for interactive elements on mobile */
+  button,
+  a[role="button"],
+  input[type="button"],
+  input[type="submit"],
+  input[type="reset"] {
+    min-height: 44px;
+    min-width: 44px;
+  }
 }
 
 /* ─────────────────────────────────────────────────────────────
-   Premium Visual Styles, Glassmorphism & Overlays
+   Button Tokens (UX4G Aligned — 48px Min Height on Mobile)
    ───────────────────────────────────────────────────────────── */
 
-.glass-header {
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+/* Primary Button: Solid Saffron or Navy with high-contrast text */
+.btn-primary,
+.ux4g-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.75rem 1.5rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  border-radius: 9999px;
+  background: #c2410c;
+  color: #ffffff;
+  border: 1px solid #9a3412;
+  box-shadow: 0 2px 8px -1px rgba(194, 65, 12, 0.3);
+  transition: all var(--motion-duration-fast, 150ms) var(--motion-easing);
+  cursor: pointer;
+  user-select: none;
+  text-decoration: none;
 }
 
-.glass-hero-card {
-  background: rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.35);
+.btn-primary:hover,
+.ux4g-btn-primary:hover {
+  background: #9a3412;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px -2px rgba(194, 65, 12, 0.45);
 }
 
-.bento-card {
+.btn-primary:active,
+.ux4g-btn-primary:active {
+  transform: scale(0.98);
+}
+
+/* Secondary Button: Clean light surface with prominent 2px border */
+.btn-secondary,
+.ux4g-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.75rem 1.5rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  border-radius: 9999px;
   background: #ffffff;
-  border: 1px solid rgba(226, 232, 240, 0.85);
-  border-radius: 1.25rem;
-  box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.05);
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  color: #0f172a;
+  border: 2px solid #cbd5e1;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  transition: all var(--motion-duration-fast, 150ms) var(--motion-easing);
+  cursor: pointer;
+  user-select: none;
+  text-decoration: none;
+}
+
+.btn-secondary:hover,
+.ux4g-btn-secondary:hover {
+  background: #f8fafc;
+  border-color: #94a3b8;
+  color: #020617;
+  transform: translateY(-1px);
+}
+
+.btn-secondary:active,
+.ux4g-btn-secondary:active {
+  transform: scale(0.98);
+}
+
+/* Ghost Button: Transparent, accessible text, clean hover */
+.btn-ghost,
+.ux4g-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.75rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  border-radius: 9999px;
+  background: transparent;
+  color: #334155;
+  border: 1px solid transparent;
+  transition: all var(--motion-duration-fast, 150ms) var(--motion-easing);
+  cursor: pointer;
+  user-select: none;
+  text-decoration: none;
+}
+
+.btn-ghost:hover,
+.ux4g-btn-ghost:hover {
+  background: rgba(15, 23, 42, 0.06);
+  color: #0f172a;
+}
+
+/* Navy variant (for administrative or dark surfaces) */
+.btn-navy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.75rem 1.5rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  border-radius: 9999px;
+  background: #0a1528;
+  color: #ffffff;
+  border: 1px solid #1e293b;
+  box-shadow: 0 2px 8px -1px rgba(10, 21, 40, 0.35);
+  transition: all var(--motion-duration-fast, 150ms) var(--motion-easing);
+  cursor: pointer;
+  user-select: none;
+}
+
+.btn-navy:hover {
+  background: #14284b;
+  transform: translateY(-1px);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Cards & Surfaces
+   ───────────────────────────────────────────────────────────── */
+
+.bento-card,
+.ux4g-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px -2px rgba(15, 23, 42, 0.03);
+  transition: all var(--motion-duration-base, 250ms) var(--motion-easing);
   position: relative;
-  overflow: hidden;
 }
 
-.bento-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 20px 35px -8px rgba(15, 23, 42, 0.12), 0 1px 3px 0 rgba(15, 23, 42, 0.04);
-  border-color: rgba(203, 213, 225, 0.95);
+.bento-card:hover,
+.ux4g-card:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.08);
 }
 
-.shimmer-badge {
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.1) 0%,
-    rgba(255, 255, 255, 0.25) 50%,
-    rgba(255, 255, 255, 0.1) 100%
-  );
-  background-size: 200% 100%;
-  animation: shimmer-swipe 4s infinite linear;
-}
-
-@keyframes shimmer-swipe {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-
-/* Indian National Tricolor Glowing Header Ribbon */
+/* Tricolor ribbon */
 .tricolor-glow-ribbon {
   height: 3.5px;
   width: 100%;
@@ -123,127 +239,28 @@
     #138808 66.6%,
     #138808 100%
   );
-  box-shadow: 0 1px 6px rgba(255, 153, 51, 0.35);
-}
-
-/* Modern Pill Button */
-.btn-pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  border-radius: 9999px;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  user-select: none;
-}
-
-.btn-pill:hover {
-  transform: translateY(-2px);
-}
-
-.btn-pill:active {
-  transform: scale(0.96);
-}
-
-.btn-saffron-glow {
-  background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
-  color: #ffffff;
-  box-shadow: 0 4px 16px -2px rgba(234, 88, 12, 0.45);
-}
-
-.btn-saffron-glow:hover {
-  box-shadow: 0 8px 24px -2px rgba(234, 88, 12, 0.6);
-  background: linear-gradient(135deg, #fb923c 0%, #ea580c 100%);
-}
-
-.btn-navy-glow {
-  background: linear-gradient(135deg, #0f1e38 0%, #0a1528 100%);
-  color: #ffffff;
-  box-shadow: 0 4px 16px -2px rgba(10, 21, 40, 0.4);
-}
-
-.btn-navy-glow:hover {
-  box-shadow: 0 8px 24px -2px rgba(10, 21, 40, 0.55);
-  background: linear-gradient(135deg, #14284b 0%, #0a1528 100%);
-}
-
-/* Backward-compatible and semantic component aliases */
-.ux4g-card {
-  background: #ffffff;
-  border: 1px solid rgba(226, 232, 240, 0.85);
-  border-radius: 1.25rem;
-  box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.05);
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  position: relative;
-  overflow: hidden;
-}
-
-.ux4g-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 20px 35px -8px rgba(15, 23, 42, 0.12), 0 1px 3px 0 rgba(15, 23, 42, 0.04);
-  border-color: rgba(203, 213, 225, 0.95);
-}
-
-.ux4g-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  border-radius: 9999px;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  user-select: none;
-}
-
-.ux4g-btn:hover {
-  transform: translateY(-2px);
-}
-
-.ux4g-btn:active {
-  transform: scale(0.96);
-}
-
-.ux4g-btn-primary {
-  background: linear-gradient(135deg, #0f1e38 0%, #0a1528 100%);
-  color: #ffffff;
-  box-shadow: 0 4px 16px -2px rgba(10, 21, 40, 0.4);
-}
-
-.ux4g-btn-primary:hover {
-  box-shadow: 0 8px 24px -2px rgba(10, 21, 40, 0.55);
-  background: linear-gradient(135deg, #14284b 0%, #0a1528 100%);
-}
-
-.ux4g-btn-saffron {
-  background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
-  color: #ffffff;
-  box-shadow: 0 4px 16px -2px rgba(234, 88, 12, 0.45);
-}
-
-.ux4g-btn-saffron:hover {
-  box-shadow: 0 8px 24px -2px rgba(234, 88, 12, 0.6);
-  background: linear-gradient(135deg, #fb923c 0%, #ea580c 100%);
 }
 
 /* ─────────────────────────────────────────────────────────────
-   Animations & Microinteractions
+   Microinteraction & Pulse Animations
+   (Respect prefers-reduced-motion AND theme-reduce-motion)
    ───────────────────────────────────────────────────────────── */
 
 @keyframes heart-pulse {
   0% { transform: scale(1); }
-  30% { transform: scale(1.4) rotate(-8deg); }
-  60% { transform: scale(0.9) rotate(5deg); }
-  85% { transform: scale(1.15) rotate(-2deg); }
+  30% { transform: scale(1.3) rotate(-6deg); }
+  60% { transform: scale(0.95) rotate(4deg); }
   100% { transform: scale(1) rotate(0deg); }
 }
 
 .animate-heart-pulse {
-  animation: heart-pulse 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  animation: heart-pulse 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
 @keyframes toast-spring {
   from {
     opacity: 0;
-    transform: translateY(20px) scale(0.94);
+    transform: translateY(12px) scale(0.96);
   }
   to {
     opacity: 1;
@@ -252,76 +269,18 @@
 }
 
 .animate-toast-spring {
-  animation: toast-spring 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: toast-spring 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-@keyframes sound-wave {
-  0%, 100% { height: 5px; }
-  50% { height: 22px; }
-}
-
-.wave-1 { animation: sound-wave 0.9s infinite ease-in-out; }
-.wave-2 { animation: sound-wave 0.75s infinite ease-in-out 0.15s; }
-.wave-3 { animation: sound-wave 1.1s infinite ease-in-out 0.3s; }
-.wave-4 { animation: sound-wave 0.85s infinite ease-in-out 0.1s; }
-
-/* ─────────────────────────────────────────────────────────────
-   Accessibility Theming (High Contrast & Custom Views)
-   ───────────────────────────────────────────────────────────── */
-
-html.theme-high-contrast-dark {
-  background-color: #000000 !important;
-  color: #ffff00 !important;
-}
-
-html.theme-high-contrast-dark * {
-  background-color: #000000 !important;
-  color: #ffff00 !important;
-  border-color: #ffff00 !important;
-  box-shadow: none !important;
-}
-
-html.theme-high-contrast-dark a,
-html.theme-high-contrast-dark button {
-  color: #ffff00 !important;
-  border: 2px solid #ffff00 !important;
-  text-decoration: underline !important;
-}
-
-html.theme-high-contrast-light {
-  background-color: #ffffff !important;
-  color: #000000 !important;
-}
-
-html.theme-high-contrast-light * {
-  background-color: #ffffff !important;
-  color: #000000 !important;
-  border-color: #000000 !important;
-  box-shadow: none !important;
-}
-
-html.theme-high-contrast-light a {
-  color: #0000ee !important;
-  text-decoration: underline !important;
-  font-weight: 800 !important;
-}
-
-html.theme-grayscale {
-  filter: grayscale(100%) !important;
-}
-
-html.theme-dyslexia * {
-  font-family: Arial, "Noto Sans Gujarati", sans-serif !important;
-  letter-spacing: 0.05em !important;
-  line-height: 1.85 !important;
-}
-
-html.theme-highlight-links a {
-  text-decoration: underline !important;
-  text-decoration-thickness: 2.5px !important;
-  background-color: #fef08a !important;
-  color: #000000 !important;
-  border-radius: 2px !important;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 html.theme-reduce-motion *,
@@ -330,4 +289,98 @@ html.theme-reduce-motion *::after {
   animation: none !important;
   transition: none !important;
   scroll-behavior: auto !important;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   High Contrast & Accessibility Modes (WCAG 2.1 AA Compliant)
+   ───────────────────────────────────────────────────────────── */
+
+/* High Contrast Dark Mode */
+html.theme-high-contrast-dark {
+  background-color: #000000 !important;
+  color: #ffff00 !important;
+}
+
+html.theme-high-contrast-dark body {
+  background-color: #000000 !important;
+  color: #ffff00 !important;
+}
+
+html.theme-high-contrast-dark .bento-card,
+html.theme-high-contrast-dark .ux4g-card,
+html.theme-high-contrast-dark header,
+html.theme-high-contrast-dark footer,
+html.theme-high-contrast-dark section,
+html.theme-high-contrast-dark div {
+  background-color: #000000 !important;
+  border-color: #ffff00 !important;
+  color: #ffff00 !important;
+  box-shadow: none !important;
+}
+
+html.theme-high-contrast-dark a,
+html.theme-high-contrast-dark button {
+  color: #ffff00 !important;
+  border: 2px solid #ffff00 !important;
+  background-color: #000000 !important;
+  text-decoration: underline !important;
+}
+
+html.theme-high-contrast-dark input,
+html.theme-high-contrast-dark select,
+html.theme-high-contrast-dark textarea {
+  background-color: #000000 !important;
+  color: #ffff00 !important;
+  border: 2px solid #ffff00 !important;
+}
+
+/* High Contrast Light Mode */
+html.theme-high-contrast-light {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+}
+
+html.theme-high-contrast-light body {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+}
+
+html.theme-high-contrast-light .bento-card,
+html.theme-high-contrast-light .ux4g-card {
+  background-color: #ffffff !important;
+  border: 2px solid #000000 !important;
+  color: #000000 !important;
+  box-shadow: none !important;
+}
+
+html.theme-high-contrast-light a {
+  color: #0000ee !important;
+  text-decoration: underline !important;
+  font-weight: 700 !important;
+}
+
+html.theme-high-contrast-light button {
+  border: 2px solid #000000 !important;
+  background-color: #ffffff !important;
+  color: #000000 !important;
+}
+
+/* Grayscale Mode */
+html.theme-grayscale {
+  filter: grayscale(100%) !important;
+}
+
+/* Dyslexia Mode */
+html.theme-dyslexia * {
+  font-family: Arial, "Noto Sans Gujarati", sans-serif !important;
+  letter-spacing: 0.05em !important;
+  line-height: 1.85 !important;
+}
+
+/* Highlight Links Mode */
+html.theme-highlight-links a {
+  text-decoration: underline !important;
+  text-decoration-thickness: 2.5px !important;
+  background-color: #fef08a !important;
+  color: #000000 !important;
 }
