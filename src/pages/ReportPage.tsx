@@ -29,6 +29,7 @@ import {
   AlertCircle,
   FileText,
   Volume2,
+  Clock,
 } from "lucide-react";
 import type { ProblemCategory, Problem } from "../types";
 import { problems as defaultProblems } from "../data";
@@ -70,6 +71,7 @@ export const ReportPage: React.FC = () => {
   // Success State
   const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
   const [submittedCaseId, setSubmittedCaseId] = useState<string>("VEJ-GRV-2026-LIVE");
+  const [draftSavedAt, setDraftSavedAt] = useState<string>("");
 
   // Load draft on mount
   useEffect(() => {
@@ -85,6 +87,7 @@ export const ReportPage: React.FC = () => {
         if (d.reportingType) setReportingType(d.reportingType);
         if (d.reporterName) setReporterName(d.reporterName);
         if (d.reporterPhone) setReporterPhone(d.reporterPhone);
+        if (d.draftSavedAt) setDraftSavedAt(d.draftSavedAt);
       } catch (err) {
         console.error("Draft load failed", err);
       }
@@ -94,19 +97,33 @@ export const ReportPage: React.FC = () => {
   // Autosave draft
   useEffect(() => {
     if (!isSubmitted) {
-      const draft = {
-        selectedCategory,
-        photoPreview,
-        locationText,
-        coords,
-        description,
-        reportingType,
-        reporterName,
-        reporterPhone,
-      };
-      try {
-        localStorage.setItem("vejagam_report_draft", JSON.stringify(draft));
-      } catch {}
+      const hasContent = Boolean(
+        selectedCategory ||
+        photoPreview ||
+        locationText ||
+        description ||
+        reporterName ||
+        reporterPhone
+      );
+
+      if (hasContent) {
+        const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        const draft = {
+          selectedCategory,
+          photoPreview,
+          locationText,
+          coords,
+          description,
+          reportingType,
+          reporterName,
+          reporterPhone,
+          draftSavedAt: now,
+        };
+        try {
+          localStorage.setItem("vejagam_report_draft", JSON.stringify(draft));
+          setDraftSavedAt(now);
+        } catch {}
+      }
     }
   }, [
     selectedCategory,
@@ -119,6 +136,25 @@ export const ReportPage: React.FC = () => {
     reporterPhone,
     isSubmitted,
   ]);
+
+  const handleDiscardDraft = () => {
+    localStorage.removeItem("vejagam_report_draft");
+    setSelectedCategory("");
+    setPhotoPreview(null);
+    setLocationText("");
+    setDescription("");
+    setReporterName("");
+    setReporterPhone("");
+    setVoiceNoteRecorded(false);
+    setDraftSavedAt("");
+    setCurrentStep(1);
+    showToast(
+      lang === "gu"
+        ? "ડ્રાફ્ટ રદ કરવામાં આવ્યો છે."
+        : "Draft discarded successfully.",
+      "info"
+    );
+  };
 
   const categories: { key: ProblemCategory; icon: React.ReactNode; label: string }[] = [
     { key: "water", icon: <Droplet className="w-6 h-6 text-sky-600" />, label: t("report.categories.water") },
@@ -490,6 +526,27 @@ export const ReportPage: React.FC = () => {
               stepTitle={getStepTitle()}
               onBack={handleBackStep}
             />
+
+            {/* Draft Status Indicator & Discard Option */}
+            {draftSavedAt && (
+              <div className="flex items-center justify-between px-3.5 py-2 bg-slate-100 rounded-xl text-[11px] text-slate-600 border border-slate-200">
+                <div className="flex items-center gap-1.5 font-mono">
+                  <Clock size={13} className="text-emerald-600 shrink-0" />
+                  <span>
+                    {lang === "gu"
+                      ? `ડ્રાફ્ટ આપોઆપ સચવાયો: ${draftSavedAt}`
+                      : `Draft saved at ${draftSavedAt}`}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleDiscardDraft}
+                  className="text-rose-700 hover:text-rose-900 font-bold hover:underline min-h-[32px] px-2"
+                >
+                  {lang === "gu" ? "ડ્રાફ્ટ રદ કરો" : "Discard draft"}
+                </button>
+              </div>
+            )}
 
             {/* Form Validation Error Announcement */}
             {errorMessage && (

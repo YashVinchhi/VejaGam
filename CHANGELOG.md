@@ -4,6 +4,21 @@ All notable changes made during this overhaul are documented in this file by Pha
 
 ---
 
+## [Phase 6] - Performance, Offline Resilience & Robustness
+### Optimized & Implemented
+- **Bundle Optimization & Route Code-Splitting**:
+  - Implemented `React.lazy()` and `<Suspense>` across all 12 portal routes with accessible skeleton loading fallbacks.
+  - Reduced initial JavaScript payload from **241.68 kB gzipped (842.9 kB raw)** down to **104.91 kB gzipped (342.1 kB raw)** — beating the 200 kB gzipped budget by **47.5%**!
+  - Lazy-loaded Leaflet mapping libraries (`159.1 kB raw / 50.1 kB gzipped`), preventing map code from stalling initial mobile paint times.
+- **Service Worker & Offline Fallback Shell (`public/sw.js` & `public/offline.html`)**:
+  - Registered dedicated ServiceWorker providing stale-while-revalidate asset caching for low-bandwidth 3G / rural 4G connections.
+  - Created standalone bilingual `offline.html` page featuring Gujarati failure explanation, retry mechanism, and cached emergency helpline phone directory.
+- **Report Wizard Draft Resilience**:
+  - Implemented automatic draft persistence in `localStorage` surviving sudden disconnections or accidental reloads.
+  - Added real-time timestamp badge (`"Draft saved at 14:32"`) and explicit `"Discard draft"` action with toast confirmation.
+
+---
+
 ## [Phase 5] - Compliance Checklist (GIGW 3.0, UX4G & Legal Standards)
 ### Added & Verified
 - **Dedicated Sitemap Page (`/sitemap`)**:

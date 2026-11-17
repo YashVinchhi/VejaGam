@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="gu" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ઓફલાઇન મોડ | વેજાગામ ગ્રામ પંચાયત ડિજિટલ પોર્ટલ</title>
+  <style>
+    :root {
+      --color-surface: #fafaf8;
+      --color-text-main: #0f172a;
+      --color-text-muted: #475569;
+      --color-primary: #c2410c;
+      --color-primary-hover: #9a3412;
+      --color-border: #e2e8f0;
+      --color-card: #ffffff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Noto Sans Gujarati', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--color-surface);
+      color: var(--color-text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 1.5rem;
+      line-height: 1.75;
+      text-align: center;
+    }
+    .offline-card {
+      background: var(--color-card);
+      border: 1px solid var(--color-border);
+      border-radius: 1.5rem;
+      max-width: 540px;
+      width: 100%;
+      padding: 2rem 1.5rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+    .icon-badge {
+      width: 64px;
+      height: 64px;
+      background: #ffedd5;
+      color: var(--color-primary);
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      margin-bottom: 1rem;
+    }
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+      color: #9a3412;
+    }
+    p {
+      color: var(--color-text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 1.25rem;
+    }
+    .btn-retry {
+      display: inline-block;
+      background: var(--color-primary);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 0.75rem 1.75rem;
+      border-radius: 0.75rem;
+      border: none;
+      cursor: pointer;
+      min-height: 48px;
+      transition: background 0.2s ease;
+      text-decoration: none;
+    }
+    .btn-retry:hover { background: var(--color-primary-hover); }
+    .emergency-section {
+      margin-top: 1.75rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--color-border);
+      text-align: left;
+    }
+    .emergency-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--color-text-main);
+      margin-bottom: 0.75rem;
+    }
+    .emergency-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.5rem;
+    }
+    .helpline-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 0.75rem;
+      padding: 0.75rem;
+      text-decoration: none;
+      color: inherit;
+      display: block;
+    }
+    .helpline-box:hover { border-color: var(--color-primary); }
+    .helpline-num {
+      font-size: 1.1rem;
+      font-weight: 900;
+      color: var(--color-primary);
+      font-family: monospace;
+    }
+    .helpline-name {
+      font-size: 0.75rem;
+      color: var(--color-text-muted);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="offline-card">
+    <div class="icon-badge" aria-hidden="true">📡</div>
+    <h1>ઇન્ટરનેટ કનેક્શન ઉપલબ્ધ નથી</h1>
+    <p>
+      તમારો ફોન હાલમાં ઑફલાઇન છે અથવા નેટવર્ક કવરેજ નબળું છે. જ્યારે ઇન્ટરનેટ પુનઃસ્થાપિત થશે ત્યારે પોર્ટલ આપમેળે કાર્ય કરશે.
+    </p>
+    <p style="font-size: 0.8rem; margin-top: -0.5rem;">
+      You are currently offline. Please check your data connection or Wi-Fi.
+    </p>
+
+    <button class="btn-retry" onclick="window.location.reload()">
+      ફરી પ્રયાસ કરો / Try Again 🔄
+    </button>
+
+    <div class="emergency-section">
+      <div class="emergency-title">કટોકટીના સમયમાં સીધો કોલ કરો (ઑફલાઇન ઉપલબ્ધ):</div>
+      <div class="emergency-grid">
+        <a href="tel:112" class="helpline-box">
+          <div class="helpline-num">112</div>
+          <div class="helpline-name">રાષ્ટ્રીય કટોકટી સહાય (All Emergency)</div>
+        </a>
+        <a href="tel:181" class="helpline-box">
+          <div class="helpline-num">181</div>
+          <div class="helpline-name">અભયમ મહિલા હેલ્પલાઇન</div>
+        </a>
+        <a href="tel:1077" class="helpline-box">
+          <div class="helpline-num">1077</div>
+          <div class="helpline-name">ડિઝાસ્ટર કંટ્રોલ રૂમ (રાજકોટ)</div>
+        </a>
+        <a href="tel:1912" class="helpline-box">
+          <div class="helpline-num">1912</div>
+          <div class="helpline-name">PGVCL વીજળી ફરિયાદ</div>
+        </a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
