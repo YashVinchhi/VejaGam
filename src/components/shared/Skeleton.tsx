@@ -14,7 +14,7 @@ export const Skeleton: React.FC<SkeletonProps> = ({
   variant = "rectangular",
 }) => {
   const baseClasses =
-    "bg-slate-200 animate-pulse rounded select-none pointer-events-none";
+    "bg-slate-200 animate-pulse motion-reduce:animate-none rounded select-none pointer-events-none";
 
   if (variant === "circular") {
     return (
@@ -58,3 +58,32 @@ export const Skeleton: React.FC<SkeletonProps> = ({
     />
   );
 };
+
+interface PageLoadingSkeletonProps {
+  label?: string;
+}
+
+/**
+ * <PageLoadingSkeleton>: Full-page route transition skeleton with screen-reader status.
+ */
+export const PageLoadingSkeleton: React.FC<PageLoadingSkeletonProps> = ({
+  label = "Loading page content…",
+}) => (
+  <div
+    role="status"
+    aria-live="polite"
+    aria-busy="true"
+    className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6"
+  >
+    <span className="sr-only">{label}</span>
+    <div className="space-y-3">
+      <Skeleton className="h-8 w-1/3 rounded-xl" />
+      <Skeleton variant="text" className="w-2/3" />
+    </div>
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4">
+      <Skeleton variant="card" />
+      <Skeleton variant="card" />
+      <Skeleton variant="card" />
+    </div>
+  </div>
+);

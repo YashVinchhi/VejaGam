@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import "./i18n";
 import "./index.css";
 import { ErrorBoundary } from "./components/shared/ErrorBoundary";
+import { PageLoadingSkeleton } from "./components/shared/Skeleton";
 import { Layout } from "./components/layout/Layout";
 
 const HomePage = lazy(() => import("./pages/HomePage").then((m) => ({ default: m.HomePage })));
@@ -20,17 +21,7 @@ const AdminPage = lazy(() => import("./pages/AdminPage").then((m) => ({ default:
 const SitemapPage = lazy(() => import("./pages/SitemapPage").then((m) => ({ default: m.SitemapPage })));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage").then((m) => ({ default: m.NotFoundPage })));
 
-const PageLoadingFallback: React.FC = () => (
-  <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-6 animate-pulse">
-    <div className="h-8 bg-slate-200 rounded-xl w-1/3" />
-    <div className="h-4 bg-slate-100 rounded-lg w-2/3" />
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-6">
-      <div className="h-48 bg-slate-100 rounded-2xl" />
-      <div className="h-48 bg-slate-100 rounded-2xl" />
-      <div className="h-48 bg-slate-100 rounded-2xl" />
-    </div>
-  </div>
-);
+const PageLoadingFallback: React.FC = () => <PageLoadingSkeleton />;
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
