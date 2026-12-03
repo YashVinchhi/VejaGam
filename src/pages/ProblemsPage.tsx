@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
@@ -22,7 +22,11 @@ import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
 import markerIcon from "leaflet/dist/images/marker-icon.png";
 import markerShadow from "leaflet/dist/images/marker-shadow.png";
 
-import { getGrievances } from "../data/grievanceService";
+import {
+  getEndorsedGrievanceIds,
+  getGrievances,
+  subscribeToGrievanceUpdates,
+} from "../data/grievanceService";
 import type { ProblemCategory, BadgeLevel } from "../types";
 import { StatusBadge } from "../components/shared/StatusBadge";
 import { Breadcrumb } from "../components/shared/Breadcrumb";
@@ -75,7 +79,19 @@ export const ProblemsPage: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<BadgeLevel | "all">("all");
   const [sortBy, setSortBy] = useState<SortOption>("mostEndorsed");
   const [searchQuery, setSearchQuery] = useState("");
-  const problems = getGrievances();
+  const [problems, setProblems] = useState(() => getGrievances());
+  const [endorsedIds, setEndorsedIds] = useState<string[]>(() =>
+    getEndorsedGrievanceIds()
+  );
+
+  useEffect(() => {
+    const syncData = () => {
+      setProblems(getGrievances());
+      setEndorsedIds(getEndorsedGrievanceIds());
+    };
+    syncData();
+    return subscribeToGrievanceUpdates(syncData);
+  }, []);
 
   const handleViewChange = (newView: ViewMode) => {
     setView(newView);
@@ -601,13 +617,40 @@ export const ProblemsPage: React.FC = () => {
 
                   {/* Footer Action Strip (Fitts's Law: Minimum 44px tap target; Von Restorff: Clear button styling) */}
                   <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-rose-700 bg-rose-50 px-3 py-1.5 rounded-full border border-rose-200">
-                      <Heart size={13} className="fill-rose-500 text-rose-500 shrink-0" />
-                      <span>{problem.meTooCount}</span>
-                      <span className="hidden sm:inline">
-                        {lang === "gu" ? "પરિવારોનો ટેકો" : "supporters"}
-                      </span>
-                    </div>
+                    {(() => {
+                      const isEndorsedByBrowser = endorsedIds.some(
+                        (endorsedId) =>
+                          endorsedId.toLowerCase() === problem.id.toLowerCase()
+                      );
+                      return (
+                        <div
+                          className={`flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full border ${
+                            isEndorsedByBrowser
+                              ? "text-emerald-800 bg-emerald-50 border-emerald-200"
+                              : "text-rose-700 bg-rose-50 border-rose-200"
+                          }`}
+                        >
+                          <Heart
+                            size={13}
+                            className={`shrink-0 ${
+                              isEndorsedByBrowser
+                                ? "fill-emerald-600 text-emerald-600"
+                                : "fill-rose-500 text-rose-500"
+                            }`}
+                          />
+                          <span>{problem.meTooCount}</span>
+                          <span className="hidden sm:inline">
+                            {isEndorsedByBrowser
+                              ? lang === "gu"
+                                ? "ટેકો આપ્યો ✓"
+                                : "endorsed ✓"
+                              : lang === "gu"
+                              ? "પરિવારોનો ટેકો"
+                              : "supporters"}
+                          </span>
+                        </div>
+                      );
+                    })()}
 
                     <Link
                       to={`/problems/${problem.id}`}

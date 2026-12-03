@@ -1,11 +1,14 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Printer,
   FileSpreadsheet,
 } from "lucide-react";
 import { ledgerItems, beforeAfterItems } from "../data";
-import { getGrievances } from "../data/grievanceService";
+import {
+  getGrievances,
+  subscribeToGrievanceUpdates,
+} from "../data/grievanceService";
 import { Breadcrumb } from "../components/shared/Breadcrumb";
 import { NextStepBanner } from "../components/shared/NextStepBanner";
 import { useToast } from "../context/ToastContext";
@@ -14,7 +17,13 @@ export const ImpactPage: React.FC = () => {
   const { t, i18n } = useTranslation();
   const lang = i18n.language as "gu" | "en";
   const { showToast } = useToast();
-  const problems = getGrievances();
+  const [problems, setProblems] = useState(() => getGrievances());
+
+  useEffect(() => {
+    const syncProblems = () => setProblems(getGrievances());
+    syncProblems();
+    return subscribeToGrievanceUpdates(syncProblems);
+  }, []);
 
   // Status Counts
   const counts = problems.reduce(

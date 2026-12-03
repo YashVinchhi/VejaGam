@@ -12,7 +12,17 @@ export const GRIEVANCE_STORAGE_KEYS = {
   CUSTOM_PROBLEMS: "vejagam_custom_problems",
   ADMIN_PROBLEMS: "vejagam_admin_problems",
   ADMIN_LOGS: "vejagam_admin_logs",
+  ENDORSED_IDS: "vejagam_endorsed_grievances",
 } as const;
+
+export const GRIEVANCES_UPDATED_EVENT = "vejagam:grievances-updated";
+
+export interface EndorseGrievanceResult {
+  ok: boolean;
+  status: "endorsed" | "already_endorsed" | "not_found" | "storage_error";
+  problem: Problem | null;
+  message: { gu: string; en: string };
+}
 
 const VALID_CATEGORIES = new Set<ProblemCategory>([
   "water",
@@ -240,13 +250,46 @@ function readValidatedArray<T>(
   }
 }
 
-function writeStorageArray<T>(key: string, items: T[]): void {
+function isNonEmptyString(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+function notifyGrievanceUpdates(): void {
+  if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
+    try {
+      const event =
+        typeof CustomEvent === "function"
+          ? new CustomEvent(GRIEVANCES_UPDATED_EVENT)
+          : new Event(GRIEVANCES_UPDATED_EVENT);
+      window.dispatchEvent(event);
+    } catch {
+      // Ignore environments that restrict CustomEvent construction
+    }
+  }
+}
+
+function writeStorageArray<T>(key: string, items: T[]): boolean {
+  const storage = getStorage();
+  if (!storage) return false;
+  try {
+    storage.setItem(key, JSON.stringify(items));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function restoreRawStorageValue(key: string, rawValue: string | null): void {
   const storage = getStorage();
   if (!storage) return;
   try {
-    storage.setItem(key, JSON.stringify(items));
+    if (rawValue === null) {
+      storage.removeItem(key);
+    } else {
+      storage.setItem(key, rawValue);
+    }
   } catch {
-    // Ignore storage quota or restricted-mode errors cleanly
+    // Ignore secondary cleanup error
   }
 }
 
@@ -439,19 +482,17 @@ export function createGrievance(input: CreateGrievanceInput): Problem {
     writeStorageArray(GRIEVANCE_STORAGE_KEYS.ADMIN_PROBLEMS, updatedAdmin);
   }
 
+  notifyGrievanceUpdates();
   return newProblem;
 }
 
-/**
- * Updates an existing grievance by ID across unified storage.
- */
-export function updateGrievance(
+function tryUpdateGrievance(
   id: string,
   updates: Partial<Omit<Problem, "id">>
-): Problem | null {
+): { ok: boolean; problem: Problem | null; storageError?: boolean } {
   const current = getGrievances();
   const targetIndex = current.findIndex((problem) => problem.id === id);
-  if (targetIndex === -1) return null;
+  if (targetIndex === -1) return { ok: false, problem: null };
 
   const updatedProblem: Problem = {
     ...current[targetIndex],
@@ -459,10 +500,26 @@ export function updateGrievance(
     id,
   };
 
+  const storage = getStorage();
+  if (!storage) {
+    return { ok: false, problem: current[targetIndex], storageError: true };
+  }
+
+  let prevAdminRaw: string | null = null;
+  let prevCustomRaw: string | null = null;
+  try {
+    prevAdminRaw = storage.getItem(GRIEVANCE_STORAGE_KEYS.ADMIN_PROBLEMS);
+    prevCustomRaw = storage.getItem(GRIEVANCE_STORAGE_KEYS.CUSTOM_PROBLEMS);
+  } catch {
+    return { ok: false, problem: current[targetIndex], storageError: true };
+  }
+
   const updatedAll = current.map((problem) =>
     problem.id === id ? updatedProblem : problem
   );
-  writeStorageArray(GRIEVANCE_STORAGE_KEYS.ADMIN_PROBLEMS, updatedAll);
+  if (!writeStorageArray(GRIEVANCE_STORAGE_KEYS.ADMIN_PROBLEMS, updatedAll)) {
+    return { ok: false, problem: current[targetIndex], storageError: true };
+  }
 
   const { items: customProblems, hasStoredArray: hasCustom } = readValidatedArray(
     GRIEVANCE_STORAGE_KEYS.CUSTOM_PROBLEMS,
@@ -472,19 +529,196 @@ export function updateGrievance(
     const updatedCustom = customProblems.map((problem) =>
       problem.id === id ? updatedProblem : problem
     );
-    writeStorageArray(GRIEVANCE_STORAGE_KEYS.CUSTOM_PROBLEMS, updatedCustom);
+    if (!writeStorageArray(GRIEVANCE_STORAGE_KEYS.CUSTOM_PROBLEMS, updatedCustom)) {
+      restoreRawStorageValue(GRIEVANCE_STORAGE_KEYS.ADMIN_PROBLEMS, prevAdminRaw);
+      restoreRawStorageValue(GRIEVANCE_STORAGE_KEYS.CUSTOM_PROBLEMS, prevCustomRaw);
+      return { ok: false, problem: current[targetIndex], storageError: true };
+    }
   }
 
-  return updatedProblem;
+  return { ok: true, problem: updatedProblem };
 }
 
 /**
- * Increments a grievance's "Me Too" endorsement counter and persists it.
+ * Updates an existing grievance by ID across unified storage.
+ */
+export function updateGrievance(
+  id: string,
+  updates: Partial<Omit<Problem, "id">>
+): Problem | null {
+  const result = tryUpdateGrievance(id, updates);
+  if (!result.ok) return null;
+  notifyGrievanceUpdates();
+  return result.problem;
+}
+
+/**
+ * Returns the list of grievance IDs already endorsed from this browser.
+ */
+export function getEndorsedGrievanceIds(): string[] {
+  const { items } = readValidatedArray(
+    GRIEVANCE_STORAGE_KEYS.ENDORSED_IDS,
+    isNonEmptyString
+  );
+  return Array.from(new Set(items.map((entry) => entry.trim())));
+}
+
+/**
+ * Checks whether the current browser has already endorsed the given grievance ID.
+ */
+export function hasEndorsedGrievance(id: string): boolean {
+  const normalized = id.trim().toLowerCase();
+  if (!normalized) return false;
+  return getEndorsedGrievanceIds().some(
+    (entry) => entry.toLowerCase() === normalized
+  );
+}
+
+/**
+ * Records a single "Me Too" endorsement per grievance from this browser,
+ * synchronizing both the centralized grievance count and browser endorsement list.
+ */
+export function recordGrievanceEndorsement(id: string): EndorseGrievanceResult {
+  const storage = getStorage();
+  if (!storage) {
+    return {
+      ok: false,
+      status: "storage_error",
+      problem: null,
+      message: {
+        gu: "બ્રાઉઝર સ્ટોરેજ ઉપલબ્ધ નથી. તમારો ટેકો સેવ થઈ શક્યો નથી.",
+        en: "Browser storage is unavailable. Your endorsement could not be saved.",
+      },
+    };
+  }
+
+  const target = getGrievanceById(id);
+  if (!target) {
+    return {
+      ok: false,
+      status: "not_found",
+      problem: null,
+      message: {
+        gu: "આ ફરિયાદ રેકોર્ડ મળ્યો નથી.",
+        en: "This grievance record could not be found.",
+      },
+    };
+  }
+
+  if (hasEndorsedGrievance(target.id)) {
+    return {
+      ok: false,
+      status: "already_endorsed",
+      problem: target,
+      message: {
+        gu: "આ બ્રાઉઝર પરથી તમે પહેલાથી જ આ સમસ્યાને ટેકો નોંધાવેલ છે.",
+        en: "You have already endorsed this grievance from this browser.",
+      },
+    };
+  }
+
+  let prevAdminRaw: string | null = null;
+  let prevCustomRaw: string | null = null;
+  let prevEndorsedRaw: string | null = null;
+  try {
+    prevAdminRaw = storage.getItem(GRIEVANCE_STORAGE_KEYS.ADMIN_PROBLEMS);
+    prevCustomRaw = storage.getItem(GRIEVANCE_STORAGE_KEYS.CUSTOM_PROBLEMS);
+    prevEndorsedRaw = storage.getItem(GRIEVANCE_STORAGE_KEYS.ENDORSED_IDS);
+  } catch {
+    return {
+      ok: false,
+      status: "storage_error",
+      problem: target,
+      message: {
+        gu: "બ્રાઉઝર સ્ટોરેજ ઍક્સેસ થઈ શક્યું નથી. કૃપા કરીને ફરી પ્રયાસ કરો.",
+        en: "Could not access browser storage. Please try again.",
+      },
+    };
+  }
+
+  const updateResult = tryUpdateGrievance(target.id, {
+    meTooCount: target.meTooCount + 1,
+  });
+
+  if (!updateResult.ok || !updateResult.problem) {
+    return {
+      ok: false,
+      status: "storage_error",
+      problem: target,
+      message: {
+        gu: "બ્રાઉઝર સ્ટોરેજ મર્યાદાને કારણે તમારો ટેકો સેવ થઈ શક્યો નથી.",
+        en: "Unable to save your endorsement due to browser storage limits or restrictions.",
+      },
+    };
+  }
+
+  const nextEndorsed = Array.from(
+    new Set([...getEndorsedGrievanceIds(), target.id])
+  );
+  if (!writeStorageArray(GRIEVANCE_STORAGE_KEYS.ENDORSED_IDS, nextEndorsed)) {
+    restoreRawStorageValue(GRIEVANCE_STORAGE_KEYS.ADMIN_PROBLEMS, prevAdminRaw);
+    restoreRawStorageValue(GRIEVANCE_STORAGE_KEYS.CUSTOM_PROBLEMS, prevCustomRaw);
+    restoreRawStorageValue(GRIEVANCE_STORAGE_KEYS.ENDORSED_IDS, prevEndorsedRaw);
+    return {
+      ok: false,
+      status: "storage_error",
+      problem: target,
+      message: {
+        gu: "તમારા ટેકાની નોંધ સ્ટોરેજમાં સેવ થઈ શકી નથી. કૃપા કરીને ફરી પ્રયાસ કરો.",
+        en: "Failed to persist endorsement status in browser storage. Please try again.",
+      },
+    };
+  }
+
+  notifyGrievanceUpdates();
+
+  return {
+    ok: true,
+    status: "endorsed",
+    problem: updateResult.problem,
+    message: {
+      gu: "તમારો 'મને પણ આ સમસ્યા છે' ટેકો સફળતાપૂર્વક નોંધાયો છે!",
+      en: "Your 'Me Too' endorsement has been verified & recorded!",
+    },
+  };
+}
+
+/**
+ * Increments a grievance's "Me Too" endorsement counter and persists it
+ * when the browser has not already endorsed the grievance.
  */
 export function endorseGrievance(id: string): Problem | null {
-  const target = getGrievanceById(id);
-  if (!target) return null;
-  return updateGrievance(id, { meTooCount: target.meTooCount + 1 });
+  const result = recordGrievanceEndorsement(id);
+  return result.ok ? result.problem : null;
+}
+
+/**
+ * Subscribes to both same-tab grievance/endorsement updates and cross-tab storage events.
+ */
+export function subscribeToGrievanceUpdates(listener: () => void): () => void {
+  if (typeof window === "undefined") {
+    return () => {};
+  }
+
+  const relevantKeys = new Set<string>(Object.values(GRIEVANCE_STORAGE_KEYS));
+
+  const onCustomUpdate = () => {
+    listener();
+  };
+
+  const onStorageChange = (event: StorageEvent) => {
+    if (event.key === null || relevantKeys.has(event.key)) {
+      listener();
+    }
+  };
+
+  window.addEventListener(GRIEVANCES_UPDATED_EVENT, onCustomUpdate);
+  window.addEventListener("storage", onStorageChange);
+
+  return () => {
+    window.removeEventListener(GRIEVANCES_UPDATED_EVENT, onCustomUpdate);
+    window.removeEventListener("storage", onStorageChange);
+  };
 }
 
 /**

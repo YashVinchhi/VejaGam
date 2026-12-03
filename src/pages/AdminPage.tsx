@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Shield,
@@ -15,6 +15,7 @@ import {
   getAuditLogs,
   getGrievances,
   isRoleAuthorizedForTransition,
+  subscribeToGrievanceUpdates,
   updateGrievanceStatus,
   validateStatusUpdate,
   type ModerationRole,
@@ -53,6 +54,20 @@ export const AdminPage: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+
+  useEffect(() => {
+    const syncAdminData = () => {
+      const latestProblems = getGrievances();
+      setProblemList(latestProblems);
+      setLogs(getAuditLogs());
+      setSelectedProblem((prev) =>
+        prev
+          ? latestProblems.find((p) => p.id === prev.id) ?? latestProblems[0] ?? null
+          : latestProblems[0] ?? null
+      );
+    };
+    return subscribeToGrievanceUpdates(syncAdminData);
+  }, []);
 
   const rolePermission = ROLE_PERMISSIONS[currentRole];
   const canModifySelectedCase = Boolean(

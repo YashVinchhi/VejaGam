@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import {
@@ -16,7 +16,10 @@ import {
   CheckCheck,
 } from "lucide-react";
 import { villageStats, projects, updates, beforeAfterItems } from "../data";
-import { getGrievances } from "../data/grievanceService";
+import {
+  getGrievances,
+  subscribeToGrievanceUpdates,
+} from "../data/grievanceService";
 import type { Project } from "../types";
 import { ProjectCard } from "../components/shared/ProjectCard";
 import { ProjectPackModal } from "../components/shared/ProjectPackModal";
@@ -29,7 +32,13 @@ export const HomePage: React.FC = () => {
   const lang = i18n.language as "gu" | "en";
 
   const [activePackProject, setActivePackProject] = useState<Project | null>(null);
-  const grievances = getGrievances();
+  const [grievances, setGrievances] = useState(() => getGrievances());
+
+  useEffect(() => {
+    const syncGrievances = () => setGrievances(getGrievances());
+    syncGrievances();
+    return subscribeToGrievanceUpdates(syncGrievances);
+  }, []);
 
   // Derive counts
   const progressCounts = grievances.reduce(

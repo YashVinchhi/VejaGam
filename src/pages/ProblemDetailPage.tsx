@@ -22,7 +22,12 @@ import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
 import markerIcon from "leaflet/dist/images/marker-icon.png";
 import markerShadow from "leaflet/dist/images/marker-shadow.png";
 
-import { endorseGrievance, getGrievanceById } from "../data/grievanceService";
+import {
+  getGrievanceById,
+  hasEndorsedGrievance,
+  recordGrievanceEndorsement,
+  subscribeToGrievanceUpdates,
+} from "../data/grievanceService";
 import { StatusBadge } from "../components/shared/StatusBadge";
 import { SwagatModal } from "../components/shared/SwagatModal";
 import { Breadcrumb } from "../components/shared/Breadcrumb";
@@ -30,7 +35,7 @@ import { TextToSpeechButton } from "../components/shared/TextToSpeechButton";
 import { InlineHint } from "../components/shared/InlineHint";
 import { NextStepBanner } from "../components/shared/NextStepBanner";
 import { useToast } from "../context/ToastContext";
-import type { BadgeLevel } from "../types";
+import type { BadgeLevel, Problem } from "../types";
 
 // Fix leaflet default marker icon
 delete (L.Icon.Default.prototype as any)._getIconUrl;
@@ -47,23 +52,39 @@ export const ProblemDetailPage: React.FC = () => {
   const { showToast } = useToast();
 
   const [isSwagatOpen, setIsSwagatOpen] = useState(false);
-  const [meTooActive, setMeTooActive] = useState(false);
-  const [meTooCountLocal, setMeTooCountLocal] = useState<number | null>(null);
+  const [storedProblem, setStoredProblem] = useState<Problem | null>(
+    () => getGrievanceById(id) ?? null
+  );
+  const [meTooActive, setMeTooActive] = useState<boolean>(() =>
+    Boolean(id && hasEndorsedGrievance(id))
+  );
   const [showMeTooDialog, setShowMeTooDialog] = useState(false);
   const [phoneInput, setPhoneInput] = useState("");
   const [consentChecked, setConsentChecked] = useState(true);
+  const [meTooError, setMeTooError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
 
   useEffect(() => {
+    const syncProblem = () => {
+      const latest = getGrievanceById(id) ?? null;
+      setStoredProblem(latest);
+      setMeTooActive(Boolean(latest && hasEndorsedGrievance(latest.id)));
+    };
+
+    syncProblem();
     setIsSwagatOpen(false);
-    setMeTooActive(false);
-    setMeTooCountLocal(null);
     setShowMeTooDialog(false);
+    setMeTooError(null);
     setSelectedPhoto(null);
+
+    return subscribeToGrievanceUpdates(syncProblem);
   }, [id]);
 
-  const problem = getGrievanceById(id);
+  const problem =
+    storedProblem && (!id || storedProblem.id.toLowerCase() === id.toLowerCase())
+      ? storedProblem
+      : getGrievanceById(id);
 
   if (!problem) {
     return (
@@ -141,7 +162,23 @@ export const ProblemDetailPage: React.FC = () => {
     );
   }
 
-  const currentCount = meTooCountLocal ?? problem.meTooCount;
+  const currentCount = problem.meTooCount;
+  const isAlreadyEndorsed = meTooActive || hasEndorsedGrievance(problem.id);
+
+  const handleOpenMeTooDialog = () => {
+    if (isAlreadyEndorsed) {
+      setMeTooActive(true);
+      showToast(
+        lang === "gu"
+          ? "આ બ્રાઉઝર પરથી તમે પહેલાથી જ આ સમસ્યાને ટેકો નોંધાવેલ છે."
+          : "You have already endorsed this grievance from this browser.",
+        "info"
+      );
+      return;
+    }
+    setMeTooError(null);
+    setShowMeTooDialog(true);
+  };
 
   const handleCopyLink = () => {
     navigator.clipboard.writeText(window.location.href);
@@ -164,18 +201,64 @@ export const ProblemDetailPage: React.FC = () => {
 
   const handleMeTooSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!phoneInput.trim() || !consentChecked) return;
+    setMeTooError(null);
 
-    const updated = endorseGrievance(problem.id);
-    setMeTooCountLocal(updated ? updated.meTooCount : currentCount + 1);
+    if (hasEndorsedGrievance(problem.id)) {
+      setMeTooActive(true);
+      setShowMeTooDialog(false);
+      showToast(
+        lang === "gu"
+          ? "આ બ્રાઉઝર પરથી તમે પહેલાથી જ આ સમસ્યાને ટેકો નોંધાવેલ છે."
+          : "You have already endorsed this grievance from this browser.",
+        "info"
+      );
+      return;
+    }
+
+    const cleanedPhone = phoneInput
+      .replace(/[\s\-()]/g, "")
+      .replace(/^(\+91|91|0)(?=\d{10}$)/, "");
+    if (!/^[6-9]\d{9}$/.test(cleanedPhone)) {
+      const msg =
+        lang === "gu"
+          ? "કૃપા કરીને માન્ય ૧૦ અંકનો ભારતીય મોબાઈલ નંબર દાખલ કરો."
+          : "Please enter a valid 10-digit Indian mobile number.";
+      setMeTooError(msg);
+      return;
+    }
+
+    if (!consentChecked) {
+      const msg =
+        lang === "gu"
+          ? "ટેકો નોંધાવવા માટે DPDP ૨૦૨૩ સંમતિ જરૂરી છે."
+          : "DPDP 2023 consent is required to record your endorsement.";
+      setMeTooError(msg);
+      return;
+    }
+
+    const result = recordGrievanceEndorsement(problem.id);
+    if (!result.ok) {
+      if (result.status === "already_endorsed") {
+        setStoredProblem(result.problem ?? getGrievanceById(problem.id) ?? null);
+        setMeTooActive(true);
+        setShowMeTooDialog(false);
+        showToast(result.message[lang], "info");
+        return;
+      }
+
+      setMeTooError(result.message[lang]);
+      showToast(result.message[lang], "error");
+      return;
+    }
+
+    if (result.problem) {
+      setStoredProblem(result.problem);
+    }
     setMeTooActive(true);
+    setMeTooError(null);
     setShowMeTooDialog(false);
-    showToast(
-      lang === "gu"
-        ? "તમારો 'મને પણ આ સમસ્યા છે' ટેકો સફળતાપૂર્વક નોંધાયો છે!"
-        : "Your 'Me Too' endorsement has been verified & recorded!",
-      "success"
-    );
+    setPhoneInput("");
+    showToast(result.message[lang], "success");
   };
 
   // 6 lifecycle stages with exact plain-language explanation
@@ -583,17 +666,18 @@ export const ProblemDetailPage: React.FC = () => {
             {/* Action 1: Me Too (Von Restorff Primary CTA) */}
             <button
               type="button"
-              onClick={() => setShowMeTooDialog(true)}
+              onClick={handleOpenMeTooDialog}
+              aria-pressed={isAlreadyEndorsed}
               className={`von-restorff-primary text-xs sm:text-sm font-extrabold py-3.5 px-6 min-h-[48px] rounded-xl inline-flex items-center gap-2 ${
-                meTooActive ? "!bg-emerald-700 !border-emerald-800 !shadow-none" : ""
+                isAlreadyEndorsed ? "!bg-emerald-700 !border-emerald-800 !shadow-none" : ""
               }`}
             >
-              <Heart size={18} className={meTooActive ? "fill-white" : "fill-white/70"} />
+              <Heart size={18} className={isAlreadyEndorsed ? "fill-white" : "fill-white/70"} />
               <span>
-                {meTooActive
+                {isAlreadyEndorsed
                   ? lang === "gu"
-                    ? "ટેકો નોંધાયો છે (Endorsed)"
-                    : "Endorsement Recorded"
+                    ? `ટેકો નોંધાયો છે (${currentCount} પરિવારો)`
+                    : `Endorsement Recorded (${currentCount})`
                   : lang === "gu"
                   ? `મને પણ આ સમસ્યા છે (${currentCount} પરિવારો)`
                   : `Me Too Endorse (${currentCount} households)`}
@@ -648,19 +732,20 @@ export const ProblemDetailPage: React.FC = () => {
       <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/98 backdrop-blur-md border-t border-slate-200 px-4 py-2.5 shadow-2xl flex items-center justify-between gap-3">
         <button
           type="button"
-          onClick={() => setShowMeTooDialog(true)}
+          onClick={handleOpenMeTooDialog}
+          aria-pressed={isAlreadyEndorsed}
           className={`flex-1 min-h-[46px] rounded-xl text-xs font-black inline-flex items-center justify-center gap-2 shadow-md transition ${
-            meTooActive
+            isAlreadyEndorsed
               ? "bg-emerald-700 text-white"
               : "von-restorff-primary text-white"
           }`}
         >
-          <Heart size={16} className={meTooActive ? "fill-white" : "fill-white/80"} />
+          <Heart size={16} className={isAlreadyEndorsed ? "fill-white" : "fill-white/80"} />
           <span>
-            {meTooActive
+            {isAlreadyEndorsed
               ? lang === "gu"
-                ? "ટેકો નોંધાયો છે"
-                : "Endorsed"
+                ? `ટેકો નોંધાયો (${currentCount})`
+                : `Endorsed (${currentCount})`
               : lang === "gu"
               ? `મને પણ આ સમસ્યા છે (${currentCount})`
               : `Me Too (${currentCount})`}
@@ -730,6 +815,15 @@ export const ProblemDetailPage: React.FC = () => {
             </div>
 
             <form onSubmit={handleMeTooSubmit} className="space-y-4">
+              {meTooError && (
+                <div
+                  role="alert"
+                  className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold"
+                >
+                  {meTooError}
+                </div>
+              )}
+
               <div>
                 <label htmlFor="metoo-phone" className="block text-xs font-bold text-slate-700 mb-1">
                   {lang === "gu" ? "તમારો મોબાઈલ નંબર" : "Your Mobile Phone Number"}
@@ -739,7 +833,10 @@ export const ProblemDetailPage: React.FC = () => {
                   type="tel"
                   required
                   value={phoneInput}
-                  onChange={(e) => setPhoneInput(e.target.value)}
+                  onChange={(e) => {
+                    setPhoneInput(e.target.value);
+                    if (meTooError) setMeTooError(null);
+                  }}
                   placeholder="98XXXXXXXX"
                   className="w-full px-3.5 py-2.5 text-xs sm:text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-orange-600 focus:outline-none bg-white font-mono"
                 />
@@ -754,7 +851,10 @@ export const ProblemDetailPage: React.FC = () => {
                   type="checkbox"
                   id="metoo-consent"
                   checked={consentChecked}
-                  onChange={(e) => setConsentChecked(e.target.checked)}
+                  onChange={(e) => {
+                    setConsentChecked(e.target.checked);
+                    if (meTooError) setMeTooError(null);
+                  }}
                   className="mt-1 w-4 h-4 text-orange-600 rounded"
                 />
                 <label htmlFor="metoo-consent" className="text-xs text-slate-600 leading-snug">
@@ -767,17 +867,20 @@ export const ProblemDetailPage: React.FC = () => {
               <div className="flex gap-2 pt-2 justify-end">
                 <button
                   type="button"
-                  onClick={() => setShowMeTooDialog(false)}
+                  onClick={() => {
+                    setMeTooError(null);
+                    setShowMeTooDialog(false);
+                  }}
                   className="btn-secondary text-xs px-4 py-2"
                 >
-                  Cancel
+                  {lang === "gu" ? "રદ કરો" : "Cancel"}
                 </button>
                 <button
                   type="submit"
                   disabled={!consentChecked || !phoneInput.trim()}
-                  className="btn-primary text-xs px-5 py-2"
+                  className="btn-primary text-xs px-5 py-2 disabled:opacity-50"
                 >
-                  Confirm Endorsement
+                  {lang === "gu" ? "ટેકો નોંધાવો" : "Confirm Endorsement"}
                 </button>
               </div>
             </form>
