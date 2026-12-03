@@ -17,9 +17,10 @@ import {
 } from "lucide-react";
 import { villageStats, projects, updates, beforeAfterItems } from "../data";
 import {
-  getGrievances,
+  getGrievanceStatistics,
   subscribeToGrievanceUpdates,
 } from "../data/grievanceService";
+import { useOnlineStatus } from "../hooks/useOnlineStatus";
 import type { Project } from "../types";
 import { ProjectCard } from "../components/shared/ProjectCard";
 import { ProjectPackModal } from "../components/shared/ProjectPackModal";
@@ -31,31 +32,22 @@ export const HomePage: React.FC = () => {
   const { t, i18n } = useTranslation();
   const lang = i18n.language as "gu" | "en";
 
+  const isOnline = useOnlineStatus();
   const [activePackProject, setActivePackProject] = useState<Project | null>(null);
-  const [grievances, setGrievances] = useState(() => getGrievances());
+  const [stats, setStats] = useState(() => getGrievanceStatistics());
 
   useEffect(() => {
-    const syncGrievances = () => setGrievances(getGrievances());
-    syncGrievances();
-    return subscribeToGrievanceUpdates(syncGrievances);
+    const syncStats = () => setStats(getGrievanceStatistics());
+    syncStats();
+    return subscribeToGrievanceUpdates(syncStats);
   }, []);
 
-  // Derive counts
-  const progressCounts = grievances.reduce(
-    (acc, p) => {
-      if (p.status === "reported") acc.reported++;
-      else if (p.status === "filed") acc.filed++;
-      else if (
-        p.status === "verified" ||
-        p.status === "endorsed" ||
-        p.status === "funded"
-      )
-        acc.inProgress++;
-      else if (p.status === "resolved") acc.resolved++;
-      return acc;
-    },
-    { reported: 0, filed: 0, inProgress: 0, resolved: 0 }
-  );
+  const progressCounts = {
+    reported: stats.statusCounts.reported,
+    filed: stats.statusCounts.filed,
+    inProgress: stats.inProgressCases,
+    resolved: stats.resolvedCases,
+  };
 
   const top3Projects = projects.slice(0, 3);
   const showcaseBeforeAfter = beforeAfterItems[0];
@@ -172,14 +164,26 @@ export const HomePage: React.FC = () => {
               <div className="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
                 <div>
                   <span className="text-[10px] font-extrabold uppercase tracking-wider text-orange-700 block">
-                    Citizen Service Desk
+                    {lang === "gu" ? "નાગરિક સેવા ડેસ્ક" : "Citizen Service Desk"}
                   </span>
                   <h2 className="text-base sm:text-lg font-black text-[#0b2545]">
                     {lang === "gu" ? "ઝડપી નાગરિક સેવાઓ" : "Quick Citizen Services"}
                   </h2>
                 </div>
-                <span className="text-xs font-mono font-bold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded border border-emerald-200">
-                  Online 24x7
+                <span
+                  className={`text-xs font-mono font-bold px-2.5 py-1 rounded border ${
+                    isOnline
+                      ? "text-emerald-800 bg-emerald-50 border-emerald-200"
+                      : "text-amber-900 bg-amber-50 border-amber-300"
+                  }`}
+                >
+                  {isOnline
+                    ? lang === "gu"
+                      ? "ઓનલાઇન પોર્ટલ"
+                      : "Online Portal"
+                    : lang === "gu"
+                    ? "ઑફલાઇન મોડ"
+                    : "Offline Mode"}
                 </span>
               </div>
 
@@ -262,30 +266,32 @@ export const HomePage: React.FC = () => {
             </div>
           </div>
 
-          {/* Real-time National Scheme-Style Metric Counters (Like PM Surya Ghar National Dashboard) */}
+          {/* Grievance Statistics (Dynamic) & Estimated Village Profile Baseline */}
           <div className="bg-[#07192f] border border-white/10 rounded-xl p-4 sm:p-5 text-left">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-3 mb-4">
               <span className="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-                {lang === "gu" ? "લાઈવ પંચાયત ડેશબોર્ડ સૂચકાંકો" : "Live Panchayat Governance Metrics"}
+                <span className="w-2 h-2 rounded-full bg-emerald-400" aria-hidden="true" />
+                {lang === "gu"
+                  ? "સ્થાનિક પોર્ટલ આંકડા અને ગામ બેઝલાઇન"
+                  : "Portal Grievance Metrics & Estimated Village Baseline"}
               </span>
               <span className="text-[11px] font-mono text-slate-300">
                 {lang === "gu"
-                  ? `સ્ત્રોત: ગ્રામ ઘરગથ્થુ રજિસ્ટર અને ફરિયાદ લોગ (${villageStats.asOfDate} મુજબ)`
-                  : `Source: Village Household Register & Grievance Logs (As of ${villageStats.asOfDate})`}
+                  ? `ગામ પ્રોફાઇલ: અંદાજિત બેઝલાઇન (${villageStats.asOfDate}) • કેસ ગણતરી: લાઇવ સ્થાનિક લોગ`
+                  : `Village profile: estimated baseline (${villageStats.asOfDate}) • Case counts: live local log`}
               </span>
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div className="p-3 bg-white/5 rounded-lg border border-white/10">
                 <span className="text-[11px] font-semibold text-slate-300 uppercase block">
-                  {lang === "gu" ? "કુલ વસ્તી / પરિવારો" : "Total Population / HH"}
+                  {lang === "gu" ? "અંદાજિત વસ્તી / પરિવારો" : "Est. Population / HH (Baseline)"}
                 </span>
                 <span className="text-2xl sm:text-3xl font-black text-white font-mono mt-1 block">
-                  {villageStats.population.toLocaleString()}
+                  ~{villageStats.population.toLocaleString()}
                 </span>
                 <span className="text-[11px] text-slate-300 mt-0.5 block">
-                  {villageStats.households} {lang === "gu" ? "પરિવારો નોંધાયેલા" : "Households Registered"}
+                  ~{villageStats.households} {lang === "gu" ? "અંદાજિત પરિવારો (વસ્તી ગણતરી/સર્વે)" : "Est. Households (Baseline Survey)"}
                 </span>
               </div>
 
@@ -294,34 +300,34 @@ export const HomePage: React.FC = () => {
                   {lang === "gu" ? "ખુલ્લી સમસ્યાઓ" : "Open Grievances"}
                 </span>
                 <span className="text-2xl sm:text-3xl font-black text-amber-400 font-mono mt-1 block">
-                  {villageStats.openProblems}
+                  {stats.openCases}
                 </span>
-                <span className="text-[11px] text-amber-200/80 mt-0.5 block">
-                  {lang === "gu" ? "વિભાગીય કાર્યવાહી હેઠળ" : "Active with Depts"}
+                <span className="text-[11px] text-amber-200/90 mt-0.5 block">
+                  {lang === "gu" ? `કુલ ${stats.totalCases} નોંધાયેલા કેસમાંથી` : `Out of ${stats.totalCases} logged cases`}
                 </span>
               </div>
 
               <div className="p-3 bg-white/5 rounded-lg border border-white/10">
                 <span className="text-[11px] font-semibold text-slate-300 uppercase block">
-                  {lang === "gu" ? "સફળતાપૂર્વક ઉકેલાયેલ" : "Resolved Cases"}
+                  {lang === "gu" ? "ઉકેલાયેલ કેસ (લોગ)" : "Marked Resolved (Portal Log)"}
                 </span>
                 <span className="text-2xl sm:text-3xl font-black text-emerald-400 font-mono mt-1 block">
-                  {villageStats.resolvedProblems}
+                  {stats.resolvedCases}
                 </span>
-                <span className="text-[11px] text-emerald-200/80 mt-0.5 block">
-                  {lang === "gu" ? "ગ્રામસભા પ્રમાણિત" : "Gram Sabha Verified"}
+                <span className="text-[11px] text-emerald-200/90 mt-0.5 block">
+                  {lang === "gu" ? "સ્થાનિક કેસ સ્થિતિ મુજબ (બિન-પ્રમાણિત)" : "From local portal log (unverified externally)"}
                 </span>
               </div>
 
               <div className="p-3 bg-white/5 rounded-lg border border-white/10">
                 <span className="text-[11px] font-semibold text-slate-300 uppercase block">
-                  {lang === "gu" ? "સામુદાયિક સહયોગ" : "Citizen Endorsements"}
+                  {lang === "gu" ? "કુલ નાગરિક ટેકો ('મને પણ')" : "Total Community Support"}
                 </span>
                 <span className="text-2xl sm:text-3xl font-black text-white font-mono mt-1 block">
-                  100%
+                  {stats.totalEndorsements}
                 </span>
                 <span className="text-[11px] text-slate-300 mt-0.5 block">
-                  {lang === "gu" ? "ઓડિટ પુરાવા સાથે" : "With Public Audit Trail"}
+                  {lang === "gu" ? "તમામ કેસમાં કુલ 'મને પણ' નોંધણી" : "Aggregate 'Me Too' counts across cases"}
                 </span>
               </div>
             </div>
@@ -341,8 +347,8 @@ export const HomePage: React.FC = () => {
                 title={lang === "gu" ? "પ્રોજેક્ટ માહિતી" : "Project Packs Explained"}
                 description={
                   lang === "gu"
-                    ? "ગ્રામસભા દ્વારા મંજૂર થયેલા વિકાસ કામો જેનું અંદાજિત બજેટ અને લાભાર્થીઓની સંખ્યા સ્પષ્ટ છે."
-                    : "Gram Sabha endorsed priority projects complete with audited budgets and beneficiary estimates."
+                    ? "આ પ્રોજેક્ટ પેક નમૂનારૂપ અંદાજિત બજેટ અને લાભાર્થી સંખ્યાના આધારે તૈયાર કરેલ છે."
+                    : "Illustrative project templates complete with estimated budgets and beneficiary estimates (unverified sample data)."
                 }
               />
             </div>
@@ -423,12 +429,12 @@ export const HomePage: React.FC = () => {
             </div>
 
             <div className="bento-card p-4 text-center">
-              <span className="text-[11px] font-bold text-slate-500 uppercase block">{t("home.resolved")}</span>
+              <span className="text-[11px] font-bold text-slate-600 uppercase block">{t("home.resolved")}</span>
               <span className="text-2xl font-black text-emerald-800 font-mono mt-1 block">
-                {progressCounts.resolved + 2}
+                {progressCounts.resolved}
               </span>
               <span className="text-[11px] text-emerald-700 mt-1 block">
-                {lang === "gu" ? "સંપૂર્ણ ઉકેલ" : "Resolved with Proof"}
+                {lang === "gu" ? "પોર્ટલ લોગ મુજબ ઉકેલ" : "Marked Resolved"}
               </span>
             </div>
           </div>
@@ -444,7 +450,11 @@ export const HomePage: React.FC = () => {
                 <div>
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-bold border border-emerald-200 mb-3">
                     <CheckCheck size={14} className="text-emerald-700" />
-                    <span>{lang === "gu" ? "પ્રત્યક્ષ ઉકેલિત કેસ સ્ટોરી" : "Verified Resolution Showcase"}</span>
+                    <span>
+                      {lang === "gu"
+                        ? "નમૂનારૂપ ઉકેલિત કેસ દૃષ્ટાંત (બેઝલાઇન)"
+                        : "Sample Resolution Showcase (Baseline Illustrative)"}
+                    </span>
                   </div>
                   <h3 className="text-xl sm:text-2xl font-black text-slate-900 mb-3">
                     {showcaseBeforeAfter.title[lang]}
@@ -483,7 +493,7 @@ export const HomePage: React.FC = () => {
                     loading="lazy"
                   />
                   <span className="absolute top-2 left-2 bg-slate-900/80 text-white text-[10px] font-bold px-2 py-0.5 rounded">
-                    Before
+                    {t("impact.before")}
                   </span>
                 </div>
                 <div className="relative rounded-xl overflow-hidden aspect-4/3 bg-slate-200">
@@ -494,7 +504,7 @@ export const HomePage: React.FC = () => {
                     loading="lazy"
                   />
                   <span className="absolute top-2 left-2 bg-emerald-700 text-white text-[10px] font-bold px-2 py-0.5 rounded">
-                    Resolved
+                    {t("impact.after")}
                   </span>
                 </div>
               </div>

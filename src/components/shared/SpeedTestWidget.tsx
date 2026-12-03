@@ -19,6 +19,7 @@ import {
 } from "../../data/storageHelpers";
 import type { SpeedTestRecord } from "../../types";
 import { useToast } from "../../context/ToastContext";
+import { useOnlineStatus } from "../../hooks/useOnlineStatus";
 
 export const SPEEDTEST_STORAGE_KEY = "vejagam_speedtests";
 export const PING_PROBE_URL = "/manifest.json";
@@ -93,6 +94,9 @@ async function fetchWithTimeout(
     const res = await fetchFn(url, {
       method: "GET",
       cache: "no-store",
+      headers: {
+        "X-Network-Diagnostic": "1",
+      },
       signal: controller?.signal,
     });
     if (!res.ok) {
@@ -185,7 +189,7 @@ export async function runLowDataNetworkProbe({
       const start = nowFn();
       const res = await fetchWithTimeout(
         fetchFn,
-        `${downloadUrl}${sep}dl=${Date.now()}-${i}`,
+        `${downloadUrl}${sep}probe=dl-${Date.now()}-${i}`,
         timeoutMs
       );
       const elapsed = Math.max(1, nowFn() - start);
@@ -255,6 +259,7 @@ export const SpeedTestWidget: React.FC = () => {
   const { i18n } = useTranslation();
   const lang = i18n.language === "gu" ? "gu" : "en";
   const { showToast } = useToast();
+  const isOnline = useOnlineStatus();
   const isMountedRef = useRef(true);
 
   useEffect(() => {
@@ -525,6 +530,20 @@ export const SpeedTestWidget: React.FC = () => {
       </div>
 
       <div className="p-6 sm:p-8">
+        {!isOnline && !probeError && (
+          <div
+            role="status"
+            className="mb-5 p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 text-xs flex items-center gap-2.5 font-semibold"
+          >
+            <WifiOff size={16} className="shrink-0 text-amber-700" aria-hidden="true" />
+            <span>
+              {lang === "gu"
+                ? "ડિવાઇસ હાલમાં ઑફલાઇન છે — લાઇવ સ્પીડ ટેસ્ટ માટે ઇન્ટરનેટ જરૂરી છે."
+                : "Device is offline — live speed probe requires an active internet connection."}
+            </span>
+          </div>
+        )}
+
         {probeError && (
           <div
             role="alert"
@@ -641,7 +660,9 @@ export const SpeedTestWidget: React.FC = () => {
         {/* Action Toggle */}
         <div className="flex items-center justify-between mb-4">
           <h4 className="text-xs font-black text-slate-800 uppercase tracking-wider">
-            {lang === "gu" ? "તાજેતરના સ્પીડ માપનો" : "Verified Field Measurements Log"}
+            {lang === "gu"
+              ? "ફીલ્ડ સિગ્નલ નોંધ (સ્વ-નોંધાયેલ / અંદાજિત)"
+              : "Field Signal Log (Self-Reported / Estimated)"}
           </h4>
           <button
             onClick={() => setShowAdd(!showAdd)}

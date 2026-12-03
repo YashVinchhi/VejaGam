@@ -388,7 +388,7 @@ export const AboutPage: React.FC = () => {
             <p className="text-xs text-slate-600 leading-relaxed">
               {lang === "gu"
                 ? "આ પ્લેટફોર્મ વેજાગામ ગ્રામ પંચાયતના નાગરિકો, સહયોગીઓ અને પંચાયત સભ્યો માટે પારદર્શક માહિતી અને સહયોગ અર્થે તૈયાર કરવામાં આવ્યું છે."
-                : "This website is maintained by community volunteers in support of Vejagam Gram Panchayat to provide verified information and grievance resolution trails."}
+                : "This website is maintained by community volunteers in support of Vejagam Gram Panchayat to organize local case logs and transparency information."}
             </p>
           </div>
 

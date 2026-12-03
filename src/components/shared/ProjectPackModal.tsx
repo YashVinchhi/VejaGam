@@ -10,7 +10,7 @@ interface ProjectPackModalProps {
 }
 
 export const ProjectPackModal: React.FC<ProjectPackModalProps> = ({ project, onClose }) => {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const lang = i18n.language === "gu" ? "gu" : "en";
 
   React.useEffect(() => {
@@ -131,10 +131,10 @@ export const ProjectPackModal: React.FC<ProjectPackModalProps> = ({ project, onC
             <div className="p-3 bg-white border border-gray-200 rounded-xl">
               <Shield size={16} className="text-primary-600 mb-1" />
               <span className="text-[11px] text-gray-500 block">
-                {lang === "gu" ? "ચકાસણી સ્તર" : "Verification"}
+                {lang === "gu" ? "પોર્ટલ સ્થિતિ (ડેમો)" : "Portal Status (Demo)"}
               </span>
               <span className="font-bold text-emerald-700 capitalize block">
-                {project.status} ✓
+                {t(`problems.${project.status}`)}
               </span>
             </div>
           </div>
@@ -142,7 +142,9 @@ export const ProjectPackModal: React.FC<ProjectPackModalProps> = ({ project, onC
           {/* Section 4: Itemised Cost Breakdown */}
           <div>
             <h4 className="font-bold text-gray-900 text-xs uppercase mb-2">
-              {lang === "gu" ? "ખર્ચ અને કામગીરીની યોજના" : "Cost Breakdown & Work Plan"}
+              {lang === "gu"
+                ? "અંદાજિત ખર્ચ અને કામગીરીની યોજના (નમૂનારૂપ)"
+                : "Estimated Cost Breakdown & Work Plan (Illustrative Sample)"}
             </h4>
             <div className="border border-gray-200 rounded-xl overflow-hidden">
               <table className="w-full text-left text-xs">
@@ -158,21 +160,33 @@ export const ProjectPackModal: React.FC<ProjectPackModalProps> = ({ project, onC
                     <td className="p-2.5 font-medium">
                       {lang === "gu" ? "મૂળભૂત બાંધકામ / નવીનીકરણ" : "Core Civil Works & Material"}
                     </td>
-                    <td className="p-2.5 text-gray-500">SOR / R&B Gujarat Rates</td>
+                    <td className="p-2.5 text-gray-600">
+                      {lang === "gu"
+                        ? "SOR / R&B ગુજરાત અંદાજિત દર"
+                        : "SOR / R&B Gujarat Indicative Rates"}
+                    </td>
                     <td className="p-2.5 text-right font-semibold">65%</td>
                   </tr>
                   <tr>
                     <td className="p-2.5 font-medium">
                       {lang === "gu" ? "જળ/વિદ્યુત અને આનુષંગિક સુવિધા" : "Plumbing, Electrical & Approach"}
                     </td>
-                    <td className="p-2.5 text-gray-500">Local Verified Vendor Quote</td>
+                    <td className="p-2.5 text-gray-600">
+                      {lang === "gu"
+                        ? "સ્થાનિક અંદાજિત બજાર ભાવ (બિન-પ્રમાણિત)"
+                        : "Estimated Local Vendor Quote (Unverified)"}
+                    </td>
                     <td className="p-2.5 text-right font-semibold">25%</td>
                   </tr>
                   <tr>
                     <td className="p-2.5 font-medium">
                       {lang === "gu" ? "ગુણવત્તા ચકાસણી અને મોનિટરિંગ" : "Supervision & Community Audit"}
                     </td>
-                    <td className="p-2.5 text-gray-500">Gram Sabha Oversight Committee</td>
+                    <td className="p-2.5 text-gray-600">
+                      {lang === "gu"
+                        ? "ગ્રામસભા નિરીક્ષણ સમિતિ મોડેલ"
+                        : "Gram Sabha Oversight Committee Model"}
+                    </td>
                     <td className="p-2.5 text-right font-semibold">10%</td>
                   </tr>
                 </tbody>
@@ -210,7 +224,9 @@ export const ProjectPackModal: React.FC<ProjectPackModalProps> = ({ project, onC
                 {lang === "gu" ? "સંપર્ક: team@vejagam.org" : "Contact: team@vejagam.org"}
               </p>
               <p>
-                {lang === "gu" ? "ચકાસણી તારીખ: ૧૬ નવેમ્બર ૨૦૨૬" : "Verified on 16 Nov 2026"}
+                {lang === "gu"
+                  ? "નમૂનારૂપ આધાર તારીખ: ૧૬ નવેમ્બર ૨૦૨૬ (અંદાજિત)"
+                  : "Sample Baseline Date: 16 Nov 2026 (Indicative)"}
               </p>
             </div>
           </div>

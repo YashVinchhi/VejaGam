@@ -100,7 +100,7 @@ const profiles: PersonProfile[] = [
       en: "Adopted drip irrigation and organic composting to enhance crop yields. Actively mentors village youth in sustainable agriculture.",
     },
     strength: { gu: "જળ બચત અને પ્રાકૃતિક કૃષિ", en: "Water conservation & natural farming" },
-    credit: "Photo & story verified by Vejagam Gram Panchayat survey team (Nov 2026)",
+    credit: "Illustrative community profile (Baseline survey demo, Nov 2026)",
   },
   {
     id: "prof-2",
@@ -112,7 +112,7 @@ const profiles: PersonProfile[] = [
       en: "Over 20 years of expertise in Kathiyawadi hand embroidery. Has trained 15 village daughters in textile crafts.",
     },
     strength: { gu: "સાંસ્કૃતિક વારસો અને મહિલા કૌશલ્ય", en: "Cultural preservation & women's skill development" },
-    credit: "Documented with consent during rural craft inventory (Nov 2026)",
+    credit: "Illustrative artisan profile (Baseline sample, Nov 2026)",
   },
   {
     id: "prof-3",
@@ -124,7 +124,7 @@ const profiles: PersonProfile[] = [
       en: "Teaches science and math using activity-based learning. Instrumental in introducing digital literacy tools for primary school children.",
     },
     strength: { gu: "શિક્ષણ અને ડિજિટલ સાક્ષરતા", en: "Interactive education & digital literacy" },
-    credit: "Vejagam Primary School Board, recorded Nov 2026",
+    credit: "Illustrative educator profile (Baseline sample, Nov 2026)",
   },
   {
     id: "prof-4",
@@ -136,7 +136,7 @@ const profiles: PersonProfile[] = [
       en: "Pursuing computer science in Rajkot. Assists village elders in accessing government portals and online certificates.",
     },
     strength: { gu: "ટેકનોલોજી અને જનસેવા", en: "Civic tech and community service" },
-    credit: "Youth civic volunteer desk, recorded Nov 2026",
+    credit: "Illustrative youth profile (Baseline sample, Nov 2026)",
   },
 ];
 

@@ -23,6 +23,7 @@ import {
   X,
   Share2,
   Clock,
+  WifiOff,
 } from "lucide-react";
 import type { ProblemCategory } from "../types";
 import { submitGrievance } from "../data/grievanceService";
@@ -32,6 +33,7 @@ import {
   writeStorageJson,
 } from "../data/storageHelpers";
 import { useToast } from "../context/ToastContext";
+import { useOnlineStatus } from "../hooks/useOnlineStatus";
 import { Breadcrumb } from "../components/shared/Breadcrumb";
 import { FieldHelp } from "../components/shared/FieldHelp";
 import { InlineHint } from "../components/shared/InlineHint";
@@ -559,8 +561,8 @@ export function validateReportFormStep(
             en: "Mobile phone number is required for individual reporting.",
           },
           suggestion: {
-            gu: "SMS અપડેટ માટે ૧૦ અંકનો મોબાઈલ નંબર લખો, અથવા 'સંપૂર્ણ અનામી' વિકલ્પ પસંદ કરો.",
-            en: "Provide a valid 10-digit mobile number for updates, or choose Anonymous Filing.",
+            gu: "સંપર્ક સંદર્ભ માટે ૧૦ અંકનો મોબાઈલ નંબર લખો (આ ડેમોમાં SMS મોકલાતો નથી), અથવા 'સંપૂર્ણ અનામી' વિકલ્પ પસંદ કરો.",
+            en: "Provide a valid 10-digit mobile number for local contact reference (SMS alerts are not active in this demo), or choose Anonymous Filing.",
           },
         };
       }
@@ -612,10 +614,131 @@ export function validateReportFormStep(
   return { valid: true };
 }
 
+export interface ParsedReportDraft {
+  savedStep: number;
+  selectedCategory: ProblemCategory | "";
+  evidencePhotos: string[];
+  locationText: string;
+  coords: { lat: number; lng: number } | null;
+  description: string;
+  affectedHouseholdsInput: string;
+  affectedPeopleInput: string;
+  impactUnknown: boolean;
+  voiceNoteRecorded: boolean;
+  reportingType: "individual" | "anonymous";
+  reporterName: string;
+  reporterPhone: string;
+  dpdpConsent: boolean;
+  draftSavedAt: string;
+}
+
+export function getResumableDraftStep(draft: ParsedReportDraft): number {
+  const requested = Math.min(5, Math.max(1, Math.round(draft.savedStep || 1)));
+  if (requested <= 1) return 1;
+
+  for (let s = 1; s < requested; s += 1) {
+    const check = validateReportFormStep(s, {
+      selectedCategory: draft.selectedCategory,
+      locationText: draft.locationText,
+      coords: draft.coords,
+      description: draft.description,
+      affectedHouseholdsInput: draft.affectedHouseholdsInput,
+      affectedPeopleInput: draft.affectedPeopleInput,
+      impactUnknown: draft.impactUnknown,
+      voiceNoteRecorded: draft.voiceNoteRecorded,
+      reportingType: draft.reportingType,
+      reporterName: draft.reporterName,
+      reporterPhone: draft.reporterPhone,
+      dpdpConsent: draft.dpdpConsent,
+    });
+    if (!check.valid) {
+      return s;
+    }
+  }
+  return requested;
+}
+
+export function parseSavedReportDraft(
+  raw: string
+): { ok: true; draft: ParsedReportDraft } | { ok: false } {
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return { ok: false };
+    }
+    const d = parsed as Record<string, unknown>;
+    const selectedCategory =
+      typeof d.selectedCategory === "string" &&
+      VALID_REPORT_CATEGORIES.has(d.selectedCategory as ProblemCategory)
+        ? (d.selectedCategory as ProblemCategory)
+        : "";
+
+    let evidencePhotos: string[] = [];
+    if (Array.isArray(d.evidencePhotos)) {
+      evidencePhotos = d.evidencePhotos
+        .filter(
+          (item): item is string =>
+            typeof item === "string" && item.startsWith("data:image/")
+        )
+        .slice(0, MAX_EVIDENCE_PHOTOS);
+    } else if (
+      typeof d.photoPreview === "string" &&
+      d.photoPreview.startsWith("data:image/")
+    ) {
+      evidencePhotos = [d.photoPreview];
+    }
+
+    const rawCoords = d.coords as Record<string, unknown> | null | undefined;
+    const coords =
+      rawCoords &&
+      typeof rawCoords === "object" &&
+      typeof rawCoords.lat === "number" &&
+      Number.isFinite(rawCoords.lat) &&
+      typeof rawCoords.lng === "number" &&
+      Number.isFinite(rawCoords.lng)
+        ? { lat: rawCoords.lat, lng: rawCoords.lng }
+        : null;
+
+    const draft: ParsedReportDraft = {
+      savedStep:
+        typeof d.savedStep === "number" && Number.isFinite(d.savedStep)
+          ? d.savedStep
+          : 1,
+      selectedCategory,
+      evidencePhotos,
+      locationText: typeof d.locationText === "string" ? d.locationText : "",
+      coords,
+      description: typeof d.description === "string" ? d.description : "",
+      affectedHouseholdsInput:
+        typeof d.affectedHouseholdsInput === "string"
+          ? d.affectedHouseholdsInput
+          : "",
+      affectedPeopleInput:
+        typeof d.affectedPeopleInput === "string"
+          ? d.affectedPeopleInput
+          : "",
+      impactUnknown: typeof d.impactUnknown === "boolean" ? d.impactUnknown : false,
+      voiceNoteRecorded:
+        typeof d.voiceNoteRecorded === "boolean" ? d.voiceNoteRecorded : false,
+      reportingType:
+        d.reportingType === "anonymous" ? "anonymous" : "individual",
+      reporterName: typeof d.reporterName === "string" ? d.reporterName : "",
+      reporterPhone: typeof d.reporterPhone === "string" ? d.reporterPhone : "",
+      dpdpConsent: typeof d.dpdpConsent === "boolean" ? d.dpdpConsent : false,
+      draftSavedAt: typeof d.draftSavedAt === "string" ? d.draftSavedAt : "",
+    };
+
+    return { ok: true, draft };
+  } catch {
+    return { ok: false };
+  }
+}
+
 export const ReportPage: React.FC = () => {
   const { t, i18n } = useTranslation();
   const lang = i18n.language as "gu" | "en";
   const { showToast } = useToast();
+  const isOnline = useOnlineStatus();
 
   // Step tracking (1 to 5)
   const [currentStep, setCurrentStep] = useState<number>(1);
@@ -646,6 +769,7 @@ export const ReportPage: React.FC = () => {
   const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
   const [submittedCaseId, setSubmittedCaseId] = useState<string>("");
   const [draftSavedAt, setDraftSavedAt] = useState<string>("");
+  const [draftRecoveredStep, setDraftRecoveredStep] = useState<number | null>(null);
   const [draftWarning, setDraftWarning] = useState<BilingualFeedback | null>(null);
 
   const clearValidationError = () => {
@@ -653,7 +777,7 @@ export const ReportPage: React.FC = () => {
     if (errorSuggestion) setErrorSuggestion(null);
   };
 
-  // Load draft on mount
+  // Load draft on mount with step & partial field recovery
   useEffect(() => {
     const rawResult = readStorageRaw(REPORT_DRAFT_STORAGE_KEY);
     if (!rawResult.ok) {
@@ -666,83 +790,56 @@ export const ReportPage: React.FC = () => {
 
     if (!rawResult.value) return;
 
-    try {
-      const parsed: unknown = JSON.parse(rawResult.value);
-      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-        setDraftWarning({
-          gu: "જૂનો અમાન્ય ડ્રાફ્ટ ડેટા સુરક્ષિત રીતે અવગણવામાં આવ્યો છે.",
-          en: "Corrupted draft data was safely ignored.",
-        });
-        return;
-      }
-
-      const d = parsed as Record<string, unknown>;
-      if (
-        typeof d.selectedCategory === "string" &&
-        VALID_REPORT_CATEGORIES.has(d.selectedCategory as ProblemCategory)
-      ) {
-        setSelectedCategory(d.selectedCategory as ProblemCategory);
-      }
-
-      if (Array.isArray(d.evidencePhotos)) {
-        const validPhotos = d.evidencePhotos
-          .filter(
-            (item): item is string =>
-              typeof item === "string" && item.startsWith("data:image/")
-          )
-          .slice(0, MAX_EVIDENCE_PHOTOS)
-          .map((url) => ({ url, compressed: false }));
-        setEvidenceItems(validPhotos);
-      } else if (
-        typeof d.photoPreview === "string" &&
-        d.photoPreview.startsWith("data:image/")
-      ) {
-        setEvidenceItems([{ url: d.photoPreview, compressed: false }]);
-      }
-
-      if (typeof d.locationText === "string") setLocationText(d.locationText);
-      if (
-        d.coords &&
-        typeof d.coords === "object" &&
-        typeof (d.coords as Record<string, unknown>).lat === "number" &&
-        Number.isFinite((d.coords as Record<string, unknown>).lat) &&
-        typeof (d.coords as Record<string, unknown>).lng === "number" &&
-        Number.isFinite((d.coords as Record<string, unknown>).lng)
-      ) {
-        const savedCoords = {
-          lat: (d.coords as { lat: number }).lat,
-          lng: (d.coords as { lng: number }).lng,
-        };
-        setCoords(savedCoords);
-        if (
-          savedCoords.lat === VEJAGAM_CENTER_COORDS.lat &&
-          savedCoords.lng === VEJAGAM_CENTER_COORDS.lng
-        ) {
-          setGpsFeedbackKind("fallback_center");
-        } else {
-          setGpsFeedbackKind("locked");
-        }
-      }
-      if (typeof d.description === "string") setDescription(d.description);
-      if (typeof d.affectedHouseholdsInput === "string") {
-        setAffectedHouseholdsInput(d.affectedHouseholdsInput);
-      }
-      if (typeof d.affectedPeopleInput === "string") {
-        setAffectedPeopleInput(d.affectedPeopleInput);
-      }
-      if (typeof d.impactUnknown === "boolean") setImpactUnknown(d.impactUnknown);
-      if (d.reportingType === "individual" || d.reportingType === "anonymous") {
-        setReportingType(d.reportingType);
-      }
-      if (typeof d.reporterName === "string") setReporterName(d.reporterName);
-      if (typeof d.reporterPhone === "string") setReporterPhone(d.reporterPhone);
-      if (typeof d.dpdpConsent === "boolean") setDpdpConsent(d.dpdpConsent);
-      if (typeof d.draftSavedAt === "string") setDraftSavedAt(d.draftSavedAt);
-    } catch {
+    const parsed = parseSavedReportDraft(rawResult.value);
+    if (!parsed.ok) {
       setDraftWarning({
         gu: "અધૂરો કે બગડેલો ડ્રાફ્ટ ડેટા સુરક્ષિત રીતે અવગણવામાં આવ્યો છે.",
         en: "Corrupted draft data in browser storage was safely ignored.",
       });
+      return;
+    }
+
+    const d = parsed.draft;
+    if (d.selectedCategory) setSelectedCategory(d.selectedCategory);
+    if (d.evidencePhotos.length > 0) {
+      setEvidenceItems(d.evidencePhotos.map((url) => ({ url, compressed: false })));
+    }
+    if (d.locationText) setLocationText(d.locationText);
+    if (d.coords) {
+      setCoords(d.coords);
+      if (
+        d.coords.lat === VEJAGAM_CENTER_COORDS.lat &&
+        d.coords.lng === VEJAGAM_CENTER_COORDS.lng
+      ) {
+        setGpsFeedbackKind("fallback_center");
+      } else {
+        setGpsFeedbackKind("locked");
+      }
+    }
+    if (d.description) setDescription(d.description);
+    if (d.affectedHouseholdsInput) setAffectedHouseholdsInput(d.affectedHouseholdsInput);
+    if (d.affectedPeopleInput) setAffectedPeopleInput(d.affectedPeopleInput);
+    if (d.impactUnknown) setImpactUnknown(d.impactUnknown);
+    if (d.voiceNoteRecorded) setVoiceNoteRecorded(d.voiceNoteRecorded);
+    setReportingType(d.reportingType);
+    if (d.reporterName) setReporterName(d.reporterName);
+    if (d.reporterPhone) setReporterPhone(d.reporterPhone);
+    if (d.dpdpConsent) setDpdpConsent(d.dpdpConsent);
+    if (d.draftSavedAt) setDraftSavedAt(d.draftSavedAt);
+
+    const hasMeaningfulData = Boolean(
+      d.selectedCategory ||
+        d.evidencePhotos.length > 0 ||
+        d.coords ||
+        d.locationText ||
+        d.description ||
+        d.reporterName ||
+        d.reporterPhone
+    );
+    if (hasMeaningfulData) {
+      const resumedStep = getResumableDraftStep(d);
+      setCurrentStep(resumedStep);
+      setDraftRecoveredStep(resumedStep);
     }
   }, []);
 
@@ -753,6 +850,7 @@ export const ReportPage: React.FC = () => {
       minute: "2-digit",
     });
     const baseDraft = {
+      savedStep: currentStep,
       selectedCategory,
       locationText,
       coords,
@@ -760,6 +858,7 @@ export const ReportPage: React.FC = () => {
       affectedHouseholdsInput,
       affectedPeopleInput,
       impactUnknown,
+      voiceNoteRecorded,
       reportingType,
       reporterName,
       reporterPhone,
@@ -811,6 +910,7 @@ export const ReportPage: React.FC = () => {
           affectedHouseholdsInput ||
           affectedPeopleInput ||
           impactUnknown ||
+          voiceNoteRecorded ||
           reporterName ||
           reporterPhone ||
           dpdpConsent
@@ -821,6 +921,7 @@ export const ReportPage: React.FC = () => {
       }
     }
   }, [
+    currentStep,
     selectedCategory,
     evidenceItems,
     locationText,
@@ -829,6 +930,7 @@ export const ReportPage: React.FC = () => {
     affectedHouseholdsInput,
     affectedPeopleInput,
     impactUnknown,
+    voiceNoteRecorded,
     reportingType,
     reporterName,
     reporterPhone,
@@ -857,6 +959,7 @@ export const ReportPage: React.FC = () => {
     setErrorMessage(null);
     setErrorSuggestion(null);
     setDraftSavedAt("");
+    setDraftRecoveredStep(null);
     setDraftWarning(null);
     setCurrentStep(1);
     showToast(
@@ -1142,6 +1245,8 @@ export const ReportPage: React.FC = () => {
     try {
       localStorage.removeItem(REPORT_DRAFT_STORAGE_KEY);
     } catch {}
+    setDraftSavedAt("");
+    setDraftRecoveredStep(null);
     setDraftWarning(null);
 
     setIsSubmitted(true);
@@ -1215,12 +1320,18 @@ export const ReportPage: React.FC = () => {
             <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 text-xs text-left space-y-2 mb-6 font-medium">
               <div className="flex flex-wrap justify-between gap-2">
                 <span className="text-slate-600">{t("micro.responsibleDept")}:</span>
-                <span className="font-bold text-slate-900">વેજાગામ ગ્રામ પંચાયત / તલાટી કચેરી</span>
+                <span className="font-bold text-slate-900">
+                  {lang === "gu"
+                    ? "વેજાગામ ગ્રામ પંચાયત / તલાટી કચેરી (સ્થાનિક ડેમો)"
+                    : "Vejagam Gram Panchayat / Talati Office (Local Demo)"}
+                </span>
               </div>
               <div className="flex flex-wrap justify-between gap-2">
                 <span className="text-slate-600">{t("micro.expectedTimeline")}:</span>
                 <span className="font-bold text-emerald-800">
-                  {lang === "gu" ? "૨૪-૪૮ કલાકમાં સ્થળ ચકાસણી" : "24-48 Hours On-Ground Verification"}
+                  {lang === "gu"
+                    ? "અપેક્ષિત સમીક્ષા મોડેલ: ૨૪-૪૮ કલાક (ડેમો)"
+                    : "Indicative Review Model: 24-48 Hours (Local Demo)"}
                 </span>
               </div>
               <div className="flex flex-wrap justify-between gap-2">
@@ -1228,7 +1339,7 @@ export const ReportPage: React.FC = () => {
                   {lang === "gu" ? "જાહેર સ્થિતિ:" : "Public Status:"}
                 </span>
                 <span className="font-bold text-orange-700">
-                  {lang === "gu" ? "નોંધાયેલ (ઓડિટ કતારમાં)" : "REPORTED (Audit Queued)"}
+                  {lang === "gu" ? "નોંધાયેલ (સ્થાનિક બ્રાઉઝર લોગ)" : "REPORTED (Saved in Local Log)"}
                 </span>
               </div>
             </div>
@@ -1281,9 +1392,43 @@ export const ReportPage: React.FC = () => {
               onBack={handleBackStep}
             />
 
-            {/* Draft Status Indicator & Discard Option */}
-            {(draftSavedAt || draftWarning) && (
+            {/* Offline Assurance & Draft Status Indicator / Recovery Banner */}
+            {(!isOnline || draftRecoveredStep || draftSavedAt || draftWarning) && (
               <div className="space-y-2">
+                {!isOnline && (
+                  <div
+                    role="status"
+                    className="flex items-start gap-2 px-3.5 py-2.5 bg-amber-50 rounded-xl text-xs text-amber-950 border border-amber-300 font-semibold"
+                  >
+                    <WifiOff size={15} className="text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
+                    <span>
+                      {lang === "gu"
+                        ? "તમે હાલમાં ઑફલાઇન છો — તમારો ફોર્મ ડ્રાફ્ટ અને ફોટા આ ડિવાઇસના બ્રાઉઝરમાં આપોઆપ સચવાય છે."
+                        : "You are offline — your grievance draft and attached photos are auto-saved locally on this device."}
+                    </span>
+                  </div>
+                )}
+
+                {draftRecoveredStep && (
+                  <div
+                    role="status"
+                    className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-sky-50 rounded-xl text-xs text-sky-950 border border-sky-200 font-semibold"
+                  >
+                    <span>
+                      {lang === "gu"
+                        ? `અગાઉનો અધૂરો ડ્રાફ્ટ પુનઃપ્રાપ્ત થયો — પગલું ${draftRecoveredStep} / ૫ થી ચાલુ રાખો.`
+                        : `Recovered saved draft${draftSavedAt ? ` (${draftSavedAt})` : ""} — resumed at Step ${draftRecoveredStep} of 5.`}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setDraftRecoveredStep(null)}
+                      className="text-sky-800 hover:text-sky-950 underline text-[11px] font-bold"
+                    >
+                      {lang === "gu" ? "સૂચના બંધ કરો" : "Dismiss"}
+                    </button>
+                  </div>
+                )}
+
                 {draftSavedAt && (
                   <div className="flex items-center justify-between px-3.5 py-2 bg-slate-100 rounded-xl text-[11px] text-slate-600 border border-slate-200">
                     <div className="flex items-center gap-1.5 font-mono">
@@ -1871,8 +2016,10 @@ export const ReportPage: React.FC = () => {
                       <span className="text-xs font-bold text-slate-900 block">
                         {lang === "gu" ? "મોબાઈલ નંબર સાથે" : "With Phone Number"}
                       </span>
-                      <span className="text-[10px] text-slate-500">
-                        {lang === "gu" ? "SMS અપડેટ મળશે" : "Receive SMS progress"}
+                      <span className="text-[10px] text-slate-600">
+                        {lang === "gu"
+                          ? "સ્થાનિક સંપર્ક સંદર્ભ (SMS સેવા સક્રિય નથી)"
+                          : "Local contact reference (no automated SMS)"}
                       </span>
                     </div>
                   </button>
@@ -1941,8 +2088,8 @@ export const ReportPage: React.FC = () => {
                       <FieldHelp
                         helpText={
                           lang === "gu"
-                            ? "તલાટી અથવા સરપંચ દ્વારા સ્થળ તપાસ અને કાર્યવાહીનો SMS મોકલવા માટે."
-                            : "Used exclusively to send inspection status updates via SMS."
+                            ? "આ ડેમો પોર્ટલમાં ફક્ત સ્થાનિક બ્રાઉઝર સંદર્ભ માટે સાચવાય છે; સ્વચાલિત SMS કે કોલ મોકલવામાં આવતા નથી."
+                            : "Stored locally in browser storage as an optional contact reference only; automated SMS notifications are not active in this demo."
                         }
                       />
                       <InlineHint text={t("micro.whyPhone")} className="mt-2 w-full" />

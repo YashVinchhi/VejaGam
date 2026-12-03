@@ -681,7 +681,7 @@ export const ProblemsPage: React.FC = () => {
           subtitle={
             lang === "gu"
               ? "માત્ર ૨ મિનિટમાં ફોટો અને વિગત સાથે નવી સમસ્યા નોંધાવો, અથવા અગાઉ ઉકેલાયેલા કેસો અને ઇમ્પેક્ટ લેજર જુઓ."
-              : "File a verified grievance with photo evidence in 2 minutes, or inspect previously resolved village cases."
+              : "Submit a citizen grievance with photo evidence in 2 minutes, or inspect previously logged village cases."
           }
           primaryAction={{
             label: lang === "gu" ? "નવી સમસ્યા નોંધાવો" : "Report a Grievance",

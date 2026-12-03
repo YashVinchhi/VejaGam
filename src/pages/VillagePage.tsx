@@ -80,39 +80,59 @@ export const VillagePage: React.FC = () => {
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
             <StatCard
               label={t("village.location")}
-              value="Rajkot Taluka"
+              value={lang === "gu" ? "રાજકોટ તાલુકો" : "Rajkot Taluka"}
               icon={<MapPin size={24} />}
-              source="Census 2011 / Revenue Dept"
+              source={
+                lang === "gu"
+                  ? "વસ્તી ગણતરી ૨૦૧૧ / મહેસૂલ વિભાગ (બેઝલાઇન)"
+                  : "Census 2011 / Revenue Dept (Baseline)"
+              }
             />
             <StatCard
               label={t("home.distanceRajkot")}
               value={villageStats.distanceRajkot}
               icon={<Ruler size={24} />}
-              source="Atal Sarovar / 2nd Ring Road"
+              source={
+                lang === "gu"
+                  ? "અટલ સરોવર / ૨જો રિંગ રોડ (અંદાજિત)"
+                  : "Atal Sarovar / 2nd Ring Road (Est.)"
+              }
             />
             <StatCard
               label={t("home.area")}
               value={villageStats.area}
               icon={<Landmark size={24} />}
-              source="Village Cadastral Boundary"
+              source={
+                lang === "gu"
+                  ? "ગામ સીમાંકન અંદાજ (અંદાજિત)"
+                  : "Village Cadastral Estimate (Est.)"
+              }
             />
             <StatCard
               label={t("home.households")}
-              value={villageStats.households}
+              value={`~${villageStats.households}`}
               icon={<Home size={24} />}
-              source="Household Survey 2026"
+              source={
+                lang === "gu"
+                  ? "બેઝલાઇન સર્વે અંદાજ ૨૦૨૬ (બિન-લાઈવ)"
+                  : "2026 Baseline Survey Estimate (Static)"
+              }
             />
             <StatCard
               label={t("home.population")}
-              value={villageStats.population}
+              value={`~${villageStats.population}`}
               icon={<Users size={24} />}
-              source="Census / Panchayat Register"
+              source={
+                lang === "gu"
+                  ? "અંદાજિત વસ્તી બેઝલાઇન (બિન-લાઈવ)"
+                  : "Estimated Population Baseline (Static)"
+              }
             />
             <StatCard
               label={t("village.language")}
               value={lang === "gu" ? "ગુજરાતી" : "Gujarati"}
               icon={<Languages size={24} />}
-              source="100% Gujarati Primary"
+              source={lang === "gu" ? "મુખ્ય સ્થાનિક ભાષા" : "Primary Local Language"}
             />
           </div>
 
@@ -188,8 +208,10 @@ export const VillagePage: React.FC = () => {
                 {t("village.historyDesc")}
               </p>
             </div>
-            <div className="pt-4 mt-4 border-t border-slate-100 text-[11px] text-slate-500 font-medium">
-              Source: Village elder oral accounts & Taluka Gazette records
+            <div className="pt-4 mt-4 border-t border-slate-100 text-[11px] text-slate-600 font-medium">
+              {lang === "gu"
+                ? "સ્ત્રોત: ગામના વડીલોની મૌખિક વિગતો અને બેઝલાઇન નોંધ (નમૂનારૂપ)"
+                : "Source: Village elder oral accounts & baseline notes (illustrative)"}
             </div>
           </section>
 
@@ -205,8 +227,10 @@ export const VillagePage: React.FC = () => {
                 {t("village.peopleCultureDesc")}
               </p>
             </div>
-            <div className="pt-4 mt-4 border-t border-slate-100 text-[11px] text-slate-500 font-medium">
-              Source: Gram Sabha community survey (Nov 2026)
+            <div className="pt-4 mt-4 border-t border-slate-100 text-[11px] text-slate-600 font-medium">
+              {lang === "gu"
+                ? "સ્ત્રોત: ગ્રામીણ સામુદાયિક સર્વે નોંધ (નવેમ્બર ૨૦૨૬ બેઝલાઇન)"
+                : "Source: Community survey baseline notes (Nov 2026 sample)"}
             </div>
           </section>
         </div>

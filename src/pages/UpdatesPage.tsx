@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import {
@@ -9,6 +9,10 @@ import {
   Search,
 } from "lucide-react";
 import { updates } from "../data";
+import {
+  getGrievanceStatistics,
+  subscribeToGrievanceUpdates,
+} from "../data/grievanceService";
 import { Breadcrumb } from "../components/shared/Breadcrumb";
 import { NextStepBanner } from "../components/shared/NextStepBanner";
 import { useToast } from "../context/ToastContext";
@@ -18,6 +22,13 @@ export const UpdatesPage: React.FC = () => {
   const lang = i18n.language as "gu" | "en";
   const { showToast } = useToast();
   const [filterText, setFilterText] = useState("");
+  const [stats, setStats] = useState(() => getGrievanceStatistics());
+
+  useEffect(() => {
+    const syncStats = () => setStats(getGrievanceStatistics());
+    syncStats();
+    return subscribeToGrievanceUpdates(syncStats);
+  }, []);
 
   const handlePrint = () => {
     window.print();
@@ -26,8 +37,8 @@ export const UpdatesPage: React.FC = () => {
   const shareMonthlyDigest = () => {
     const text = encodeURIComponent(
       lang === "gu"
-        ? `[વેજાગામ માસિક ડાયજેસ્ટ - નવેમ્બર ૨૦૨૬]: ૮ સમસ્યાઓ દસ્તાવેજીકૃત, GSRTC બસ માટે ૧૮૦ ઘરોનું આવેદન, ૪ પ્રોજેક્ટ્સ ગ્રામસભામાં મંજૂર. વધુ વિગતો જુઓ: ${window.location.href}`
-        : `[Vejagam Monthly Digest - Nov 2026]: 8 problems verified, 180 signatures filed for GSRTC bus, 4 capital projects endorsed by Gram Sabha. Read more: ${window.location.href}`
+        ? `[વેજાગામ પોર્ટલ સારાંશ]: કુલ ${stats.totalCases} સમસ્યાઓ નોંધાયેલી, ${stats.statusCounts.filed} અરજી થયેલ, ${stats.statusCounts.endorsed} સમર્થિત અને ${stats.resolvedCases} ઉકેલાયેલ. વધુ વિગતો જુઓ: ${window.location.href}`
+        : `[Vejagam Portal Summary]: ${stats.totalCases} documented cases, ${stats.statusCounts.filed} filed, ${stats.statusCounts.endorsed} endorsed, ${stats.resolvedCases} resolved. Read more: ${window.location.href}`
     );
     window.open(`https://wa.me/?text=${text}`, "_blank");
     showToast(
@@ -103,21 +114,21 @@ export const UpdatesPage: React.FC = () => {
 
           <div className="mt-5 pt-4 border-t border-amber-200 grid grid-cols-3 gap-2 text-center text-xs">
             <div>
-              <span className="text-slate-600 block">{lang === "gu" ? "દસ્તાવેજીકૃત" : "Documented"}</span>
+              <span className="text-slate-600 block">{lang === "gu" ? "કુલ નોંધાયેલ" : "Documented"}</span>
               <span className="text-base font-extrabold text-slate-900">
-                {lang === "gu" ? "૮ પ્રશ્નો" : "8 Issues"}
+                {stats.totalCases} {lang === "gu" ? "કેસ" : stats.totalCases === 1 ? "Case" : "Cases"}
               </span>
             </div>
             <div>
               <span className="text-slate-600 block">{lang === "gu" ? "અરજી થયેલ" : "Filed"}</span>
               <span className="text-base font-extrabold text-orange-700">
-                {lang === "gu" ? "૧ કેસ" : "1 Case"}
+                {stats.statusCounts.filed} {lang === "gu" ? "કેસ" : stats.statusCounts.filed === 1 ? "Case" : "Cases"}
               </span>
             </div>
             <div>
-              <span className="text-slate-600 block">{lang === "gu" ? "પંચાયત મંજૂર" : "Endorsed"}</span>
+              <span className="text-slate-600 block">{lang === "gu" ? "સમર્થિત / ઉકેલાયેલ" : "Endorsed / Resolved"}</span>
               <span className="text-base font-extrabold text-emerald-700">
-                {lang === "gu" ? "૪ પ્રોજેક્ટ" : "4 Projects"}
+                {stats.statusCounts.endorsed} / {stats.resolvedCases}
               </span>
             </div>
           </div>
@@ -155,7 +166,9 @@ export const UpdatesPage: React.FC = () => {
                       to={`/problems/${update.relatedProblemId}`}
                       className="text-[11px] font-bold text-orange-700 hover:underline inline-flex items-center gap-1"
                     >
-                      <span>Case #{update.relatedProblemId.toUpperCase()}</span>
+                      <span>
+                        {lang === "gu" ? "કેસ" : "Case"} #{update.relatedProblemId.toUpperCase()}
+                      </span>
                       <ArrowRight size={11} />
                     </Link>
                   )}

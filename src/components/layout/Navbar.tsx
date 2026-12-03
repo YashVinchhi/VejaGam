@@ -10,9 +10,11 @@ import {
   MapPin,
   Heart,
   Search,
+  WifiOff,
 } from "lucide-react";
 import { persistLanguage } from "../../i18n";
 import { useToast } from "../../context/ToastContext";
+import { useOnlineStatus } from "../../hooks/useOnlineStatus";
 import { VejagamLogo } from "../shared/VejagamLogo";
 
 export const Navbar: React.FC = () => {
@@ -20,6 +22,7 @@ export const Navbar: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
   const { showToast } = useToast();
+  const isOnline = useOnlineStatus();
   const currentLang = i18n.language === "gu" ? "gu" : "en";
 
   // Close mobile drawer on route change or Escape key
@@ -343,6 +346,24 @@ export const Navbar: React.FC = () => {
               <AlertCircle size={18} />
               <span>{t("nav.reportProblem")}</span>
             </Link>
+          </div>
+        )}
+
+        {/* 4. Reactive Offline Indicator Banner */}
+        {!isOnline && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="bg-amber-100 border-t border-amber-300 text-amber-950 px-4 py-2 text-xs font-semibold"
+          >
+            <div className="max-w-[1720px] mx-auto px-0 sm:px-2 lg:px-4 flex items-center justify-center gap-2 text-center">
+              <WifiOff size={15} className="text-amber-800 shrink-0" aria-hidden="true" />
+              <span>
+                {currentLang === "gu"
+                  ? "ઑફલાઇન મોડ: ઇન્ટરનેટ કનેક્શન નથી. કેશ કરેલા પેજ અને સ્થાનિક ફરિયાદ ડ્રાફ્ટ સેવિંગ કાર્યરત છે."
+                  : "Offline Mode: No internet connection detected. Cached pages and local grievance draft autosave remain available."}
+              </span>
+            </div>
           </div>
         )}
       </header>

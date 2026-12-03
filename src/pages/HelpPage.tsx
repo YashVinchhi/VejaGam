@@ -189,8 +189,8 @@ export const HelpPage: React.FC = () => {
             </h2>
             <p className="text-xs sm:text-sm text-slate-600">
               {lang === "gu"
-                ? "દરેક સહયોગમાં અપેક્ષિત સમય/રકમ અને તેના બદલામાં તમને મળતા પારદર્શક પુરાવા સ્પષ્ટ દર્શાવેલ છે."
-                : "Each option clearly states expected commitments and the verified impact proofs you receive in return."}
+                ? "દરેક વિકલ્પમાં અપેક્ષિત સમય/રકમ અને નમૂનારૂપ અહેવાલ માળખું સ્પષ્ટ દર્શાવેલ છે (ડેમો)."
+                : "Each option outlines indicative commitments and sample reporting formats (illustrative baseline)."}
             </p>
           </div>
 
@@ -242,8 +242,10 @@ export const HelpPage: React.FC = () => {
                 {t("help.fundableProjects")}
               </h2>
             </div>
-            <span className="text-xs text-slate-500 bg-white p-2 rounded-xl border border-slate-200">
-              {lang === "gu" ? "૧૦૦% ગ્રામસભા ઠરાવ પ્રમાણિત" : "100% Gram Sabha Verified"}
+            <span className="text-xs text-slate-600 bg-white p-2 rounded-xl border border-slate-200">
+              {lang === "gu"
+                ? "નમૂનારૂપ ગ્રામસભા પ્રાથમિક યાદી (અંદાજિત)"
+                : "Illustrative Priority List (Estimated Baseline)"}
             </span>
           </div>
 

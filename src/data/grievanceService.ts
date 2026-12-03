@@ -780,8 +780,8 @@ export function recordGrievanceEndorsement(id: string): EndorseGrievanceResult {
     status: "endorsed",
     problem: updateResult.problem,
     message: {
-      gu: "તમારો 'મને પણ આ સમસ્યા છે' ટેકો સફળતાપૂર્વક નોંધાયો છે!",
-      en: "Your 'Me Too' endorsement has been verified & recorded!",
+      gu: "તમારો 'મને પણ આ સમસ્યા છે' ટેકો આ બ્રાઉઝરમાં નોંધાયો છે!",
+      en: "Your 'Me Too' support has been recorded in this browser (unverified local entry).",
     },
   };
 }
@@ -1015,5 +1015,148 @@ export function updateGrievanceStatus({
     problems: getGrievances(),
     logs: updatedLogs,
     updatedProblem,
+  };
+}
+
+export interface AuthorityGrievanceStat {
+  authority: string;
+  cases: number;
+  openCases: number;
+  resolvedCases: number;
+  avgOpenDays: number | null;
+  avgResolvedDays: number | null;
+}
+
+export interface GrievanceStatistics {
+  totalCases: number;
+  openCases: number;
+  resolvedCases: number;
+  inProgressCases: number;
+  statusCounts: Record<BadgeLevel, number>;
+  totalEndorsements: number;
+  avgResolvedDays: number | null;
+  authorityStats: AuthorityGrievanceStat[];
+}
+
+function calculateDaysBetween(startIso: string, endIso: string): number | null {
+  const startMs = Date.parse(startIso);
+  const endMs = Date.parse(endIso);
+  if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs < startMs) {
+    return null;
+  }
+  return Math.max(1, Math.round((endMs - startMs) / (1000 * 60 * 60 * 24)));
+}
+
+/**
+ * Dynamically aggregates overall counts, stage counts, endorsements,
+ * and per-authority case statistics from the centralized grievance list.
+ */
+export function getGrievanceStatistics(
+  sourceProblems?: Problem[],
+  referenceDateIso = new Date().toISOString().split("T")[0]
+): GrievanceStatistics {
+  const problems = sourceProblems ?? getGrievances();
+  const statusCounts: Record<BadgeLevel, number> = {
+    reported: 0,
+    verified: 0,
+    endorsed: 0,
+    filed: 0,
+    funded: 0,
+    resolved: 0,
+  };
+
+  let openCases = 0;
+  let resolvedCases = 0;
+  let inProgressCases = 0;
+  let totalEndorsements = 0;
+  const resolvedDurations: number[] = [];
+
+  const authorityBuckets = new Map<
+    string,
+    {
+      authority: string;
+      cases: number;
+      openCases: number;
+      resolvedCases: number;
+      openDurations: number[];
+      resolvedDurations: number[];
+    }
+  >();
+
+  for (const problem of problems) {
+    statusCounts[problem.status] += 1;
+    totalEndorsements += Number.isFinite(problem.meTooCount)
+      ? Math.max(0, problem.meTooCount)
+      : 0;
+
+    const authorityKey = problem.authority.trim() || "Gram Panchayat";
+    const bucket = authorityBuckets.get(authorityKey) ?? {
+      authority: authorityKey,
+      cases: 0,
+      openCases: 0,
+      resolvedCases: 0,
+      openDurations: [],
+      resolvedDurations: [],
+    };
+    bucket.cases += 1;
+
+    if (problem.status === "resolved") {
+      resolvedCases += 1;
+      bucket.resolvedCases += 1;
+      if (problem.resolvedDate) {
+        const days = calculateDaysBetween(problem.createdDate, problem.resolvedDate);
+        if (days !== null) {
+          resolvedDurations.push(days);
+          bucket.resolvedDurations.push(days);
+        }
+      }
+    } else {
+      openCases += 1;
+      bucket.openCases += 1;
+      if (
+        problem.status === "verified" ||
+        problem.status === "endorsed" ||
+        problem.status === "filed" ||
+        problem.status === "funded"
+      ) {
+        inProgressCases += 1;
+      }
+      const openDays = calculateDaysBetween(problem.createdDate, referenceDateIso);
+      if (openDays !== null) {
+        bucket.openDurations.push(openDays);
+      }
+    }
+
+    authorityBuckets.set(authorityKey, bucket);
+  }
+
+  const average = (values: number[]): number | null => {
+    if (values.length === 0) return null;
+    const sum = values.reduce((acc, val) => acc + val, 0);
+    return Math.round(sum / values.length);
+  };
+
+  const authorityStats: AuthorityGrievanceStat[] = Array.from(
+    authorityBuckets.values()
+  )
+    .map((bucket) => ({
+      authority: bucket.authority,
+      cases: bucket.cases,
+      openCases: bucket.openCases,
+      resolvedCases: bucket.resolvedCases,
+      avgOpenDays: average(bucket.openDurations),
+      avgResolvedDays: average(bucket.resolvedDurations),
+    }))
+    .sort((a, b) => b.cases - a.cases || a.authority.localeCompare(b.authority));
+
+  return {
+    totalCases: problems.length,
+    openCases,
+    resolvedCases,
+    inProgressCases,
+    statusCounts,
+    totalEndorsements,
+    avgResolvedDays: average(resolvedDurations),
+    authorityStats,
   };
 }
