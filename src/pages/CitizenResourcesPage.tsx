@@ -54,9 +54,9 @@ export const CitizenResourcesPage: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-[#fafaf8] pb-16">
+    <div className="min-h-screen bg-surface-bg pb-16">
       {/* ── Header ── */}
-      <header className="bg-[#0a1528] text-white py-12 px-4 border-b border-white/10">
+      <header className="bg-obsidian-900 text-white py-12 px-4 border-b border-white/10">
         <div className="max-w-[1720px] mx-auto text-center px-4 sm:px-6 lg:px-8">
           <Breadcrumb
             items={[
@@ -64,7 +64,7 @@ export const CitizenResourcesPage: React.FC = () => {
                 label: lang === "gu" ? "નાગરિક સહાય અને માર્ગદર્શિકા" : "Citizen Help Hub",
               },
             ]}
-            className="!text-slate-300 justify-center mb-2"
+            className="text-slate-300! justify-center mb-2"
           />
           <div className="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center mx-auto mb-3 border border-white/15">
             <BookOpenCheck className="w-6 h-6 text-amber-300" aria-hidden="true" />

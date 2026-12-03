@@ -78,13 +78,13 @@ export const SitemapPage: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-[#fafaf8] pb-16">
+    <div className="min-h-screen bg-surface-bg pb-16">
       {/* ── Header ── */}
-      <div className="bg-[#0a1528] text-white py-12 px-4 border-b border-white/10">
+      <div className="bg-obsidian-900 text-white py-12 px-4 border-b border-white/10">
         <div className="max-w-[1720px] mx-auto text-center px-4 sm:px-6 lg:px-8">
           <Breadcrumb
             items={[{ label: lang === "gu" ? "સાઇટમેપ" : "Sitemap" }]}
-            className="!text-slate-300 justify-center mb-2"
+            className="text-slate-300! justify-center mb-2"
           />
           <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white">
             {lang === "gu" ? "વેબસાઇટ સાઇટમેપ (Sitemap)" : "Portal Sitemap"}
