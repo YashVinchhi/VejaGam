@@ -86,7 +86,17 @@ export const SwagatModal: React.FC<SwagatModalProps> = ({ problem, onClose }) =>
 
             <div className="p-3 bg-gray-50 rounded-lg text-xs space-y-1.5 font-sans">
               <p><strong>• સમસ્યાનો પ્રકાર:</strong> {problem.category}</p>
-              <p><strong>• અસરગ્રસ્ત પરિવારો:</strong> આશરે {problem.affectedHouseholds} ઘરો ({problem.affectedPeople} નાગરિકો)</p>
+              <p>
+                <strong>• અસરગ્રસ્ત પરિવારો:</strong>{" "}
+                {problem.affectedHouseholds !== null
+                  ? `આશરે ${problem.affectedHouseholds} ઘરો`
+                  : "અજ્ઞાત ઘરો"}{" "}
+                (
+                {problem.affectedPeople !== null
+                  ? `${problem.affectedPeople} નાગરિકો`
+                  : "નાગરિકોની સંખ્યા અજ્ઞાત"}
+                )
+              </p>
               <p><strong>• સ્થળ (જીપીએસ):</strong> અક્ષાંશ {problem.location.lat}, રેખાંશ {problem.location.lng} (વેજાગામ)</p>
               <p><strong>• જરૂરી કામગીરી:</strong> {problem.whatNeeded.gu}</p>
             </div>

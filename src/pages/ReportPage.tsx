@@ -34,6 +34,426 @@ import { StepProgress } from "../components/shared/StepProgress";
 import { FormFieldError } from "../components/shared/FormFieldError";
 import { ConfirmDialog } from "../components/shared/ConfirmDialog";
 
+export const REPORT_DRAFT_STORAGE_KEY = "vejagam_report_draft";
+export const VEJAGAM_CENTER_COORDS = { lat: 22.27, lng: 70.82 } as const;
+export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+export const ALLOWED_PHOTO_TYPES = new Set([
+  "image/jpeg",
+  "image/jpg",
+  "image/png",
+  "image/webp",
+]);
+
+const VALID_REPORT_CATEGORIES = new Set<ProblemCategory>([
+  "water",
+  "sanitation",
+  "roads",
+  "health",
+  "education",
+  "transport",
+  "infrastructure",
+  "connectivity",
+  "other",
+]);
+
+export type GpsFeedbackKind =
+  | "locked"
+  | "permission_denied"
+  | "position_unavailable"
+  | "timeout"
+  | "unsupported"
+  | "fallback_center";
+
+export interface BilingualFeedback {
+  gu: string;
+  en: string;
+}
+
+export interface ReportValidationInput {
+  selectedCategory: ProblemCategory | "";
+  coords: { lat: number; lng: number } | null;
+  locationText: string;
+  photoPreview: string | null;
+  voiceNoteRecorded: boolean;
+  description: string;
+  impactUnknown: boolean;
+  affectedHouseholdsInput: string;
+  affectedPeopleInput: string;
+  reportingType: "individual" | "anonymous";
+  reporterName: string;
+  reporterPhone: string;
+  dpdpConsent: boolean;
+}
+
+export type StepValidationResult =
+  | { valid: true }
+  | {
+      valid: false;
+      step: number;
+      error: BilingualFeedback;
+      suggestion: BilingualFeedback;
+    };
+
+export function normalizeIndianPhone(raw: string): string {
+  const digits = raw.replace(/[\s\-()]/g, "");
+  if (digits.startsWith("+91") && digits.length === 13) {
+    return digits.slice(3);
+  }
+  if (digits.startsWith("91") && digits.length === 12) {
+    return digits.slice(2);
+  }
+  if (digits.startsWith("0") && digits.length === 11) {
+    return digits.slice(1);
+  }
+  return digits;
+}
+
+export function isValidIndianMobile(raw: string): boolean {
+  return /^[6-9]\d{9}$/.test(normalizeIndianPhone(raw));
+}
+
+export function parsePositiveIntCount(
+  raw: string,
+  max: number
+): { valid: boolean; value: number | null } {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return { valid: true, value: null };
+  }
+  if (!/^\d+$/.test(trimmed)) {
+    return { valid: false, value: null };
+  }
+  const parsed = Number.parseInt(trimmed, 10);
+  if (!Number.isFinite(parsed) || parsed < 1 || parsed > max) {
+    return { valid: false, value: null };
+  }
+  return { valid: true, value: parsed };
+}
+
+export function validatePhotoFile(file: {
+  type: string;
+  size: number;
+}): { valid: true } | { valid: false; error: BilingualFeedback; suggestion: BilingualFeedback } {
+  if (!ALLOWED_PHOTO_TYPES.has(file.type.toLowerCase())) {
+    return {
+      valid: false,
+      error: {
+        gu: "અમાન્ય ફોટો ફોર્મેટ. ફક્ત JPG, PNG અથવા WEBP ફોટો અપલોડ કરો.",
+        en: "Unsupported photo format. Please upload a JPG, PNG, or WEBP image.",
+      },
+      suggestion: {
+        gu: "તમારા ફોનના કેમેરા અથવા ગેલેરીમાંથી માન્ય છબી પસંદ કરો.",
+        en: "Select a standard photo file from your camera or gallery.",
+      },
+    };
+  }
+  if (file.size <= 0 || file.size > MAX_PHOTO_BYTES) {
+    return {
+      valid: false,
+      error: {
+        gu: "ફોટોનું કદ 5MB કરતાં વધુ છે. કૃપા કરીને 5MB થી નાનો ફોટો પસંદ કરો.",
+        en: "Photo file exceeds the 5MB limit. Please choose an image under 5MB.",
+      },
+      suggestion: {
+        gu: "નાની સાઇઝનો ફોટો અપલોડ કરો અથવા ફક્ત સમસ્યાનું વર્ણન લખો.",
+        en: "Upload a smaller photo or provide a written description instead.",
+      },
+    };
+  }
+  return { valid: true };
+}
+
+export function getGpsStatusCopy(
+  kind: GpsFeedbackKind,
+  coords?: { lat: number; lng: number } | null
+): { tone: "success" | "error" | "warning"; message: BilingualFeedback } {
+  switch (kind) {
+    case "locked":
+      return {
+        tone: "success",
+        message: {
+          gu: `જીપીએસ સફળતાપૂર્વક મેળવાયું: ${coords?.lat ?? ""}° N, ${coords?.lng ?? ""}° E`,
+          en: `GPS coordinates locked: ${coords?.lat ?? ""}° N, ${coords?.lng ?? ""}° E`,
+        },
+      };
+    case "permission_denied":
+      return {
+        tone: "error",
+        message: {
+          gu: "જીપીએસ પરવાનગી નકારવામાં આવી છે. બ્રાઉઝર સેટિંગ્સમાંથી લોકેશન પરવાનગી આપો અથવા નીચે સ્થળનું નામ લખો.",
+          en: "Location permission was denied. Allow location access in browser settings, enter a landmark below, or select the village center.",
+        },
+      };
+    case "position_unavailable":
+      return {
+        tone: "error",
+        message: {
+          gu: "ડિવાઇસ GPS સિગ્નલ ઉપલબ્ધ નથી. ખુલ્લી જગ્યાએ ફરી પ્રયાસ કરો અથવા સ્થળનું નામ લખો.",
+          en: "GPS signal is currently unavailable on your device. Try again outdoors or type a landmark below.",
+        },
+      };
+    case "timeout":
+      return {
+        tone: "error",
+        message: {
+          gu: "GPS સ્થાન મેળવવામાં સમય મર્યાદા પૂર્ણ થઈ. ફરી પ્રયાસ કરો અથવા સ્થળનું નામ લખો.",
+          en: "GPS location request timed out. Please retry or enter a village landmark below.",
+        },
+      };
+    case "unsupported":
+      return {
+        tone: "error",
+        message: {
+          gu: "આ બ્રાઉઝર અથવા ડિવાઇસમાં GPS સપોર્ટેડ નથી. કૃપા કરીને સ્થળનું નામ લખો.",
+          en: "Geolocation is not supported on this browser/device. Please enter a landmark manually.",
+        },
+      };
+    case "fallback_center":
+      return {
+        tone: "warning",
+        message: {
+          gu: `વેજાગામ કેન્દ્રિય સ્થાન (આશરે: ${VEJAGAM_CENTER_COORDS.lat}° N, ${VEJAGAM_CENTER_COORDS.lng}° E) પસંદ કરેલ છે. ચોકસાઈ માટે નીચે સ્થળની ઓળખ અવશ્ય લખો.`,
+          en: `Vejagam village center selected (Approx: ${VEJAGAM_CENTER_COORDS.lat}° N, ${VEJAGAM_CENTER_COORDS.lng}° E). Please add a landmark description below.`,
+        },
+      };
+  }
+}
+
+export function validateReportFormStep(
+  step: number,
+  state: ReportValidationInput
+): StepValidationResult {
+  if (step === 1) {
+    if (!state.selectedCategory || !VALID_REPORT_CATEGORIES.has(state.selectedCategory)) {
+      return {
+        valid: false,
+        step: 1,
+        error: {
+          gu: "કૃપા કરીને સમસ્યાની યોગ્ય કેટેગરી પસંદ કરો.",
+          en: "Please select a valid problem category.",
+        },
+        suggestion: {
+          gu: "ઉપર દર્શાવેલ ૯ વિકલ્પોમાંથી એક પર ટેપ કરો.",
+          en: "Tap one of the 9 category options above to proceed.",
+        },
+      };
+    }
+    return { valid: true };
+  }
+
+  if (step === 2) {
+    const trimmedLoc = state.locationText.trim();
+    if (trimmedLoc.length > 200) {
+      return {
+        valid: false,
+        step: 2,
+        error: {
+          gu: "સ્થળનું વર્ણન ૨૦૦ અક્ષરોથી વધુ લાંબુ હોવું ન જોઈએ.",
+          en: "Location landmark description must be 200 characters or fewer.",
+        },
+        suggestion: {
+          gu: "ફક્ત નજીકનું મુખ્ય સ્થળ અથવા શેરીનું ટૂંકું નામ લખો.",
+          en: "Provide a concise landmark or street name.",
+        },
+      };
+    }
+    if (!state.coords && trimmedLoc.length === 0) {
+      return {
+        valid: false,
+        step: 2,
+        error: {
+          gu: "સ્થળનું વર્ણન અથવા GPS લોકેશન જરૂરી છે.",
+          en: "A location landmark or GPS coordinate is required.",
+        },
+        suggestion: {
+          gu: "ગામમાં સમસ્યા ક્યાં છે તેનું નામ લખો (ઓછામાં ઓછા ૩ અક્ષર) અથવા GPS બટન દબાવો.",
+          en: "Enter a recognizable village landmark (at least 3 characters) or tap 'Lock GPS Location'.",
+        },
+      };
+    }
+    if (trimmedLoc.length > 0 && trimmedLoc.length < 3) {
+      return {
+        valid: false,
+        step: 2,
+        error: {
+          gu: "સ્થળની ઓળખ ઓછામાં ઓછી ૩ અક્ષરોની હોવી જરૂરી છે.",
+          en: "Location landmark must be at least 3 characters long.",
+        },
+        suggestion: {
+          gu: "દા.ત. 'પ્રાથમિક શાળા પાસે' અથવા 'પાણીની ટાંકી નજીક' લખો.",
+          en: "For example, 'Near water tank' or 'Behind panchayat hall'.",
+        },
+      };
+    }
+    return { valid: true };
+  }
+
+  if (step === 3) {
+    const trimmedDesc = state.description.trim();
+    if (!state.photoPreview && !state.voiceNoteRecorded) {
+      if (!trimmedDesc) {
+        return {
+          valid: false,
+          step: 3,
+          error: {
+            gu: "પુરાવા માટે ફોટો, વૉઇસ નોંધ અથવા સમસ્યાની વિગત આપવી જરૂરી છે.",
+            en: "Please attach a photo, record a voice note, or write a problem description.",
+          },
+          suggestion: {
+            gu: "જો ફોટો ન હોય તો નીચે બોક્સમાં ઓછામાં ઓછા ૧૦ અક્ષરોનું વર્ણન લખો.",
+            en: "Without a photo or voice note, enter a description of at least 10 characters.",
+          },
+        };
+      }
+      if (trimmedDesc.length < 10) {
+        return {
+          valid: false,
+          step: 3,
+          error: {
+            gu: "ફોટો કે વૉઇસ નોંધ વગર સમસ્યાનું વર્ણન ઓછામાં ઓછું ૧૦ અક્ષરોનું લખો.",
+            en: "Without a photo or voice note, please enter at least 10 characters describing the issue.",
+          },
+          suggestion: {
+            gu: "સમસ્યા શું છે અને કેટલા દિવસથી છે તે ટૂંકમાં સ્પષ્ટ લખો.",
+            en: "Briefly clarify what the issue is and how long it has persisted.",
+          },
+        };
+      }
+    }
+
+    if (!state.impactUnknown) {
+      const households = parsePositiveIntCount(state.affectedHouseholdsInput, 50000);
+      const people = parsePositiveIntCount(state.affectedPeopleInput, 200000);
+
+      if (!households.valid) {
+        return {
+          valid: false,
+          step: 3,
+          error: {
+            gu: "અસરગ્રસ્ત ઘરોની સંખ્યા ૧ થી ૫૦,૦૦૦ વચ્ચેની પૂર્ણ સંખ્યા હોવી જોઈએ.",
+            en: "Affected households must be a whole number between 1 and 50,000.",
+          },
+          suggestion: {
+            gu: "જો ચોક્કસ આંકડો ખબર ન હોય તો 'અજ્ઞાત તરીકે નોંધો' વિકલ્પ પસંદ કરો.",
+            en: "If unsure, check 'Exact count unknown (Mark as Unknown)'.",
+          },
+        };
+      }
+
+      if (!people.valid) {
+        return {
+          valid: false,
+          step: 3,
+          error: {
+            gu: "અસરગ્રસ્ત નાગરિકોની સંખ્યા ૧ થી ૨,૦૦,૦૦૦ વચ્ચેની પૂર્ણ સંખ્યા હોવી જોઈએ.",
+            en: "Affected people must be a whole number between 1 and 200,000.",
+          },
+          suggestion: {
+            gu: "જો ચોક્કસ આંકડો ખબર ન હોય તો 'અજ્ઞાત તરીકે નોંધો' વિકલ્પ પસંદ કરો.",
+            en: "If unsure, check 'Exact count unknown (Mark as Unknown)'.",
+          },
+        };
+      }
+
+      if (households.value === null && people.value === null) {
+        return {
+          valid: false,
+          step: 3,
+          error: {
+            gu: "અસરગ્રસ્ત ઘરો/નાગરિકોની સંખ્યા દાખલ કરો અથવા 'અજ્ઞાત' વિકલ્પ પસંદ કરો.",
+            en: "Please enter estimated affected households/people or check 'Exact count unknown'.",
+          },
+          suggestion: {
+            gu: "ખોટી અંદાજિત સંખ્યાને બદલે સાચો આંકડો લખો અથવા 'અજ્ઞાત' ટિક કરો.",
+            en: "Provide actual estimates or explicitly mark the scale as Unknown.",
+          },
+        };
+      }
+    }
+
+    return { valid: true };
+  }
+
+  if (step === 4) {
+    if (state.reportingType === "individual") {
+      const trimmedName = state.reporterName.trim();
+      if (trimmedName.length > 0 && trimmedName.length < 2) {
+        return {
+          valid: false,
+          step: 4,
+          error: {
+            gu: "નામ દાખલ કરતી વખતે ઓછામાં ઓછા ૨ અક્ષરો લખો અથવા ખાલી રાખો.",
+            en: "If entering your name, please provide at least 2 characters or leave it blank.",
+          },
+          suggestion: {
+            gu: "તમારું પૂરું નામ લખો અથવા નામનું ખાનું ખાલી રાખો.",
+            en: "Enter your full name or clear the optional name field.",
+          },
+        };
+      }
+
+      if (!state.reporterPhone.trim()) {
+        return {
+          valid: false,
+          step: 4,
+          error: {
+            gu: "મોબાઈલ નંબર દાખલ કરવો ફરજિયાત છે.",
+            en: "Mobile phone number is required for individual reporting.",
+          },
+          suggestion: {
+            gu: "SMS અપડેટ માટે ૧૦ અંકનો મોબાઈલ નંબર લખો, અથવા 'સંપૂર્ણ અનામી' વિકલ્પ પસંદ કરો.",
+            en: "Provide a valid 10-digit mobile number for updates, or choose Anonymous Filing.",
+          },
+        };
+      }
+
+      if (!isValidIndianMobile(state.reporterPhone)) {
+        return {
+          valid: false,
+          step: 4,
+          error: {
+            gu: "અમાન્ય મોબાઈલ નંબર. કૃપા કરીને ૬ થી ૯ વચ્ચેથી શરૂ થતો ૧૦ અંકનો ભારતીય મોબાઈલ નંબર દાખલ કરો.",
+            en: "Invalid phone number. Please enter a valid 10-digit Indian mobile number starting with 6-9.",
+          },
+          suggestion: {
+            gu: "ઉદાહરણ તરીકે: 9876543210 (વધારાના ચિહ્નો વગર), અથવા અનામી નોંધણી પસંદ કરો.",
+            en: "Example: 9876543210, or switch to Anonymous Filing.",
+          },
+        };
+      }
+    }
+
+    if (!state.dpdpConsent) {
+      return {
+        valid: false,
+        step: 4,
+        error: {
+          gu: "સબમિટ કરવા માટે DPDP Act 2023 ડેટા સંમતિ અનિવાર્ય છે.",
+          en: "Explicit data consent under DPDP Act 2023 is required before continuing.",
+        },
+        suggestion: {
+          gu: "આગળ વધવા માટે નીચે આપેલા સંમતિ ચેકબોક્સ પર ટિક કરો.",
+          en: "Please check the DPDP consent checkbox below to proceed.",
+        },
+      };
+    }
+
+    return { valid: true };
+  }
+
+  if (step === 5) {
+    for (let s = 1; s <= 4; s += 1) {
+      const check = validateReportFormStep(s, state);
+      if (!check.valid) {
+        return check;
+      }
+    }
+    return { valid: true };
+  }
+
+  return { valid: true };
+}
+
 export const ReportPage: React.FC = () => {
   const { t, i18n } = useTranslation();
   const lang = i18n.language as "gu" | "en";
@@ -48,14 +468,17 @@ export const ReportPage: React.FC = () => {
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [locationText, setLocationText] = useState<string>("");
   const [gpsLoading, setGpsLoading] = useState<boolean>(false);
-  const [gpsStatus, setGpsStatus] = useState<string>("");
+  const [gpsFeedbackKind, setGpsFeedbackKind] = useState<GpsFeedbackKind | null>(null);
   const [description, setDescription] = useState<string>("");
+  const [affectedHouseholdsInput, setAffectedHouseholdsInput] = useState<string>("");
+  const [affectedPeopleInput, setAffectedPeopleInput] = useState<string>("");
+  const [impactUnknown, setImpactUnknown] = useState<boolean>(false);
   const [isRecording, setIsRecording] = useState<boolean>(false);
   const [voiceNoteRecorded, setVoiceNoteRecorded] = useState<boolean>(false);
   const [reportingType, setReportingType] = useState<"individual" | "anonymous">("individual");
   const [reporterName, setReporterName] = useState<string>("");
   const [reporterPhone, setReporterPhone] = useState<string>("");
-  const [dpdpConsent, setDpdpConsent] = useState<boolean>(true);
+  const [dpdpConsent, setDpdpConsent] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [errorSuggestion, setErrorSuggestion] = useState<string | null>(null);
   const [showConfirmModal, setShowConfirmModal] = useState<boolean>(false);
@@ -65,21 +488,59 @@ export const ReportPage: React.FC = () => {
   const [submittedCaseId, setSubmittedCaseId] = useState<string>("");
   const [draftSavedAt, setDraftSavedAt] = useState<string>("");
 
+  const clearValidationError = () => {
+    if (errorMessage) setErrorMessage(null);
+    if (errorSuggestion) setErrorSuggestion(null);
+  };
+
   // Load draft on mount
   useEffect(() => {
-    const savedDraft = localStorage.getItem("vejagam_report_draft");
+    const savedDraft = localStorage.getItem(REPORT_DRAFT_STORAGE_KEY);
     if (savedDraft) {
       try {
         const d = JSON.parse(savedDraft);
-        if (d.selectedCategory) setSelectedCategory(d.selectedCategory);
-        if (d.photoPreview) setPhotoPreview(d.photoPreview);
-        if (d.locationText) setLocationText(d.locationText);
-        if (d.coords) setCoords(d.coords);
-        if (d.description) setDescription(d.description);
-        if (d.reportingType) setReportingType(d.reportingType);
-        if (d.reporterName) setReporterName(d.reporterName);
-        if (d.reporterPhone) setReporterPhone(d.reporterPhone);
-        if (d.draftSavedAt) setDraftSavedAt(d.draftSavedAt);
+        if (
+          typeof d.selectedCategory === "string" &&
+          VALID_REPORT_CATEGORIES.has(d.selectedCategory as ProblemCategory)
+        ) {
+          setSelectedCategory(d.selectedCategory as ProblemCategory);
+        }
+        if (typeof d.photoPreview === "string" && d.photoPreview.startsWith("data:image/")) {
+          setPhotoPreview(d.photoPreview);
+        }
+        if (typeof d.locationText === "string") setLocationText(d.locationText);
+        if (
+          d.coords &&
+          typeof d.coords.lat === "number" &&
+          Number.isFinite(d.coords.lat) &&
+          typeof d.coords.lng === "number" &&
+          Number.isFinite(d.coords.lng)
+        ) {
+          setCoords({ lat: d.coords.lat, lng: d.coords.lng });
+          if (
+            d.coords.lat === VEJAGAM_CENTER_COORDS.lat &&
+            d.coords.lng === VEJAGAM_CENTER_COORDS.lng
+          ) {
+            setGpsFeedbackKind("fallback_center");
+          } else {
+            setGpsFeedbackKind("locked");
+          }
+        }
+        if (typeof d.description === "string") setDescription(d.description);
+        if (typeof d.affectedHouseholdsInput === "string") {
+          setAffectedHouseholdsInput(d.affectedHouseholdsInput);
+        }
+        if (typeof d.affectedPeopleInput === "string") {
+          setAffectedPeopleInput(d.affectedPeopleInput);
+        }
+        if (typeof d.impactUnknown === "boolean") setImpactUnknown(d.impactUnknown);
+        if (d.reportingType === "individual" || d.reportingType === "anonymous") {
+          setReportingType(d.reportingType);
+        }
+        if (typeof d.reporterName === "string") setReporterName(d.reporterName);
+        if (typeof d.reporterPhone === "string") setReporterPhone(d.reporterPhone);
+        if (typeof d.dpdpConsent === "boolean") setDpdpConsent(d.dpdpConsent);
+        if (typeof d.draftSavedAt === "string") setDraftSavedAt(d.draftSavedAt);
       } catch (err) {
         console.error("Draft load failed", err);
       }
@@ -91,11 +552,16 @@ export const ReportPage: React.FC = () => {
     if (!isSubmitted) {
       const hasContent = Boolean(
         selectedCategory ||
-        photoPreview ||
-        locationText ||
-        description ||
-        reporterName ||
-        reporterPhone
+          photoPreview ||
+          coords ||
+          locationText ||
+          description ||
+          affectedHouseholdsInput ||
+          affectedPeopleInput ||
+          impactUnknown ||
+          reporterName ||
+          reporterPhone ||
+          dpdpConsent
       );
 
       if (hasContent) {
@@ -106,13 +572,17 @@ export const ReportPage: React.FC = () => {
           locationText,
           coords,
           description,
+          affectedHouseholdsInput,
+          affectedPeopleInput,
+          impactUnknown,
           reportingType,
           reporterName,
           reporterPhone,
+          dpdpConsent,
           draftSavedAt: now,
         };
         try {
-          localStorage.setItem("vejagam_report_draft", JSON.stringify(draft));
+          localStorage.setItem(REPORT_DRAFT_STORAGE_KEY, JSON.stringify(draft));
           setDraftSavedAt(now);
         } catch {}
       }
@@ -123,21 +593,36 @@ export const ReportPage: React.FC = () => {
     locationText,
     coords,
     description,
+    affectedHouseholdsInput,
+    affectedPeopleInput,
+    impactUnknown,
     reportingType,
     reporterName,
     reporterPhone,
+    dpdpConsent,
     isSubmitted,
   ]);
 
   const handleDiscardDraft = () => {
-    localStorage.removeItem("vejagam_report_draft");
+    try {
+      localStorage.removeItem(REPORT_DRAFT_STORAGE_KEY);
+    } catch {}
     setSelectedCategory("");
     setPhotoPreview(null);
+    setCoords(null);
     setLocationText("");
+    setGpsFeedbackKind(null);
     setDescription("");
+    setAffectedHouseholdsInput("");
+    setAffectedPeopleInput("");
+    setImpactUnknown(false);
+    setReportingType("individual");
     setReporterName("");
     setReporterPhone("");
+    setDpdpConsent(false);
     setVoiceNoteRecorded(false);
+    setErrorMessage(null);
+    setErrorSuggestion(null);
     setDraftSavedAt("");
     setCurrentStep(1);
     showToast(
@@ -162,81 +647,117 @@ export const ReportPage: React.FC = () => {
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setPhotoPreview(reader.result as string);
+    if (!file) return;
+
+    const validation = validatePhotoFile(file);
+    if (!validation.valid) {
+      e.target.value = "";
+      setErrorMessage(validation.error[lang]);
+      setErrorSuggestion(validation.suggestion[lang]);
+      showToast(validation.error[lang], "error");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      if (typeof reader.result === "string") {
+        setPhotoPreview(reader.result);
+        clearValidationError();
         showToast(
           lang === "gu" ? "ફોટો પુરાવો ઉમેરાયો છે!" : "Photo evidence attached!",
           "success"
         );
-      };
-      reader.readAsDataURL(file);
-    }
+      }
+    };
+    reader.onerror = () => {
+      const msg =
+        lang === "gu"
+          ? "ફોટો વાંચવામાં ભૂલ આવી. કૃપા કરીને ફરી પ્રયાસ કરો."
+          : "Could not read photo file. Please try again.";
+      setErrorMessage(msg);
+      showToast(msg, "error");
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleGetGPS = () => {
     setGpsLoading(true);
-    setGpsStatus("");
-    if ("geolocation" in navigator) {
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          const lockedCoords = {
-            lat: Number(pos.coords.latitude.toFixed(5)),
-            lng: Number(pos.coords.longitude.toFixed(5)),
-          };
-          setCoords(lockedCoords);
-          setGpsLoading(false);
-          setGpsStatus(
-            lang === "gu"
-              ? `જીપીએસ સફળતાપૂર્વક મેળવાયું: ${lockedCoords.lat}° N, ${lockedCoords.lng}° E`
-              : `GPS locked: ${lockedCoords.lat}° N, ${lockedCoords.lng}° E`
-          );
-          showToast(
-            lang === "gu" ? "GPS ભૌગોલિક સ્થાન સફળતાપૂર્વક મેળવાયું!" : "GPS coordinates locked!",
-            "success"
-          );
-        },
-        (err) => {
-          // Village Center Fallback with clear disclosure
-          const fallbackCoords = { lat: 22.27, lng: 70.82 };
-          setCoords(fallbackCoords);
-          setGpsLoading(false);
-          setGpsStatus(
-            lang === "gu"
-              ? "મોબાઈલ જીપીએસ અનુમતિ ન મળવાથી વેજાગામ કેન્દ્ર કોઓર્ડિનેટ્સ ઉપયોગમાં લેવાયા."
-              : "Device GPS unavailable. Using default Vejagam village baseline coordinates."
-          );
-          showToast(
-            lang === "gu"
-              ? "વેજાગામ કેન્દ્રિય સ્થાન સેટ થયું"
-              : "Using Vejagam center coordinates",
-            "info"
-          );
-        },
-        { timeout: 8000 }
-      );
-    } else {
-      setCoords({ lat: 22.27, lng: 70.82 });
+    setGpsFeedbackKind(null);
+    clearValidationError();
+
+    if (!("geolocation" in navigator)) {
       setGpsLoading(false);
-      setGpsStatus("GPS not supported on device. Set to village center.");
+      setGpsFeedbackKind("unsupported");
+      const copy = getGpsStatusCopy("unsupported").message;
+      showToast(copy[lang], "error");
+      return;
     }
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = Number(pos.coords.latitude.toFixed(5));
+        const lng = Number(pos.coords.longitude.toFixed(5));
+        if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+          setGpsLoading(false);
+          setGpsFeedbackKind("position_unavailable");
+          showToast(getGpsStatusCopy("position_unavailable").message[lang], "error");
+          return;
+        }
+
+        const lockedCoords = { lat, lng };
+        setCoords(lockedCoords);
+        setGpsLoading(false);
+        setGpsFeedbackKind("locked");
+        showToast(
+          lang === "gu"
+            ? "GPS ભૌગોલિક સ્થાન સફળતાપૂર્વક મેળવાયું!"
+            : "GPS coordinates locked!",
+          "success"
+        );
+      },
+      (err) => {
+        setGpsLoading(false);
+        let kind: GpsFeedbackKind = "position_unavailable";
+        if (err && typeof err.code === "number") {
+          if (err.code === 1) kind = "permission_denied";
+          else if (err.code === 3) kind = "timeout";
+          else kind = "position_unavailable";
+        }
+        setGpsFeedbackKind(kind);
+        showToast(getGpsStatusCopy(kind).message[lang], "error");
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+    );
+  };
+
+  const handleUseCenterFallback = () => {
+    setCoords({ ...VEJAGAM_CENTER_COORDS });
+    setGpsFeedbackKind("fallback_center");
+    clearValidationError();
+    showToast(
+      lang === "gu"
+        ? "વેજાગામ કેન્દ્રિય સ્થાન (આશરે) સેટ થયું"
+        : "Using Vejagam village center (approx.)",
+      "info"
+    );
   };
 
   const toggleVoiceRecording = () => {
     if (isRecording) {
       setIsRecording(false);
       setVoiceNoteRecorded(true);
+      clearValidationError();
       showToast(
         lang === "gu" ? "વૉઇસ નોંધ સેવ થઈ ગઈ છે!" : "Voice note recorded!",
         "success"
       );
     } else {
       setIsRecording(true);
-      // Simulate 5-second voice capture if MediaRecorder is not configured
+      // Simulate 4-second voice capture if MediaRecorder is not configured
       setTimeout(() => {
         setIsRecording(false);
         setVoiceNoteRecorded(true);
+        clearValidationError();
         if (!description.trim()) {
           setDescription(
             lang === "gu"
@@ -249,75 +770,31 @@ export const ReportPage: React.FC = () => {
   };
 
   // Step Validation
+  const getValidationSnapshot = (): ReportValidationInput => ({
+    selectedCategory,
+    coords,
+    locationText,
+    photoPreview,
+    voiceNoteRecorded,
+    description,
+    impactUnknown,
+    affectedHouseholdsInput,
+    affectedPeopleInput,
+    reportingType,
+    reporterName,
+    reporterPhone,
+    dpdpConsent,
+  });
+
   const validateStep = (step: number): boolean => {
     setErrorMessage(null);
     setErrorSuggestion(null);
 
-    if (step === 1) {
-      if (!selectedCategory) {
-        setErrorMessage(
-          lang === "gu" ? "કૃપા કરીને સમસ્યાની કેટેગરી પસંદ કરો." : "Please select a problem category."
-        );
-        setErrorSuggestion(
-          lang === "gu" ? "ઉપર દર્શાવેલ ૯ વિકલ્પોમાંથી એક પર ટેપ કરો." : "Tap one of the 9 category options above to proceed."
-        );
-        return false;
-      }
-    }
-
-    if (step === 2) {
-      if (!locationText.trim() && !coords) {
-        setErrorMessage(
-          lang === "gu" ? "સ્થળની વિગત અથવા જીપીએસ જરૂરી છે." : "Location description or GPS coordinate is required."
-        );
-        setErrorSuggestion(
-          lang === "gu"
-            ? "ગામમાં સમસ્યા ક્યાં છે તેનું નામ લખો (દા.ત. ગામની શાળા પાસે) અથવા જીપીએસ બટન દબાવો."
-            : "Enter a village landmark or tap 'Lock GPS Location' to continue."
-        );
-        return false;
-      }
-    }
-
-    if (step === 3) {
-      if (!photoPreview && !description.trim() && !voiceNoteRecorded) {
-        setErrorMessage(
-          lang === "gu"
-            ? "પુરાવા માટે ફોટો અથવા વિગત અથવા વૉઇસ નોંધ આપવી જરૂરી છે."
-            : "Please attach a photo, enter a brief description, or record a voice note."
-        );
-        setErrorSuggestion(
-          lang === "gu"
-            ? "તમારી પાસે ફોટો ન હોય તો નીચે બોક્સમાં સમસ્યાનું વર્ણન લખી શકો છો."
-            : "If you don't have a photo, type a short description in the text box."
-        );
-        return false;
-      }
-    }
-
-    if (step === 4) {
-      if (!dpdpConsent) {
-        setErrorMessage(
-          lang === "gu" ? "ડેટા સંમતિ અનિવાર્ય છે." : "Data consent is required under DPDP Act 2023."
-        );
-        setErrorSuggestion(
-          lang === "gu"
-            ? "ચકાસણી માટે સંમતિ ચેકબોક્સ પર ક્લિક કરો."
-            : "Please check the consent checkbox to protect your submission rights."
-        );
-        return false;
-      }
-      if (reportingType === "individual" && !reporterPhone.trim()) {
-        setErrorMessage(
-          lang === "gu" ? "મોબાઈલ નંબર દાખલ કરો." : "Please enter your mobile phone number."
-        );
-        setErrorSuggestion(
-          lang === "gu"
-            ? "પંચાયત તરફથી સ્થિતિ અપડેટ આપવા માટે ૧૦ અંકનો નંબર લખો, અથવા અનામી વિકલ્પ પસંદ કરો."
-            : "Provide a 10-digit number for SMS updates, or switch to Anonymous mode."
-        );
-        return false;
-      }
+    const result = validateReportFormStep(step, getValidationSnapshot());
+    if (!result.valid) {
+      setErrorMessage(result.error[lang]);
+      setErrorSuggestion(result.suggestion[lang]);
+      return false;
     }
 
     return true;
@@ -329,7 +806,7 @@ export const ReportPage: React.FC = () => {
         setCurrentStep(currentStep + 1);
         window.scrollTo({ top: 0, behavior: "smooth" });
       } else {
-        // Step 5: Trigger Confirm Dialog
+        // Step 5: Re-verify all steps and consent before triggering Confirm Dialog
         setShowConfirmModal(true);
       }
     }
@@ -338,6 +815,7 @@ export const ReportPage: React.FC = () => {
   const handleBackStep = () => {
     if (currentStep > 1) {
       setErrorMessage(null);
+      setErrorSuggestion(null);
       setCurrentStep(currentStep - 1);
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -346,17 +824,39 @@ export const ReportPage: React.FC = () => {
   const handleFinalSubmit = () => {
     setShowConfirmModal(false);
 
+    if (!validateStep(5)) {
+      showToast(
+        lang === "gu"
+          ? "સબમિટ કરતા પહેલા કૃપા કરીને જરૂરી વિગતો અને સંમતિ પૂર્ણ કરો."
+          : "Please complete all required fields and DPDP consent before submitting.",
+        "error"
+      );
+      return;
+    }
+
+    const parsedHouseholds = impactUnknown
+      ? null
+      : parsePositiveIntCount(affectedHouseholdsInput, 50000).value;
+    const parsedPeople = impactUnknown
+      ? null
+      : parsePositiveIntCount(affectedPeopleInput, 200000).value;
+
+    const trimmedLocation = locationText.trim();
+    const trimmedDescription = description.trim();
+
     const createdProblem = createGrievance({
       title: {
-        gu: `નાગરિક રજૂઆત: ${t(`report.categories.${selectedCategory || "other"}`)} (${locationText || "વેજાગામ"})`,
-        en: `Citizen Filing: ${t(`report.categories.${selectedCategory || "other"}`)} (${locationText || "Vejagam"})`,
+        gu: `નાગરિક રજૂઆત: ${t(`report.categories.${selectedCategory || "other"}`)} (${trimmedLocation || "વેજાગામ"})`,
+        en: `Citizen Filing: ${t(`report.categories.${selectedCategory || "other"}`)} (${trimmedLocation || "Vejagam"})`,
       },
       category: (selectedCategory as ProblemCategory) || "other",
       description: {
-        gu: description || "નાગરિક દ્વારા નોંધાયેલ રજૂઆત.",
-        en: description || "Recorded citizen grievance without extended text.",
+        gu: trimmedDescription || "નાગરિક દ્વારા નોંધાયેલ રજૂઆત.",
+        en: trimmedDescription || "Recorded citizen grievance without extended text.",
       },
-      location: coords || { lat: 22.27, lng: 70.82 },
+      location: coords || { ...VEJAGAM_CENTER_COORDS },
+      affectedHouseholds: parsedHouseholds,
+      affectedPeople: parsedPeople,
       evidencePhotos: photoPreview ? [photoPreview] : [],
     });
     const caseId = createdProblem.id;
@@ -364,7 +864,7 @@ export const ReportPage: React.FC = () => {
 
     // Clear saved draft after submission
     try {
-      localStorage.removeItem("vejagam_report_draft");
+      localStorage.removeItem(REPORT_DRAFT_STORAGE_KEY);
     } catch {}
 
     setIsSubmitted(true);
@@ -570,7 +1070,10 @@ export const ReportPage: React.FC = () => {
                               <button
                                 key={cat.key}
                                 type="button"
-                                onClick={() => setSelectedCategory(cat.key)}
+                                onClick={() => {
+                                  setSelectedCategory(cat.key);
+                                  clearValidationError();
+                                }}
                                 className={`min-h-[64px] p-4 rounded-xl border text-left flex items-center gap-3 transition-all ${
                                   isSelected
                                     ? "bg-orange-50 border-orange-600 ring-2 ring-orange-400 shadow-sm"
@@ -623,7 +1126,7 @@ export const ReportPage: React.FC = () => {
                 </div>
 
                 {/* GPS Trigger Button */}
-                <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
+                <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-2.5">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                       <span className="text-xs font-bold text-slate-800 block">
@@ -631,29 +1134,71 @@ export const ReportPage: React.FC = () => {
                       </span>
                       <span className="text-[11px] text-slate-500">
                         {coords
-                          ? `${coords.lat}° N, ${coords.lng}° E (Locked)`
+                          ? gpsFeedbackKind === "fallback_center"
+                            ? lang === "gu"
+                              ? `${coords.lat}° N, ${coords.lng}° E (વેજાગામ કેન્દ્ર - આશરે)`
+                              : `${coords.lat}° N, ${coords.lng}° E (Vejagam Center Approx.)`
+                            : lang === "gu"
+                            ? `${coords.lat}° N, ${coords.lng}° E (ચોક્કસ GPS લોક થયું)`
+                            : `${coords.lat}° N, ${coords.lng}° E (GPS Locked)`
                           : lang === "gu"
                           ? "તમારા ફોનમાંથી ચોક્કસ સ્થળ મેળવો"
                           : "Capture exact coordinates from device"}
                       </span>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={handleGetGPS}
-                      disabled={gpsLoading}
-                      className="btn-secondary text-xs px-4 py-2 shrink-0 inline-flex items-center gap-1.5"
-                    >
-                      <MapPin size={15} className="text-orange-700" />
-                      <span>{gpsLoading ? "Locking..." : coords ? "Update GPS" : "Lock GPS Location"}</span>
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={handleGetGPS}
+                        disabled={gpsLoading}
+                        className="btn-secondary text-xs px-4 py-2 shrink-0 inline-flex items-center gap-1.5 disabled:opacity-60"
+                      >
+                        <MapPin size={15} className="text-orange-700" />
+                        <span>
+                          {gpsLoading
+                            ? lang === "gu"
+                              ? "લોકેશન મેળવાય છે..."
+                              : "Locking GPS..."
+                            : coords
+                            ? lang === "gu"
+                              ? "GPS અપડેટ કરો"
+                              : "Update GPS"
+                            : lang === "gu"
+                            ? "GPS લોકેશન મેળવો"
+                            : "Lock GPS Location"}
+                        </span>
+                      </button>
+
+                      {(!coords || gpsFeedbackKind === "permission_denied" || gpsFeedbackKind === "position_unavailable" || gpsFeedbackKind === "timeout" || gpsFeedbackKind === "unsupported") && (
+                        <button
+                          type="button"
+                          onClick={handleUseCenterFallback}
+                          className="text-xs font-bold px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition"
+                        >
+                          {lang === "gu" ? "વેજાગામ કેન્દ્ર (આશરે) વાપરો" : "Use Village Center (Approx.)"}
+                        </button>
+                      )}
+                    </div>
                   </div>
 
-                  {gpsStatus && (
-                    <p className="text-[11px] font-medium text-slate-600 pt-1 border-t border-slate-200">
-                      {gpsStatus}
-                    </p>
-                  )}
+                  {gpsFeedbackKind && (() => {
+                    const gpsCopy = getGpsStatusCopy(gpsFeedbackKind, coords);
+                    const toneClasses =
+                      gpsCopy.tone === "success"
+                        ? "text-emerald-800 bg-emerald-50 border-emerald-200"
+                        : gpsCopy.tone === "warning"
+                        ? "text-amber-900 bg-amber-50 border-amber-200"
+                        : "text-rose-800 bg-rose-50 border-rose-200";
+                    return (
+                      <p
+                        role={gpsCopy.tone === "error" ? "alert" : "status"}
+                        className={`text-[11px] font-medium px-3 py-2 rounded-xl border ${toneClasses}`}
+                      >
+                        {gpsCopy.message[lang]}
+                      </p>
+                    );
+                  })()}
                 </div>
 
                 <InlineHint text={t("micro.whyLocation")} />
@@ -667,7 +1212,10 @@ export const ReportPage: React.FC = () => {
                     id="location-text"
                     type="text"
                     value={locationText}
-                    onChange={(e) => setLocationText(e.target.value)}
+                    onChange={(e) => {
+                      setLocationText(e.target.value);
+                      clearValidationError();
+                    }}
                     placeholder={
                       lang === "gu"
                         ? "દા.ત. ગામના પાણીની ટાંકી પાસે, પ્રાથમિક શાળા નજીક"
@@ -728,11 +1276,11 @@ export const ReportPage: React.FC = () => {
                       <span className="text-xs font-bold text-slate-800">
                         {lang === "gu" ? "કેમેરાથી ફોટો પાડો અથવા અપલોડ કરો" : "Take Photo with Camera or Upload"}
                       </span>
-                      <span className="text-[11px] text-slate-500 mt-0.5">JPG, PNG (Max 5MB)</span>
+                      <span className="text-[11px] text-slate-500 mt-0.5">JPG, PNG, WEBP (Max 5MB)</span>
                       <input
                         id="photo-file"
                         type="file"
-                        accept="image/*"
+                        accept="image/jpeg,image/png,image/webp"
                         capture="environment"
                         onChange={handlePhotoUpload}
                         className="sr-only"
@@ -804,7 +1352,10 @@ export const ReportPage: React.FC = () => {
                     id="problem-desc"
                     rows={3}
                     value={description}
-                    onChange={(e) => setDescription(e.target.value)}
+                    onChange={(e) => {
+                      setDescription(e.target.value);
+                      clearValidationError();
+                    }}
                     placeholder={
                       lang === "gu"
                         ? "સમસ્યા શું છે અને તેનાથી કોને તકલીફ થાય છે તે લખો..."
@@ -817,6 +1368,106 @@ export const ReportPage: React.FC = () => {
                       lang === "gu"
                         ? "દા.ત. પાઇપલાઇનમાં ભંગાણ થવાથી ૨ દિવસથી પાણી મળતું નથી."
                         : "e.g. Drinking water pipeline leak affecting 20 houses."
+                    }
+                  />
+                </div>
+
+                {/* Affected Households & Population */}
+                <div className="pt-3 border-t border-slate-100 space-y-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <span className="block text-xs font-bold text-slate-800 uppercase">
+                      {lang === "gu"
+                        ? "૪. અસરગ્રસ્ત ઘરો અને નાગરિકોની સંખ્યા *"
+                        : "4. Affected Households & Population *"}
+                    </span>
+                    <label
+                      htmlFor="impact-unknown-box"
+                      className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer"
+                    >
+                      <input
+                        id="impact-unknown-box"
+                        type="checkbox"
+                        checked={impactUnknown}
+                        onChange={(e) => {
+                          setImpactUnknown(e.target.checked);
+                          clearValidationError();
+                        }}
+                        className="w-4 h-4 text-orange-600 rounded border-slate-300 focus:ring-orange-600"
+                      />
+                      <span>
+                        {lang === "gu"
+                          ? "ચોક્કસ સંખ્યા ખબર નથી (અજ્ઞાત તરીકે નોંધો)"
+                          : "Exact numbers unknown (Mark as Unknown)"}
+                      </span>
+                    </label>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label htmlFor="affected-households" className="block text-[11px] font-bold text-slate-700 mb-1">
+                        {lang === "gu" ? "અસરગ્રસ્ત ઘરોની સંખ્યા" : "Affected Households"}
+                      </label>
+                      <input
+                        id="affected-households"
+                        type="number"
+                        inputMode="numeric"
+                        min={1}
+                        max={50000}
+                        step={1}
+                        disabled={impactUnknown}
+                        value={impactUnknown ? "" : affectedHouseholdsInput}
+                        onChange={(e) => {
+                          setAffectedHouseholdsInput(e.target.value);
+                          clearValidationError();
+                        }}
+                        placeholder={
+                          impactUnknown
+                            ? lang === "gu"
+                              ? "અજ્ઞાત તરીકે નોંધાશે"
+                              : "Will be marked Unknown"
+                            : lang === "gu"
+                            ? "દા.ત. 25"
+                            : "e.g. 25"
+                        }
+                        className="w-full px-4 py-2.5 text-xs sm:text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-orange-600 focus:outline-none bg-white font-medium disabled:bg-slate-100 disabled:text-slate-400"
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="affected-people" className="block text-[11px] font-bold text-slate-700 mb-1">
+                        {lang === "gu" ? "અસરગ્રસ્ત નાગરિકોની સંખ્યા" : "Affected Population (People)"}
+                      </label>
+                      <input
+                        id="affected-people"
+                        type="number"
+                        inputMode="numeric"
+                        min={1}
+                        max={200000}
+                        step={1}
+                        disabled={impactUnknown}
+                        value={impactUnknown ? "" : affectedPeopleInput}
+                        onChange={(e) => {
+                          setAffectedPeopleInput(e.target.value);
+                          clearValidationError();
+                        }}
+                        placeholder={
+                          impactUnknown
+                            ? lang === "gu"
+                              ? "અજ્ઞાત તરીકે નોંધાશે"
+                              : "Will be marked Unknown"
+                            : lang === "gu"
+                            ? "દા.ત. 120"
+                            : "e.g. 120"
+                        }
+                        className="w-full px-4 py-2.5 text-xs sm:text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-orange-600 focus:outline-none bg-white font-medium disabled:bg-slate-100 disabled:text-slate-400"
+                      />
+                    </div>
+                  </div>
+                  <FieldHelp
+                    helpText={
+                      lang === "gu"
+                        ? "અમે અંદાજિત ખોટા આંકડા આપોઆપ ઉમેરતા નથી — ફક્ત સાચો અંદાજ લખો અથવા 'અજ્ઞાત' પસંદ કરો."
+                        : "We do not assume default numbers — enter actual estimates or mark as Unknown."
                     }
                   />
                 </div>
@@ -841,7 +1492,10 @@ export const ReportPage: React.FC = () => {
                 <div className="grid grid-cols-2 gap-3" role="radiogroup">
                   <button
                     type="button"
-                    onClick={() => setReportingType("individual")}
+                    onClick={() => {
+                      setReportingType("individual");
+                      clearValidationError();
+                    }}
                     className={`min-h-[56px] p-4 rounded-2xl border text-left flex items-center gap-3 transition ${
                       reportingType === "individual"
                         ? "bg-orange-50 border-orange-600 ring-2 ring-orange-300"
@@ -863,7 +1517,10 @@ export const ReportPage: React.FC = () => {
 
                   <button
                     type="button"
-                    onClick={() => setReportingType("anonymous")}
+                    onClick={() => {
+                      setReportingType("anonymous");
+                      clearValidationError();
+                    }}
                     className={`min-h-[56px] p-4 rounded-2xl border text-left flex items-center gap-3 transition ${
                       reportingType === "anonymous"
                         ? "bg-orange-50 border-orange-600 ring-2 ring-orange-300"
@@ -894,7 +1551,10 @@ export const ReportPage: React.FC = () => {
                         id="reporter-name"
                         type="text"
                         value={reporterName}
-                        onChange={(e) => setReporterName(e.target.value)}
+                        onChange={(e) => {
+                          setReporterName(e.target.value);
+                          clearValidationError();
+                        }}
                         placeholder={lang === "gu" ? "દા.ત. રમેશભાઈ પટેલ" : "e.g. Ramesh Patel"}
                         className="w-full px-4 py-2.5 text-xs sm:text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-orange-600 focus:outline-none bg-white font-medium"
                       />
@@ -902,14 +1562,17 @@ export const ReportPage: React.FC = () => {
 
                     <div>
                       <label htmlFor="reporter-phone" className="block text-xs font-bold text-slate-800 uppercase mb-1">
-                        {lang === "gu" ? "મોબાઈલ નંબર (ફરજિયાત)" : "Mobile Phone (Required for updates)"}
+                        {lang === "gu" ? "મોબાઈલ નંબર (ફરજિયાત) *" : "Mobile Phone (Required for updates) *"}
                       </label>
                       <input
                         id="reporter-phone"
                         type="tel"
                         required
                         value={reporterPhone}
-                        onChange={(e) => setReporterPhone(e.target.value)}
+                        onChange={(e) => {
+                          setReporterPhone(e.target.value);
+                          clearValidationError();
+                        }}
                         placeholder="98XXXXXXXX"
                         className="w-full px-4 py-2.5 text-xs sm:text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-orange-600 focus:outline-none bg-white font-mono font-medium"
                       />
@@ -938,18 +1601,22 @@ export const ReportPage: React.FC = () => {
 
                 {/* DPDP Act 2023 Consent Checkbox */}
                 <div className="pt-3 border-t border-slate-100">
-                  <div className="flex items-start gap-2.5">
+                  <div className="flex items-start gap-2.5 p-3 rounded-xl bg-orange-50/60 border border-orange-200">
                     <input
                       id="dpdp-consent-box"
                       type="checkbox"
+                      required
                       checked={dpdpConsent}
-                      onChange={(e) => setDpdpConsent(e.target.checked)}
+                      onChange={(e) => {
+                        setDpdpConsent(e.target.checked);
+                        clearValidationError();
+                      }}
                       className="mt-1 w-4 h-4 text-orange-600 rounded border-slate-300 focus:ring-orange-600"
                     />
-                    <label htmlFor="dpdp-consent-box" className="text-xs text-slate-700 leading-relaxed font-medium">
+                    <label htmlFor="dpdp-consent-box" className="text-xs text-slate-800 leading-relaxed font-semibold">
                       {lang === "gu"
-                        ? "હું ડિજિટલ પર્સનલ ડેટા પ્રોટેક્શન (DPDP Act 2023) હેઠળ જાહેર હિતમાં આ માહિતી વેજાગામ ગ્રામ પંચાયત સમક્ષ રજૂ કરવા સંમતિ આપું છું."
-                        : "I give consent under the Digital Personal Data Protection (DPDP) Act 2023 to submit this evidence for public grievance redressal."}
+                        ? "હું ડિજિટલ પર્સનલ ડેટા પ્રોટેક્શન (DPDP Act 2023) હેઠળ જાહેર હિતમાં આ માહિતી વેજાગામ ગ્રામ પંચાયત સમક્ષ રજૂ કરવા સ્પષ્ટ સંમતિ આપું છું. (ફરજિયાત *)"
+                        : "I give explicit consent under the Digital Personal Data Protection (DPDP) Act 2023 to submit this grievance and evidence for public redressal. (Required *)"}
                     </label>
                   </div>
                 </div>
@@ -984,31 +1651,94 @@ export const ReportPage: React.FC = () => {
 
                   <div className="flex items-center justify-between pb-2 border-b border-slate-200">
                     <span className="text-slate-500">{lang === "gu" ? "સ્થળ:" : "Location:"}</span>
-                    <span className="font-bold text-slate-900 truncate max-w-[200px]">
-                      {locationText || (coords ? `${coords.lat}, ${coords.lng}` : "Vejagam Center")}
+                    <span className="font-bold text-slate-900 truncate max-w-[240px]">
+                      {locationText.trim() ||
+                        (coords
+                          ? gpsFeedbackKind === "fallback_center"
+                            ? lang === "gu"
+                              ? `${coords.lat}, ${coords.lng} (કેન્દ્ર આશરે)`
+                              : `${coords.lat}, ${coords.lng} (Center Approx.)`
+                            : `${coords.lat}, ${coords.lng}`
+                          : lang === "gu"
+                          ? "વેજાગામ (આશરે)"
+                          : "Vejagam (Approx.)")}
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between pb-2 border-b border-slate-200">
                     <span className="text-slate-500">{lang === "gu" ? "ફોટો પુરાવો:" : "Photo Proof:"}</span>
                     <span className="font-bold text-slate-900">
-                      {photoPreview ? "Attached (1 Photo)" : "Not Attached"}
+                      {photoPreview
+                        ? lang === "gu"
+                          ? "જોડેલ છે (૧ ફોટો)"
+                          : "Attached (1 Photo)"
+                        : lang === "gu"
+                        ? "જોડેલ નથી"
+                        : "Not Attached"}
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between pb-2 border-b border-slate-200">
                     <span className="text-slate-500">{lang === "gu" ? "વૉઇસ નોંધ:" : "Voice Note:"}</span>
                     <span className="font-bold text-slate-900">
-                      {voiceNoteRecorded ? "Recorded" : "Not Provided"}
+                      {voiceNoteRecorded
+                        ? lang === "gu"
+                          ? "રેકોર્ડ કરેલ"
+                          : "Recorded"
+                        : lang === "gu"
+                        ? "આપેલ નથી"
+                        : "Not Provided"}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+                    <span className="text-slate-500">{lang === "gu" ? "અસરગ્રસ્ત વસ્તી:" : "Affected Scale:"}</span>
+                    <span className="font-bold text-slate-900">
+                      {impactUnknown
+                        ? lang === "gu"
+                          ? "અજ્ઞાત (Unknown)"
+                          : "Unknown"
+                        : (() => {
+                            const hh = parsePositiveIntCount(affectedHouseholdsInput, 50000).value;
+                            const pp = parsePositiveIntCount(affectedPeopleInput, 200000).value;
+                            const hhLabel =
+                              hh !== null
+                                ? `${hh} ${lang === "gu" ? "ઘરો" : "households"}`
+                                : lang === "gu"
+                                ? "ઘરો અજ્ઞાત"
+                                : "households unknown";
+                            const ppLabel =
+                              pp !== null
+                                ? `${pp} ${lang === "gu" ? "નાગરિકો" : "people"}`
+                                : lang === "gu"
+                                ? "નાગરિકો અજ્ઞાત"
+                                : "people unknown";
+                            return `${hhLabel}, ${ppLabel}`;
+                          })()}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+                    <span className="text-slate-500">{lang === "gu" ? "રજૂઆત મોડ:" : "Reporting Mode:"}</span>
+                    <span className="font-bold text-slate-900">
+                      {reportingType === "individual"
+                        ? `${lang === "gu" ? "વ્યક્તિગત" : "Individual"} (${normalizeIndianPhone(reporterPhone) || reporterPhone})`
+                        : lang === "gu"
+                        ? "અનામી (Anonymous)"
+                        : "Anonymous"}
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-500">{lang === "gu" ? "રજૂઆત મોડ:" : "Reporting Mode:"}</span>
-                    <span className="font-bold text-slate-900">
-                      {reportingType === "individual"
-                        ? `Individual (${reporterPhone || "Phone"})`
-                        : "Anonymous"}
+                    <span className="text-slate-500">{lang === "gu" ? "DPDP ૨૦૨૩ સંમતિ:" : "DPDP 2023 Consent:"}</span>
+                    <span className={`font-bold ${dpdpConsent ? "text-emerald-700" : "text-rose-700"}`}>
+                      {dpdpConsent
+                        ? lang === "gu"
+                          ? "સંમતિ આપેલ ✓"
+                          : "Confirmed ✓"
+                        : lang === "gu"
+                        ? "સંમતિ બાકી"
+                        : "Required"}
                     </span>
                   </div>
                 </div>

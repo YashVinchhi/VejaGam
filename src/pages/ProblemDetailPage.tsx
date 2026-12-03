@@ -393,7 +393,11 @@ export const ProblemDetailPage: React.FC = () => {
                 {lang === "gu" ? "અસરગ્રસ્ત ઘરો" : "Households"}
               </span>
               <span className="text-base font-bold text-slate-900 font-mono mt-0.5 block">
-                {problem.affectedHouseholds}
+                {problem.affectedHouseholds !== null
+                  ? problem.affectedHouseholds
+                  : lang === "gu"
+                  ? "અજ્ઞાત"
+                  : "Unknown"}
               </span>
             </div>
 
@@ -402,7 +406,11 @@ export const ProblemDetailPage: React.FC = () => {
                 {lang === "gu" ? "અસરગ્રસ્ત નાગરિકો" : "People Affected"}
               </span>
               <span className="text-base font-bold text-slate-900 font-mono mt-0.5 block">
-                {problem.affectedPeople}
+                {problem.affectedPeople !== null
+                  ? problem.affectedPeople
+                  : lang === "gu"
+                  ? "અજ્ઞાત"
+                  : "Unknown"}
               </span>
             </div>
 

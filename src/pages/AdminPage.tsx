@@ -342,7 +342,13 @@ export const AdminPage: React.FC = () => {
                     </div>
                     <div className="flex items-center justify-between text-[11px] text-gray-400">
                       <span>#{p.id} • {p.authority}</span>
-                      <span>{p.affectedHouseholds} HH</span>
+                      <span>
+                        {p.affectedHouseholds !== null
+                          ? `${p.affectedHouseholds} HH`
+                          : lang === "gu"
+                          ? "અજ્ઞાત HH"
+                          : "Unknown HH"}
+                      </span>
                     </div>
                   </div>
                 );
@@ -403,7 +409,18 @@ export const AdminPage: React.FC = () => {
                   <div>
                     <span className="text-gray-400 block">{lang === "gu" ? "અસરગ્રસ્ત વસ્તી:" : "Affected Scale:"}</span>
                     <span className="font-bold text-gray-800">
-                      {selectedProblem.affectedHouseholds} {lang === "gu" ? "ઘરો" : "Households"} ({selectedProblem.affectedPeople} {lang === "gu" ? "લોકો" : "people"})
+                      {selectedProblem.affectedHouseholds !== null
+                        ? `${selectedProblem.affectedHouseholds} ${lang === "gu" ? "ઘરો" : "Households"}`
+                        : lang === "gu"
+                        ? "અજ્ઞાત ઘરો"
+                        : "Unknown households"}{" "}
+                      (
+                      {selectedProblem.affectedPeople !== null
+                        ? `${selectedProblem.affectedPeople} ${lang === "gu" ? "લોકો" : "people"}`
+                        : lang === "gu"
+                        ? "અજ્ઞાત લોકો"
+                        : "unknown people"}
+                      )
                     </span>
                   </div>
                   <div>

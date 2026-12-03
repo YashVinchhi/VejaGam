@@ -162,8 +162,8 @@ export const ProblemsPage: React.FC = () => {
       p.category,
       p.type,
       p.status,
-      p.affectedHouseholds,
-      p.affectedPeople,
+      p.affectedHouseholds ?? "Unknown",
+      p.affectedPeople ?? "Unknown",
       `"${p.authority.replace(/"/g, '""')}"`,
       getDaysOpen(p.createdDate, p.resolvedDate),
       p.meTooCount,
@@ -589,7 +589,11 @@ export const ProblemsPage: React.FC = () => {
                           {lang === "gu" ? "અસરગ્રસ્ત પરિવારો:" : "Affected:"}
                         </span>
                         <span className="font-bold text-slate-900">
-                          {problem.affectedHouseholds} {lang === "gu" ? "ઘરો" : "families"}
+                          {problem.affectedHouseholds !== null
+                            ? `${problem.affectedHouseholds} ${lang === "gu" ? "ઘરો" : "families"}`
+                            : lang === "gu"
+                            ? "અજ્ઞાત"
+                            : "Unknown"}
                         </span>
                       </div>
                     </div>

@@ -44,8 +44,8 @@ export interface Problem {
   type: ProblemType;
   description: { gu: string; en: string };
   location: { lat: number; lng: number };
-  affectedHouseholds: number;
-  affectedPeople: number;
+  affectedHouseholds: number | null;
+  affectedPeople: number | null;
   status: BadgeLevel;
   authority: string;
   referenceNumber?: string;

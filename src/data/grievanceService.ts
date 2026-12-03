@@ -43,8 +43,8 @@ export interface CreateGrievanceInput {
   type?: ProblemType;
   description: { gu: string; en: string };
   location: { lat: number; lng: number };
-  affectedHouseholds?: number;
-  affectedPeople?: number;
+  affectedHouseholds?: number | null;
+  affectedPeople?: number | null;
   status?: BadgeLevel;
   authority?: string;
   createdDate?: string;
@@ -177,10 +177,14 @@ export function isValidProblem(value: unknown): value is Problem {
     VALID_PROBLEM_TYPES.has(p.type as ProblemType) &&
     isBilingualText(p.description) &&
     isValidLocation(p.location) &&
-    typeof p.affectedHouseholds === "number" &&
-    Number.isFinite(p.affectedHouseholds) &&
-    typeof p.affectedPeople === "number" &&
-    Number.isFinite(p.affectedPeople) &&
+    (p.affectedHouseholds === null ||
+      (typeof p.affectedHouseholds === "number" &&
+        Number.isFinite(p.affectedHouseholds) &&
+        p.affectedHouseholds >= 0)) &&
+    (p.affectedPeople === null ||
+      (typeof p.affectedPeople === "number" &&
+        Number.isFinite(p.affectedPeople) &&
+        p.affectedPeople >= 0)) &&
     typeof p.status === "string" &&
     VALID_BADGE_LEVELS.has(p.status as BadgeLevel) &&
     typeof p.authority === "string" &&
@@ -387,8 +391,8 @@ export function createGrievance(input: CreateGrievanceInput): Problem {
     type: input.type ?? "advocacy",
     description: input.description,
     location: input.location,
-    affectedHouseholds: input.affectedHouseholds ?? 10,
-    affectedPeople: input.affectedPeople ?? 40,
+    affectedHouseholds: input.affectedHouseholds ?? null,
+    affectedPeople: input.affectedPeople ?? null,
     status: input.status ?? "reported",
     authority: input.authority ?? "વેજાગામ ગ્રામ પંચાયત / તલાટી કચેરી",
     createdDate: input.createdDate ?? today,
