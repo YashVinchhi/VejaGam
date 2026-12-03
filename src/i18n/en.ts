@@ -355,4 +355,18 @@ export const en = {
     acronymRTI: "Right to Information Act 2005 (RTI)",
     acronymSWAGAT: "State Wide Attention on Grievances by Application of Technology (SWAGAT)",
   },
+  notFound: {
+    code: "404",
+    badge: "Error 404 • Page Not Found",
+    title: "Page Not Found",
+    subtitle: "The page or URL you requested does not exist, may have been moved, or the address might be typed incorrectly.",
+    homeBtn: "Return to Home",
+    sitemapBtn: "View Sitemap",
+    problemsBtn: "Browse Open Grievances",
+    grievanceBadge: "Case Reference Not Found",
+    grievanceTitle: "Grievance Case Not Found",
+    grievanceSubtitle: "The requested grievance case ID could not be found in the Vejagam public directory. It may be entered incorrectly or consolidated.",
+    requestedIdLabel: "Requested Case ID",
+    requestedPathLabel: "Requested Path",
+  },
 };

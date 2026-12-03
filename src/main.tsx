@@ -18,6 +18,7 @@ const ImpactPage = lazy(() => import("./pages/ImpactPage").then((m) => ({ defaul
 const UpdatesPage = lazy(() => import("./pages/UpdatesPage").then((m) => ({ default: m.UpdatesPage })));
 const AdminPage = lazy(() => import("./pages/AdminPage").then((m) => ({ default: m.AdminPage })));
 const SitemapPage = lazy(() => import("./pages/SitemapPage").then((m) => ({ default: m.SitemapPage })));
+const NotFoundPage = lazy(() => import("./pages/NotFoundPage").then((m) => ({ default: m.NotFoundPage })));
 
 const PageLoadingFallback: React.FC = () => (
   <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-6 animate-pulse">
@@ -50,6 +51,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
               <Route path="/updates" element={<UpdatesPage />} />
               <Route path="/admin" element={<AdminPage />} />
               <Route path="/sitemap" element={<SitemapPage />} />
+              <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Routes>
         </Suspense>

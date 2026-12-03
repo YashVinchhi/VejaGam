@@ -12,6 +12,8 @@ import {
   Heart,
   Building,
   FileText,
+  Home,
+  Map,
 } from "lucide-react";
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import L from "leaflet";
@@ -57,19 +59,75 @@ export const ProblemDetailPage: React.FC = () => {
 
   if (!problem) {
     return (
-      <div className="min-h-screen bg-[#fafaf8] flex items-center justify-center p-4">
-        <div className="text-center p-8 bg-white rounded-3xl shadow-sm border border-slate-200 max-w-md">
-          <AlertCircle className="w-12 h-12 text-rose-600 mx-auto mb-3" />
-          <h2 className="text-lg text-slate-900 font-black mb-1">
-            {lang === "gu" ? "કેસ ફાઇલ મળી નથી" : "Case File Not Found"}
-          </h2>
-          <p className="text-xs text-slate-600 mb-6">
-            The requested problem case does not exist or may have been consolidated.
-          </p>
-          <Link to="/problems" className="btn-primary text-xs px-5 py-2.5 inline-flex items-center gap-2">
-            <ArrowLeft size={14} />
-            <span>{t("problems.title")}</span>
-          </Link>
+      <div className="min-h-screen bg-[#fafaf8] pb-16">
+        <section className="bg-[#0a1528] text-white py-10 px-4 border-b border-white/10">
+          <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <Breadcrumb
+              items={[
+                { label: t("problems.title"), path: "/problems" },
+                { label: t("notFound.grievanceTitle") },
+              ]}
+              className="!text-slate-300 justify-center mb-2"
+            />
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-300 bg-white/10 px-3 py-1 rounded-full border border-white/10 mb-3 inline-block">
+              {t("notFound.grievanceBadge")}
+            </span>
+            <h1 className="text-2xl sm:text-4xl font-black text-white tracking-tight">
+              {t("notFound.grievanceTitle")}
+            </h1>
+          </div>
+        </section>
+
+        <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <div className="bento-card max-w-xl mx-auto p-6 sm:p-10 bg-white border border-slate-200 text-center space-y-5">
+            <div className="w-16 h-16 rounded-2xl bg-rose-50 text-rose-600 border border-rose-200 flex items-center justify-center mx-auto">
+              <AlertCircle size={32} aria-hidden="true" />
+            </div>
+
+            <div className="space-y-2">
+              <h2 className="text-lg sm:text-xl font-black text-slate-900">
+                {t("notFound.grievanceTitle")}
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                {t("notFound.grievanceSubtitle")}
+              </p>
+            </div>
+
+            {id && (
+              <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-600 inline-flex flex-wrap items-center justify-center gap-2">
+                <span className="font-bold text-slate-700">{t("notFound.requestedIdLabel")}:</span>
+                <code className="font-mono font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded border border-rose-200 break-all">
+                  {id}
+                </code>
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <Link
+                to="/problems"
+                className="btn-primary text-xs sm:text-sm font-bold py-3 px-5 min-h-[44px] rounded-xl inline-flex items-center gap-2"
+              >
+                <ArrowLeft size={15} aria-hidden="true" />
+                <span>{t("notFound.problemsBtn")}</span>
+              </Link>
+
+              <Link
+                to="/"
+                className="btn-secondary text-xs sm:text-sm font-bold py-3 px-5 min-h-[44px] rounded-xl inline-flex items-center gap-2"
+              >
+                <Home size={15} aria-hidden="true" />
+                <span>{t("notFound.homeBtn")}</span>
+              </Link>
+
+              <Link
+                to="/sitemap"
+                className="btn-ghost text-xs sm:text-sm font-bold py-3 px-5 min-h-[44px] rounded-xl border border-slate-300 inline-flex items-center gap-2"
+              >
+                <Map size={15} className="text-orange-700" aria-hidden="true" />
+                <span>{t("notFound.sitemapBtn")}</span>
+              </Link>
+            </div>
+          </div>
         </div>
       </div>
     );
