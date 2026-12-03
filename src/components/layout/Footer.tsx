@@ -163,7 +163,7 @@ export const Footer: React.FC = () => {
                 </Link>
               </li>
               <li>
-                <Link to="/resources#portal-guide" className="hover:text-white transition hover:underline">
+                <Link to="/resources/portal-guide" className="hover:text-white transition hover:underline">
                   {lang === "gu" ? "પોર્ટલ ઉપયોગ માર્ગદર્શિકા" : "Citizen Portal Guide"}
                 </Link>
               </li>
