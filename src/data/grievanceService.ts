@@ -10,6 +10,7 @@ import { problems as staticProblems, auditLogs as staticAuditLogs } from "./inde
 import {
   getSafeStorage,
   getStorageFailureCopy,
+  inspectStorageCollection,
   readStorageRaw,
   readValidatedStorageArray,
   restoreStorageSnapshot,
@@ -471,13 +472,33 @@ export function submitGrievance(
     ],
   };
 
-  const { items: existingCustom } = readValidatedArray(
+  const customCheck = inspectStorageCollection<Problem>(
     GRIEVANCE_STORAGE_KEYS.CUSTOM_PROBLEMS,
-    isValidProblem
+    isValidProblem,
+    "predicate"
   );
+  const adminCheck = inspectStorageCollection<Problem>(
+    GRIEVANCE_STORAGE_KEYS.ADMIN_PROBLEMS,
+    isValidProblem,
+    "predicate"
+  );
+  if (!customCheck.safe || !adminCheck.safe) {
+    const reason = !customCheck.safe
+      ? customCheck.reason ?? "corrupted"
+      : adminCheck.reason ?? "corrupted";
+    const copy = getStorageFailureCopy(reason);
+    return {
+      ok: false,
+      status: "storage_error",
+      problem: null,
+      error: copy.error,
+      suggestion: copy.suggestion,
+    };
+  }
+
   const updatedCustom = [
     newProblem,
-    ...existingCustom.filter((problem) => problem.id !== newProblem.id),
+    ...customCheck.items.filter((problem) => problem.id !== newProblem.id),
   ];
   const customWrite = writeStorageJson(
     GRIEVANCE_STORAGE_KEYS.CUSTOM_PROBLEMS,
@@ -495,14 +516,10 @@ export function submitGrievance(
   }
 
   // Keep admin snapshot in sync if already initialized in storage
-  const { items: existingAdmin, hasStoredArray: hasAdmin } = readValidatedArray(
-    GRIEVANCE_STORAGE_KEYS.ADMIN_PROBLEMS,
-    isValidProblem
-  );
-  if (hasAdmin) {
+  if (adminCheck.hasStoredArray) {
     const updatedAdmin = [
       newProblem,
-      ...existingAdmin.filter((problem) => problem.id !== newProblem.id),
+      ...adminCheck.items.filter((problem) => problem.id !== newProblem.id),
     ];
     const adminWrite = writeStorageJson(
       GRIEVANCE_STORAGE_KEYS.ADMIN_PROBLEMS,
@@ -572,6 +589,20 @@ function tryUpdateGrievance(
     return { ok: false, problem: current[targetIndex], storageError: true };
   }
 
+  const adminCheck = inspectStorageCollection<Problem>(
+    GRIEVANCE_STORAGE_KEYS.ADMIN_PROBLEMS,
+    isValidProblem,
+    "predicate"
+  );
+  const customCheck = inspectStorageCollection<Problem>(
+    GRIEVANCE_STORAGE_KEYS.CUSTOM_PROBLEMS,
+    isValidProblem,
+    "predicate"
+  );
+  if (!adminCheck.safe || !customCheck.safe) {
+    return { ok: false, problem: current[targetIndex], storageError: true };
+  }
+
   const updatedAll = current.map((problem) =>
     problem.id === id ? updatedProblem : problem
   );
@@ -579,12 +610,11 @@ function tryUpdateGrievance(
     return { ok: false, problem: current[targetIndex], storageError: true };
   }
 
-  const { items: customProblems, hasStoredArray: hasCustom } = readValidatedArray(
-    GRIEVANCE_STORAGE_KEYS.CUSTOM_PROBLEMS,
-    isValidProblem
-  );
-  if (hasCustom && customProblems.some((problem) => problem.id === id)) {
-    const updatedCustom = customProblems.map((problem) =>
+  if (
+    customCheck.hasStoredArray &&
+    customCheck.items.some((problem) => problem.id === id)
+  ) {
+    const updatedCustom = customCheck.items.map((problem) =>
       problem.id === id ? updatedProblem : problem
     );
     if (!writeStorageArray(GRIEVANCE_STORAGE_KEYS.CUSTOM_PROBLEMS, updatedCustom)) {
@@ -694,6 +724,21 @@ export function recordGrievanceEndorsement(id: string): EndorseGrievanceResult {
     };
   }
 
+  const endorsedCheck = inspectStorageCollection<string>(
+    GRIEVANCE_STORAGE_KEYS.ENDORSED_IDS,
+    isNonEmptyString,
+    "predicate"
+  );
+  if (!endorsedCheck.safe) {
+    const copy = getStorageFailureCopy(endorsedCheck.reason ?? "corrupted");
+    return {
+      ok: false,
+      status: "storage_error",
+      problem: target,
+      message: copy.error,
+    };
+  }
+
   const updateResult = tryUpdateGrievance(target.id, {
     meTooCount: target.meTooCount + 1,
   });
@@ -711,7 +756,7 @@ export function recordGrievanceEndorsement(id: string): EndorseGrievanceResult {
   }
 
   const nextEndorsed = Array.from(
-    new Set([...getEndorsedGrievanceIds(), target.id])
+    new Set([...endorsedCheck.items.map((entry) => entry.trim()), target.id])
   );
   if (!writeStorageArray(GRIEVANCE_STORAGE_KEYS.ENDORSED_IDS, nextEndorsed)) {
     restoreRawStorageValue(GRIEVANCE_STORAGE_KEYS.ADMIN_PROBLEMS, prevAdminRaw);
@@ -897,11 +942,16 @@ export function updateGrievanceStatus({
   }
 
   const { target } = validation;
+  const logsCheck = inspectStorageCollection<AuditLogEntry>(
+    GRIEVANCE_STORAGE_KEYS.ADMIN_LOGS,
+    isValidAuditLogEntry,
+    "predicate"
+  );
   const prevAdmin = readStorageRaw(GRIEVANCE_STORAGE_KEYS.ADMIN_PROBLEMS);
   const prevCustom = readStorageRaw(GRIEVANCE_STORAGE_KEYS.CUSTOM_PROBLEMS);
   const prevLogs = readStorageRaw(GRIEVANCE_STORAGE_KEYS.ADMIN_LOGS);
 
-  if (!prevAdmin.ok || !prevCustom.ok || !prevLogs.ok) {
+  if (!logsCheck.safe || !prevAdmin.ok || !prevCustom.ok || !prevLogs.ok) {
     return {
       ok: false,
       errorCode: "STORAGE_ERROR",

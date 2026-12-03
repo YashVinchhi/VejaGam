@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ArrowDown,
@@ -8,15 +8,24 @@ import {
   RotateCw,
   Signal,
   Radio,
+  WifiOff,
 } from "lucide-react";
 import { initialSpeedTests } from "../../data";
 import {
   getStorageFailureCopy,
+  inspectStorageCollection,
   readValidatedStorageArray,
   writeStorageJson,
 } from "../../data/storageHelpers";
 import type { SpeedTestRecord } from "../../types";
 import { useToast } from "../../context/ToastContext";
+
+export const SPEEDTEST_STORAGE_KEY = "vejagam_speedtests";
+export const PING_PROBE_URL = "/manifest.json";
+export const DOWNLINK_PROBE_URL = "/offline.html";
+export const PROBE_TIMEOUT_MS = 6000;
+const PING_SAMPLE_COUNT = 2;
+const DOWNLINK_SAMPLE_COUNT = 2;
 
 const VALID_OPERATORS = new Set<SpeedTestRecord["operator"]>([
   "Jio",
@@ -25,7 +34,7 @@ const VALID_OPERATORS = new Set<SpeedTestRecord["operator"]>([
   "BSNL",
 ]);
 
-function isValidSpeedTestRecord(value: unknown): value is SpeedTestRecord {
+export function isValidSpeedTestRecord(value: unknown): value is SpeedTestRecord {
   if (typeof value !== "object" || value === null) return false;
   const r = value as Record<string, unknown>;
   return (
@@ -35,23 +44,227 @@ function isValidSpeedTestRecord(value: unknown): value is SpeedTestRecord {
     VALID_OPERATORS.has(r.operator as SpeedTestRecord["operator"]) &&
     typeof r.downloadMbps === "number" &&
     Number.isFinite(r.downloadMbps) &&
+    r.downloadMbps >= 0 &&
     typeof r.uploadMbps === "number" &&
     Number.isFinite(r.uploadMbps) &&
+    r.uploadMbps >= 0 &&
     typeof r.pingMs === "number" &&
     Number.isFinite(r.pingMs) &&
+    r.pingMs >= 0 &&
     typeof r.locationArea === "string" &&
     typeof r.date === "string"
   );
+}
+
+export interface ProbeProgress {
+  phase: "ping" | "download";
+  pingMs: number;
+  downloadMbps: number;
+}
+
+export type NetworkProbeResult =
+  | {
+      ok: true;
+      downloadMbps: number;
+      latencyMs: number;
+      bytesTransferred: number;
+      durationMs: number;
+    }
+  | {
+      ok: false;
+      reason: "offline" | "timeout" | "http_error" | "network_error";
+      error: { gu: string; en: string };
+    };
+
+async function fetchWithTimeout(
+  fetchFn: typeof fetch,
+  url: string,
+  timeoutMs: number
+): Promise<{ ok: boolean; status: number; byteLength: number }> {
+  const controller =
+    typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timer = controller
+    ? setTimeout(() => controller.abort(), timeoutMs)
+    : null;
+
+  try {
+    const res = await fetchFn(url, {
+      method: "GET",
+      cache: "no-store",
+      signal: controller?.signal,
+    });
+    if (!res.ok) {
+      return { ok: false, status: res.status, byteLength: 0 };
+    }
+    let byteLength = 0;
+    if (typeof res.arrayBuffer === "function") {
+      const buf = await res.arrayBuffer();
+      byteLength = buf.byteLength;
+    } else if (typeof res.text === "function") {
+      const txt = await res.text();
+      byteLength = txt.length;
+    }
+    return { ok: true, status: res.status, byteLength };
+  } finally {
+    if (timer !== null) {
+      clearTimeout(timer);
+    }
+  }
+}
+
+export async function runLowDataNetworkProbe({
+  fetchFn,
+  isOnline = typeof navigator !== "undefined" ? navigator.onLine !== false : true,
+  pingUrl = PING_PROBE_URL,
+  downloadUrl = DOWNLINK_PROBE_URL,
+  timeoutMs = PROBE_TIMEOUT_MS,
+  nowFn = () =>
+    typeof performance !== "undefined" ? performance.now() : Date.now(),
+  onProgress,
+}: {
+  fetchFn: typeof fetch;
+  isOnline?: boolean;
+  pingUrl?: string;
+  downloadUrl?: string;
+  timeoutMs?: number;
+  nowFn?: () => number;
+  onProgress?: (progress: ProbeProgress) => void;
+}): Promise<NetworkProbeResult> {
+  if (!isOnline) {
+    return {
+      ok: false,
+      reason: "offline",
+      error: {
+        gu: "તમારું ડિવાઇસ હાલમાં ઓફલાઇન છે. ઇન્ટરનેટ ચાલુ કરીને ફરી ટેસ્ટ કરો.",
+        en: "Your device appears to be offline. Connect to mobile data or Wi-Fi and try again.",
+      },
+    };
+  }
+
+  let totalBytes = 0;
+  const pingTimes: number[] = [];
+
+  try {
+    for (let i = 0; i < PING_SAMPLE_COUNT; i += 1) {
+      const sep = pingUrl.includes("?") ? "&" : "?";
+      const start = nowFn();
+      const res = await fetchWithTimeout(
+        fetchFn,
+        `${pingUrl}${sep}probe=${Date.now()}-${i}`,
+        timeoutMs
+      );
+      const elapsed = Math.max(1, nowFn() - start);
+      if (!res.ok) {
+        return {
+          ok: false,
+          reason: "http_error",
+          error: {
+            gu: `નેટવર્ક પ્રતિસાદ ભૂલ (HTTP ${res.status}). કૃપા કરીને થોડીવારમાં ફરી પ્રયાસ કરો.`,
+            en: `Network check failed with HTTP ${res.status}. Please retry shortly.`,
+          },
+        };
+      }
+      totalBytes += res.byteLength;
+      pingTimes.push(elapsed);
+      const runningAvgPing = Math.round(
+        pingTimes.reduce((a, b) => a + b, 0) / pingTimes.length
+      );
+      onProgress?.({ phase: "ping", pingMs: runningAvgPing, downloadMbps: 0 });
+    }
+
+    const latencyMs = Math.round(
+      pingTimes.reduce((a, b) => a + b, 0) / pingTimes.length
+    );
+
+    let dlBytes = 0;
+    let dlElapsedMs = 0;
+    for (let i = 0; i < DOWNLINK_SAMPLE_COUNT; i += 1) {
+      const sep = downloadUrl.includes("?") ? "&" : "?";
+      const start = nowFn();
+      const res = await fetchWithTimeout(
+        fetchFn,
+        `${downloadUrl}${sep}dl=${Date.now()}-${i}`,
+        timeoutMs
+      );
+      const elapsed = Math.max(1, nowFn() - start);
+      if (!res.ok) {
+        return {
+          ok: false,
+          reason: "http_error",
+          error: {
+            gu: `ડાઉનલોડ માપન નિષ્ફળ ગયું (HTTP ${res.status}).`,
+            en: `Downlink probe failed with HTTP ${res.status}.`,
+          },
+        };
+      }
+      dlBytes += res.byteLength;
+      dlElapsedMs += elapsed;
+      totalBytes += res.byteLength;
+
+      const interimMbps = Number(
+        ((dlBytes * 8) / ((Math.max(1, dlElapsedMs) / 1000) * 1_000_000)).toFixed(2)
+      );
+      onProgress?.({
+        phase: "download",
+        pingMs: latencyMs,
+        downloadMbps: interimMbps,
+      });
+    }
+
+    const effectiveDurationMs = Math.max(1, dlElapsedMs);
+    const downloadMbps = Number(
+      ((dlBytes * 8) / ((effectiveDurationMs / 1000) * 1_000_000)).toFixed(2)
+    );
+
+    return {
+      ok: true,
+      downloadMbps,
+      latencyMs,
+      bytesTransferred: totalBytes,
+      durationMs: Math.round(effectiveDurationMs),
+    };
+  } catch (err) {
+    const isAbort =
+      err instanceof Error &&
+      (err.name === "AbortError" || /abort|timeout/i.test(err.message));
+    if (isAbort) {
+      return {
+        ok: false,
+        reason: "timeout",
+        error: {
+          gu: "નેટવર્ક ખૂબ ધીમું હોવાથી સ્પીડ ટેસ્ટનો સમય પૂર્ણ થયો (Timeout).",
+          en: "Connection timed out before completing the low-data probe. Signal may be too weak.",
+        },
+      };
+    }
+
+    return {
+      ok: false,
+      reason: "network_error",
+      error: {
+        gu: "નેટવર્ક કનેક્શન નિષ્ફળ ગયું. સિગ્નલ ચકાસીને ફરી પ્રયાસ કરો.",
+        en: "Network probe failed to connect. Check mobile signal and retry.",
+      },
+    };
+  }
 }
 
 export const SpeedTestWidget: React.FC = () => {
   const { i18n } = useTranslation();
   const lang = i18n.language === "gu" ? "gu" : "en";
   const { showToast } = useToast();
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   const [tests, setTests] = useState<SpeedTestRecord[]>(() => {
     const { items } = readValidatedStorageArray<SpeedTestRecord>(
-      "vejagam_speedtests",
+      SPEEDTEST_STORAGE_KEY,
       isValidSpeedTestRecord,
       "predicate"
     );
@@ -59,102 +272,173 @@ export const SpeedTestWidget: React.FC = () => {
   });
 
   const [showAdd, setShowAdd] = useState(false);
-  const [operator, setOperator] = useState<"Jio" | "Airtel" | "Vi" | "BSNL">("Jio");
+  const [operator, setOperator] = useState<SpeedTestRecord["operator"]>("Jio");
   const [download, setDownload] = useState("1.2");
   const [upload, setUpload] = useState("0.4");
   const [ping, setPing] = useState("160");
   const [location, setLocation] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
-  // Live test simulation states
+  // Live probe states
   const [isTesting, setIsTesting] = useState(false);
   const [liveDownload, setLiveDownload] = useState<number>(0);
   const [livePing, setLivePing] = useState<number>(0);
   const [testPhase, setTestPhase] = useState<"idle" | "ping" | "download" | "complete">("idle");
+  const [probeError, setProbeError] = useState<string | null>(null);
+  const [lastProbeSummary, setLastProbeSummary] = useState<{
+    bytesTransferred: number;
+    downloadMbps: number;
+    latencyMs: number;
+  } | null>(null);
 
-  const runLiveTest = () => {
+  const persistSpeedTestRecord = (
+    newRecord: SpeedTestRecord
+  ): { ok: true; nextList: SpeedTestRecord[] } | { ok: false; error: { gu: string; en: string } } => {
+    const integrity = inspectStorageCollection<SpeedTestRecord>(
+      SPEEDTEST_STORAGE_KEY,
+      isValidSpeedTestRecord,
+      "predicate"
+    );
+    if (!integrity.safe) {
+      const copy = getStorageFailureCopy(integrity.reason ?? "corrupted");
+      return { ok: false, error: copy.error };
+    }
+
+    const nextStored = [newRecord, ...integrity.items];
+    const writeResult = writeStorageJson(SPEEDTEST_STORAGE_KEY, nextStored);
+    if (!writeResult.ok) {
+      const copy = getStorageFailureCopy(writeResult.reason);
+      return { ok: false, error: copy.error };
+    }
+
+    return { ok: true, nextList: [...nextStored, ...initialSpeedTests] };
+  };
+
+  const runLiveTest = async () => {
     if (isTesting) return;
     setIsTesting(true);
+    setProbeError(null);
     setTestPhase("ping");
     setLivePing(0);
     setLiveDownload(0);
 
-    let pings = 0;
-    const pingInterval = setInterval(() => {
-      pings++;
-      setLivePing(Math.floor(120 + Math.random() * 80));
-      if (pings > 5) {
-        clearInterval(pingInterval);
-        setTestPhase("download");
+    const fetchFn =
+      typeof fetch === "function" ? fetch.bind(globalThis) : undefined;
+    if (!fetchFn) {
+      const msg =
+        lang === "gu"
+          ? "આ બ્રાઉઝરમાં નેટવર્ક માપન સપોર્ટેડ નથી."
+          : "Network fetch probe is not supported in this environment.";
+      setProbeError(msg);
+      setIsTesting(false);
+      setTestPhase("idle");
+      showToast(msg, "error");
+      return;
+    }
 
-        let steps = 0;
-        const speedInterval = setInterval(() => {
-          steps++;
-          const currentSpeed = (0.4 + Math.random() * 1.4).toFixed(2);
-          setLiveDownload(parseFloat(currentSpeed));
+    const result = await runLowDataNetworkProbe({
+      fetchFn,
+      onProgress: (p) => {
+        if (!isMountedRef.current) return;
+        setTestPhase(p.phase);
+        setLivePing(p.pingMs);
+        setLiveDownload(p.downloadMbps);
+      },
+    });
 
-          if (steps > 12) {
-            clearInterval(speedInterval);
-            const finalSpeed = 1.35;
-            const finalPing = 145;
-            setLiveDownload(finalSpeed);
-            setLivePing(finalPing);
-            setTestPhase("complete");
-            setIsTesting(false);
+    if (!isMountedRef.current) return;
 
-            const autoRecord: SpeedTestRecord = {
-              id: "st-" + Date.now(),
-              operator: "Jio",
-              downloadMbps: finalSpeed,
-              uploadMbps: 0.38,
-              pingMs: finalPing,
-              locationArea: lang === "gu" ? "વેજાગામ (લાઇવ ટેસ્ટ)" : "Vejagam (Live Probe)",
-              date: new Date().toISOString().split("T")[0],
-            };
-            const updated = [autoRecord, ...tests];
-            setTests(updated);
-            showToast(
-              lang === "gu"
-                ? `સ્પીડ ટેસ્ટ પૂર્ણ: ${finalSpeed} Mbps (Jio 4G)`
-                : `Diagnostic complete: ${finalSpeed} Mbps (Jio 4G)`,
-              "success"
-            );
-          }
-        }, 150);
-      }
-    }, 120);
+    if (!result.ok) {
+      setIsTesting(false);
+      setTestPhase("idle");
+      setProbeError(result.error[lang]);
+      showToast(result.error[lang], "error");
+      return;
+    }
+
+    setLiveDownload(result.downloadMbps);
+    setLivePing(result.latencyMs);
+    setLastProbeSummary({
+      bytesTransferred: result.bytesTransferred,
+      downloadMbps: result.downloadMbps,
+      latencyMs: result.latencyMs,
+    });
+    setTestPhase("complete");
+    setIsTesting(false);
+
+    const autoRecord: SpeedTestRecord = {
+      id: `st-${Date.now()}`,
+      operator,
+      downloadMbps: result.downloadMbps,
+      uploadMbps: 0,
+      pingMs: result.latencyMs,
+      locationArea:
+        lang === "gu"
+          ? "વેજાગામ (અંદાજિત લાઇવ ટેસ્ટ)"
+          : "Vejagam (Est. Low-Data Probe)",
+      date: new Date().toISOString().split("T")[0],
+    };
+
+    const saved = persistSpeedTestRecord(autoRecord);
+    if (!saved.ok) {
+      showToast(saved.error[lang], "error");
+      return;
+    }
+
+    setTests(saved.nextList);
+    showToast(
+      lang === "gu"
+        ? `અંદાજિત સ્પીડ ટેસ્ટ પૂર્ણ: ${result.downloadMbps} Mbps (${result.latencyMs} ms)`
+        : `Estimated probe complete: ${result.downloadMbps} Mbps (${result.latencyMs} ms)`,
+      "success"
+    );
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const newRecord: SpeedTestRecord = {
-      id: "st-" + Date.now(),
-      operator,
-      downloadMbps: parseFloat(download) || 0,
-      uploadMbps: parseFloat(upload) || 0,
-      pingMs: parseInt(ping) || 0,
-      locationArea: location.trim() || (lang === "gu" ? "વેજાગામ મુખ્ય વિસ્તાર" : "Vejagam Center"),
-      date: new Date().toISOString().split("T")[0],
-    };
+    const dlNum = Number.parseFloat(download);
+    const ulNum = Number.parseFloat(upload);
+    const pingNum = Number.parseInt(ping, 10);
 
-    const { items: existing } = readValidatedStorageArray<SpeedTestRecord>(
-      "vejagam_speedtests",
-      isValidSpeedTestRecord,
-      "predicate"
-    );
-    const writeResult = writeStorageJson("vejagam_speedtests", [
-      newRecord,
-      ...existing,
-    ]);
-
-    if (!writeResult.ok) {
-      const copy = getStorageFailureCopy(writeResult.reason);
-      showToast(copy.error[lang], "error");
+    if (
+      !Number.isFinite(dlNum) ||
+      dlNum < 0 ||
+      dlNum > 2000 ||
+      !Number.isFinite(ulNum) ||
+      ulNum < 0 ||
+      ulNum > 2000 ||
+      !Number.isFinite(pingNum) ||
+      pingNum < 0 ||
+      pingNum > 60000
+    ) {
+      showToast(
+        lang === "gu"
+          ? "કૃપા કરીને માન્ય ડાઉનલોડ/અપલોડ સ્પીડ અને પિંગ મૂલ્યો દાખલ કરો."
+          : "Please enter valid non-negative download, upload, and ping values.",
+        "error"
+      );
       return;
     }
 
-    const updated = [newRecord, ...tests];
-    setTests(updated);
+    const newRecord: SpeedTestRecord = {
+      id: `st-${Date.now()}`,
+      operator,
+      downloadMbps: Number(dlNum.toFixed(2)),
+      uploadMbps: Number(ulNum.toFixed(2)),
+      pingMs: pingNum,
+      locationArea:
+        location.trim() ||
+        (lang === "gu" ? "વેજાગામ મુખ્ય વિસ્તાર" : "Vejagam Center"),
+      date: new Date().toISOString().split("T")[0],
+    };
+
+    const saved = persistSpeedTestRecord(newRecord);
+    if (!saved.ok) {
+      showToast(saved.error[lang], "error");
+      return;
+    }
+
+    setTests(saved.nextList);
     setSubmitted(true);
     showToast(
       lang === "gu"
@@ -170,9 +454,13 @@ export const SpeedTestWidget: React.FC = () => {
     }, 1200);
   };
 
-  const avgDownload = (
-    tests.reduce((acc, t) => acc + t.downloadMbps, 0) / (tests.length || 1)
-  ).toFixed(2);
+  const avgDownloadNum =
+    tests.reduce((acc, t) => acc + t.downloadMbps, 0) / (tests.length || 1);
+  const avgDownload = avgDownloadNum.toFixed(2);
+  const deficitPct =
+    avgDownloadNum < 15
+      ? Math.round(((15 - avgDownloadNum) / 15) * 100)
+      : 0;
 
   const avgPing = Math.round(
     tests.reduce((acc, t) => acc + t.pingMs, 0) / (tests.length || 1)
@@ -190,23 +478,24 @@ export const SpeedTestWidget: React.FC = () => {
             <Radio className="w-6 h-6 animate-pulse" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <h3 className="font-extrabold text-base text-white">
                 {lang === "gu" ? "મોબાઇલ કનેક્ટિવિટી ડાયગ્નોસ્ટિક લેબ" : "Cellular Bandwidth Diagnostic Lab"}
               </h3>
               <span className="text-[10px] font-mono font-bold bg-amber-400/10 text-amber-300 border border-amber-400/20 px-2 py-0.5 rounded-full">
-                TRAI DoT Filing
+                {lang === "gu" ? "ઓછો ડેટા (< 15 KB)" : "Low-Data (< 15 KB)"}
               </span>
             </div>
             <p className="text-xs text-slate-400 mt-0.5">
               {lang === "gu"
-                ? "વાસ્તવિક ઓન-ગ્રાઉન્ડ સિગ્નલ પુરાવા અને ઓથોરિટી અરજી રેકોર્ડ્સ"
-                : "Continuous verified crowdsourced evidence for telecommunications infrastructure"}
+                ? "વાસ્તવિક અંદાજિત નેટવર્ક માપન અને ગ્રામીણ સિગ્નલ રેકોર્ડ્સ"
+                : "Low-bandwidth estimated connection measurements and crowdsourced field records"}
             </p>
           </div>
         </div>
 
         <button
+          type="button"
           onClick={runLiveTest}
           disabled={isTesting}
           className="btn-pill btn-saffron-glow text-xs px-5 py-2.5 flex items-center gap-2 shadow-lg disabled:opacity-50"
@@ -214,7 +503,15 @@ export const SpeedTestWidget: React.FC = () => {
           {isTesting ? (
             <>
               <RotateCw className="w-4 h-4 animate-spin" />
-              <span>{testPhase === "ping" ? "Testing Ping..." : "Measuring Speed..."}</span>
+              <span>
+                {testPhase === "ping"
+                  ? lang === "gu"
+                    ? "પિંગ તપાસાય છે..."
+                    : "Measuring Ping..."
+                  : lang === "gu"
+                  ? "સ્પીડ મપાય છે..."
+                  : "Measuring Speed..."}
+              </span>
             </>
           ) : (
             <>
@@ -226,6 +523,25 @@ export const SpeedTestWidget: React.FC = () => {
       </div>
 
       <div className="p-6 sm:p-8">
+        {probeError && (
+          <div
+            role="alert"
+            className="mb-5 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center justify-between gap-3"
+          >
+            <div className="flex items-center gap-2.5 font-semibold">
+              <WifiOff size={16} className="shrink-0 text-rose-600" />
+              <span>{probeError}</span>
+            </div>
+            <button
+              type="button"
+              onClick={runLiveTest}
+              className="btn-secondary text-[11px] px-3 py-1 shrink-0"
+            >
+              {lang === "gu" ? "ફરી પ્રયાસ કરો" : "Retry"}
+            </button>
+          </div>
+        )}
+
         {/* Speedometer Gauge Visual */}
         <div className="flex flex-col items-center justify-center py-6 bg-gradient-to-b from-slate-50 to-white rounded-3xl border border-slate-200/80 mb-8 relative shadow-2xs">
           <svg className="w-56 h-32" viewBox="0 0 200 110">
@@ -268,32 +584,54 @@ export const SpeedTestWidget: React.FC = () => {
 
           <div className="text-center mt-2">
             <span className="text-4xl font-black text-slate-950 font-mono tracking-tight">
-              {isTesting ? liveDownload.toFixed(2) : avgDownload}
+              {isTesting || testPhase === "complete"
+                ? liveDownload.toFixed(2)
+                : avgDownload}
             </span>
             <span className="text-sm font-extrabold text-slate-500 ml-1.5">Mbps</span>
             <p className="text-xs text-slate-500 font-bold mt-1">
               {isTesting
                 ? testPhase === "ping"
-                  ? `Pinging cellular tower: ${livePing} ms...`
-                  : "Streaming downlink packets..."
+                  ? lang === "gu"
+                    ? `નેટવર્ક લેટન્સી મપાય છે: ${livePing} ms...`
+                    : `Measuring latency: ${livePing} ms...`
+                  : lang === "gu"
+                  ? "ઓછા ડેટાથી ડાઉનલોડ સ્પીડ અંદાજાય છે..."
+                  : "Measuring estimated downlink (~12 KB probe)..."
+                : testPhase === "complete" && lastProbeSummary
+                ? lang === "gu"
+                  ? `તાજેતરનું અંદાજિત માપન (${(lastProbeSummary.bytesTransferred / 1024).toFixed(1)} KB ડેટા વપરાયો)`
+                  : `Latest estimated check (${(lastProbeSummary.bytesTransferred / 1024).toFixed(1)} KB transferred)`
                 : lang === "gu"
-                ? `સરેરાશ ડાઉનલોડ સ્પીડ (${tests.length} પુરાવા આધારિત)`
-                : `Village Average Downlink (${tests.length} field records)`}
+                ? `સરેરાશ અંદાજિત ડાઉનલોડ સ્પીડ (${tests.length} રેકોર્ડ્સ આધારિત)`
+                : `Village Average Estimated Downlink (${tests.length} records)`}
+            </p>
+            <p className="text-[11px] text-slate-400 mt-0.5 max-w-md px-3">
+              {lang === "gu"
+                ? "નોંધ: ગ્રામીણ ડેટા બચાવવા માટે આ અંદાજિત સ્થાનિક કનેક્શન તપાસ છે (~12 KB)."
+                : "Note: Lightweight estimated portal check (~12 KB) to save rural mobile data."}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-6 mt-5 pt-4 border-t border-slate-100 text-xs font-bold text-slate-700">
             <span className="flex items-center gap-1.5">
               <Signal size={15} className="text-blue-700" />
-              Latency: <strong className="text-slate-950 font-mono">{isTesting ? livePing : avgPing} ms</strong>
+              {lang === "gu" ? "લેટન્સી:" : "Latency:"}{" "}
+              <strong className="text-slate-950 font-mono">
+                {isTesting || testPhase === "complete" ? livePing : avgPing} ms
+              </strong>
             </span>
             <span className="flex items-center gap-1.5">
               <ArrowDown size={15} className="text-emerald-600" />
-              Standard Target: <strong className="text-slate-950 font-mono">&gt; 15.0 Mbps</strong>
+              {lang === "gu" ? "લક્ષ્યાંક:" : "Target:"}{" "}
+              <strong className="text-slate-950 font-mono">&gt; 15.0 Mbps</strong>
             </span>
             <span className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping" />
-              Deficit: <strong className="text-rose-600 font-extrabold font-mono">-92%</strong>
+              {lang === "gu" ? "ઘટાડો:" : "Deficit:"}{" "}
+              <strong className="text-rose-600 font-extrabold font-mono">
+                {deficitPct > 0 ? `-${deficitPct}%` : "0%"}
+              </strong>
             </span>
           </div>
         </div>
@@ -325,7 +663,9 @@ export const SpeedTestWidget: React.FC = () => {
                 </label>
                 <select
                   value={operator}
-                  onChange={(e) => setOperator(e.target.value as any)}
+                  onChange={(e) =>
+                    setOperator(e.target.value as SpeedTestRecord["operator"])
+                  }
                   className="w-full text-xs p-2.5 bg-white rounded-xl border border-slate-300 font-bold"
                 >
                   <option value="Jio">Jio 4G</option>
@@ -431,7 +771,7 @@ export const SpeedTestWidget: React.FC = () => {
                   ↓ {t.downloadMbps} Mbps
                 </span>
                 <span className="text-slate-400 hidden sm:inline text-[11px]">
-                  ↑ {t.uploadMbps} Mbps
+                  {t.uploadMbps > 0 ? `↑ ${t.uploadMbps} Mbps` : "↑ N/A"}
                 </span>
                 <span className="text-slate-400 text-[11px]">
                   {t.pingMs} ms

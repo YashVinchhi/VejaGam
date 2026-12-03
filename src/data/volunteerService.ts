@@ -2,6 +2,8 @@ import type { VolunteerStatus, VolunteerSubmission } from "../types";
 import type { ModerationRole } from "./grievanceService";
 import {
   getSafeStorage,
+  getStorageFailureCopy,
+  inspectStorageCollection,
   readValidatedStorageArray,
   writeStorageJson,
 } from "./storageHelpers";
@@ -377,7 +379,23 @@ export function registerVolunteer(
     };
   }
 
-  const existing = getVolunteers();
+  const integrity = inspectStorageCollection(
+    VOLUNTEER_STORAGE_KEY,
+    normalizeStoredVolunteer,
+    "normalizer"
+  );
+  if (!integrity.safe) {
+    const copy = getStorageFailureCopy(integrity.reason ?? "corrupted");
+    return {
+      ok: false,
+      status: "storage_error",
+      volunteer: null,
+      error: copy.error,
+      suggestion: copy.suggestion,
+    };
+  }
+
+  const existing = integrity.items;
   const duplicate = existing.find(
     (item) => normalizeVolunteerPhone(item.phone) === validation.normalized.phone
   );
@@ -470,7 +488,12 @@ export function updateVolunteerStatus({
   actor: string;
   reviewNote?: string;
 }): UpdateVolunteerStatusResult {
-  const existing = getVolunteers();
+  const integrity = inspectStorageCollection(
+    VOLUNTEER_STORAGE_KEY,
+    normalizeStoredVolunteer,
+    "normalizer"
+  );
+  const existing = integrity.safe ? integrity.items : getVolunteers();
 
   if (!canManageVolunteers(userRole)) {
     return {
@@ -482,6 +505,17 @@ export function updateVolunteerStatus({
         gu: "તમારા સક્રિય રોલ પાસે સ્વયંસેવક અરજીની સ્થિતિ બદલવાની પરવાનગી નથી.",
         en: "Your active role does not have permission to update volunteer application statuses.",
       },
+    };
+  }
+
+  if (!integrity.safe) {
+    const copy = getStorageFailureCopy(integrity.reason ?? "corrupted");
+    return {
+      ok: false,
+      status: "storage_error",
+      volunteer: null,
+      volunteers: existing,
+      message: copy.error,
     };
   }
 

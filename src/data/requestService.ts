@@ -12,6 +12,8 @@ import {
 } from "./volunteerService";
 import {
   getSafeStorage,
+  getStorageFailureCopy,
+  inspectStorageCollection,
   readValidatedStorageArray,
   writeStorageJson,
 } from "./storageHelpers";
@@ -393,9 +395,25 @@ export function registerCsrRequest(
     };
   }
 
+  const integrity = inspectStorageCollection(
+    REQUEST_STORAGE_KEYS.CSR_REQUESTS,
+    normalizeCsrRecord,
+    "normalizer"
+  );
+  if (!integrity.safe) {
+    const copy = getStorageFailureCopy(integrity.reason ?? "corrupted");
+    return {
+      ok: false,
+      status: "storage_error",
+      record: null,
+      error: copy.error,
+      suggestion: copy.suggestion,
+    };
+  }
+
   const normalizedPhone = normalizeVolunteerPhone(input.contactPhone);
   const normalizedOrg = normalizeTextKey(orgName);
-  const existing = getCsrRequests();
+  const existing = integrity.items;
 
   const duplicate = existing.find(
     (item) =>
@@ -560,7 +578,23 @@ export function registerCorrectionRequest(
     };
   }
 
-  const existing = getCorrectionRequests();
+  const integrity = inspectStorageCollection(
+    REQUEST_STORAGE_KEYS.CORRECTION_REQUESTS,
+    normalizeCorrectionRecord,
+    "normalizer"
+  );
+  if (!integrity.safe) {
+    const copy = getStorageFailureCopy(integrity.reason ?? "corrupted");
+    return {
+      ok: false,
+      status: "storage_error",
+      record: null,
+      error: copy.error,
+      suggestion: copy.suggestion,
+    };
+  }
+
+  const existing = integrity.items;
   const duplicate = existing.find(
     (item) =>
       normalizeTextKey(item.topic) === normalizeTextKey(topic) &&
@@ -635,6 +669,7 @@ function updatePersistedRequestStatus<
   S extends string,
 >({
   storageKey,
+  normalizer,
   validStatuses,
   existing,
   requestId,
@@ -646,6 +681,7 @@ function updatePersistedRequestStatus<
   entityTitle,
 }: {
   storageKey: string;
+  normalizer: (value: unknown) => T | null;
   validStatuses: Set<S>;
   existing: T[];
   requestId: string;
@@ -666,6 +702,22 @@ function updatePersistedRequestStatus<
         gu: "તમારા સક્રિય રોલ પાસે અરજીની સ્થિતિ બદલવાની પરવાનગી નથી.",
         en: "Your active role does not have permission to update request statuses.",
       },
+    };
+  }
+
+  const integrity = inspectStorageCollection<T>(
+    storageKey,
+    normalizer,
+    "normalizer"
+  );
+  if (!integrity.safe) {
+    const copy = getStorageFailureCopy(integrity.reason ?? "corrupted");
+    return {
+      ok: false,
+      status: "storage_error",
+      record: null,
+      records: existing,
+      message: copy.error,
     };
   }
 
@@ -763,6 +815,7 @@ export function updateCsrRequestStatus({
 }): UpdateRequestStatusResult<CsrPartnershipRequest> {
   return updatePersistedRequestStatus<CsrPartnershipRequest, CsrRequestStatus>({
     storageKey: REQUEST_STORAGE_KEYS.CSR_REQUESTS,
+    normalizer: normalizeCsrRecord,
     validStatuses: VALID_CSR_STATUSES,
     existing: getCsrRequests(),
     requestId,
@@ -790,6 +843,7 @@ export function updateCorrectionRequestStatus({
 }): UpdateRequestStatusResult<CorrectionRequest> {
   return updatePersistedRequestStatus<CorrectionRequest, CorrectionRequestStatus>({
     storageKey: REQUEST_STORAGE_KEYS.CORRECTION_REQUESTS,
+    normalizer: normalizeCorrectionRecord,
     validStatuses: VALID_CORRECTION_STATUSES,
     existing: getCorrectionRequests(),
     requestId,

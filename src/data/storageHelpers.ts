@@ -1,8 +1,28 @@
-export type StorageFailureReason = "unavailable" | "quota_exceeded" | "write_error";
+export type StorageFailureReason =
+  | "unavailable"
+  | "quota_exceeded"
+  | "corrupted"
+  | "write_error";
 
 export type StorageWriteResult =
   | { ok: true }
   | { ok: false; reason: StorageFailureReason };
+
+export interface ValidatedStorageArrayResult<T> {
+  items: T[];
+  hasStoredArray: boolean;
+  corrupted: boolean;
+  readFailed: boolean;
+  droppedCount: number;
+}
+
+export interface StorageIntegrityResult<T> {
+  safe: boolean;
+  items: T[];
+  hasStoredArray: boolean;
+  hasPartialCorruption?: boolean;
+  reason?: "unavailable" | "corrupted";
+}
 
 export function getSafeStorage(): Storage | null {
   try {
@@ -48,32 +68,68 @@ export function readValidatedStorageArray<T>(
   key: string,
   normalizerOrValidator: (item: unknown) => T | null | boolean,
   mode: "predicate" | "normalizer" = "predicate"
-): { items: T[]; hasStoredArray: boolean; corrupted: boolean } {
+): ValidatedStorageArrayResult<T> {
   const storage = getSafeStorage();
   if (!storage) {
-    return { items: [], hasStoredArray: false, corrupted: false };
+    return {
+      items: [],
+      hasStoredArray: false,
+      corrupted: false,
+      readFailed: true,
+      droppedCount: 0,
+    };
+  }
+
+  let raw: string | null = null;
+  try {
+    raw = storage.getItem(key);
+  } catch {
+    return {
+      items: [],
+      hasStoredArray: false,
+      corrupted: true,
+      readFailed: true,
+      droppedCount: 0,
+    };
+  }
+
+  if (!raw) {
+    return {
+      items: [],
+      hasStoredArray: false,
+      corrupted: false,
+      readFailed: false,
+      droppedCount: 0,
+    };
   }
 
   try {
-    const raw = storage.getItem(key);
-    if (!raw) {
-      return { items: [], hasStoredArray: false, corrupted: false };
-    }
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) {
-      return { items: [], hasStoredArray: false, corrupted: true };
+      return {
+        items: [],
+        hasStoredArray: false,
+        corrupted: true,
+        readFailed: false,
+        droppedCount: 0,
+      };
     }
 
     const items: T[] = [];
+    let droppedCount = 0;
     for (const entry of parsed) {
       if (mode === "predicate") {
         if (normalizerOrValidator(entry) === true) {
           items.push(entry as T);
+        } else {
+          droppedCount += 1;
         }
       } else {
         const normalized = normalizerOrValidator(entry);
         if (normalized !== null && normalized !== false && normalized !== undefined) {
           items.push(normalized as T);
+        } else {
+          droppedCount += 1;
         }
       }
     }
@@ -83,10 +139,73 @@ export function readValidatedStorageArray<T>(
       items,
       hasStoredArray: !corrupted,
       corrupted,
+      readFailed: false,
+      droppedCount,
     };
   } catch {
-    return { items: [], hasStoredArray: false, corrupted: true };
+    return {
+      items: [],
+      hasStoredArray: false,
+      corrupted: true,
+      readFailed: false,
+      droppedCount: 0,
+    };
   }
+}
+
+export function inspectStorageCollection<T>(
+  key: string,
+  normalizerOrValidator: (item: unknown) => T | null | boolean,
+  mode: "predicate" | "normalizer" = "predicate"
+): StorageIntegrityResult<T> {
+  const storage = getSafeStorage();
+  if (!storage) {
+    return {
+      safe: false,
+      items: [],
+      hasStoredArray: false,
+      reason: "unavailable",
+    };
+  }
+
+  const result = readValidatedStorageArray<T>(key, normalizerOrValidator, mode);
+  if (result.readFailed) {
+    return {
+      safe: false,
+      items: [],
+      hasStoredArray: false,
+      reason: result.corrupted ? "corrupted" : "unavailable",
+    };
+  }
+
+  if (result.corrupted) {
+    return {
+      safe: false,
+      items: result.items,
+      hasStoredArray: result.hasStoredArray,
+      reason: "corrupted",
+    };
+  }
+
+  // If the stored array had a mix of valid and invalid items, preserve a raw backup
+  // before letting callers update the cleaned valid items.
+  if (result.droppedCount > 0) {
+    try {
+      const raw = storage.getItem(key);
+      if (raw) {
+        storage.setItem(`${key}_corrupt_backup`, raw);
+      }
+    } catch {
+      // Best-effort backup; do not block valid records on backup failure
+    }
+  }
+
+  return {
+    safe: true,
+    items: result.items,
+    hasStoredArray: result.hasStoredArray,
+    hasPartialCorruption: result.droppedCount > 0,
+  };
 }
 
 export function writeStorageJson(key: string, value: unknown): StorageWriteResult {
@@ -138,6 +257,18 @@ export function getStorageFailureCopy(reason: StorageFailureReason): {
       suggestion: {
         gu: "મોટા ફોટા હટાવો અથવા નાની સાઇઝનો ફોટો અપલોડ કરો — તમારો ટેક્સ્ટ ડ્રાફ્ટ સુરક્ષિત રાખવામાં આવ્યો છે.",
         en: "Remove or replace large photos to free space — your form draft has been preserved.",
+      },
+    };
+  }
+  if (reason === "corrupted") {
+    return {
+      error: {
+        gu: "બ્રાઉઝર સ્ટોરેજમાં જૂનો ડેટા ક્ષતિગ્રસ્ત હોવાથી સુરક્ષા ખાતર ઓવરરાઇટ અટકાવવામાં આવ્યું છે.",
+        en: "Existing localStorage data appears corrupted. Write blocked to prevent accidental data overwrite.",
+      },
+      suggestion: {
+        gu: "ડેટા નુકસાન ટાળવા માટે વર્તમાન સ્ટોરેજ સુરક્ષિત રાખવામાં આવ્યું છે.",
+        en: "Corrupted stored records were preserved untouched rather than overwritten.",
       },
     };
   }
