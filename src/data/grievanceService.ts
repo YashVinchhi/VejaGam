@@ -54,11 +54,83 @@ export interface CreateGrievanceInput {
   officialTrail?: OfficialTrailEntry[];
 }
 
+export type ModerationRole =
+  | "villager"
+  | "sathi"
+  | "moderator"
+  | "panchayat"
+  | "superAdmin";
+
+export type StatusUpdateErrorCode =
+  | "UNAUTHORIZED_ROLE"
+  | "NOT_FOUND"
+  | "NO_STATUS_CHANGE"
+  | "INVALID_AUDIT_NOTE"
+  | "DUPLICATE_UPDATE";
+
+export interface RolePermission {
+  canUpdateStatus: boolean;
+  allowedStatuses: readonly BadgeLevel[];
+  label: { gu: string; en: string };
+  summary: { gu: string; en: string };
+}
+
+export const MIN_AUDIT_NOTE_LENGTH = 8;
+
+export const ROLE_PERMISSIONS: Record<ModerationRole, RolePermission> = {
+  villager: {
+    canUpdateStatus: false,
+    allowedStatuses: [],
+    label: { gu: "માત્ર અવલોકન (Read-Only)", en: "Read-Only Observer" },
+    summary: {
+      gu: "ગ્રામજન રોલ માત્ર કેસ અને ઓડિટ લોગ જોઈ શકે છે; સ્થિતિ બદલવાની પરવાનગી નથી.",
+      en: "Villagers can inspect cases and audit logs only; status updates are restricted.",
+    },
+  },
+  sathi: {
+    canUpdateStatus: true,
+    allowedStatuses: ["reported", "verified"],
+    label: { gu: "સ્થળ ચકાસણી (Field Verification)", en: "Field Verification Only" },
+    summary: {
+      gu: "ડિજિટલ સાથી ફક્ત 'નોંધાયેલ' અને 'ચકાસાયેલ' તબક્કા વચ્ચે જ અપડેટ કરી શકે છે.",
+      en: "Digital Sathi can only update cases between Reported and Verified stages.",
+    },
+  },
+  moderator: {
+    canUpdateStatus: true,
+    allowedStatuses: ["reported", "verified", "endorsed", "filed"],
+    label: { gu: "વહીવટી મોડરેટર (Moderation)", en: "Administrative Moderation" },
+    summary: {
+      gu: "મોડરેટર 'નોંધાયેલ' થી 'અરજી થયેલ' સુધી અપડેટ કરી શકે છે; 'ફંડ થયેલ' કે 'ઉકેલાયેલ' માટે પંચાયત/સુપર એડમિન જરૂરી છે.",
+      en: "Moderator can update up to Filed; Funded and Resolved require Panchayat or Super Admin approval.",
+    },
+  },
+  panchayat: {
+    canUpdateStatus: true,
+    allowedStatuses: ["reported", "verified", "endorsed", "filed", "funded", "resolved"],
+    label: { gu: "સંપૂર્ણ પંચાયત સત્તા (Full Approval)", en: "Full Panchayat Approval" },
+    summary: {
+      gu: "પંચાયત એડમિન ભંડોળ અને અંતિમ ઉકેલ સહિત તમામ ૬ તબક્કા અપડેટ કરી શકે છે.",
+      en: "Panchayat Admin can update all 6 lifecycle stages, including Funded and Resolved.",
+    },
+  },
+  superAdmin: {
+    canUpdateStatus: true,
+    allowedStatuses: ["reported", "verified", "endorsed", "filed", "funded", "resolved"],
+    label: { gu: "સંપૂર્ણ સિસ્ટમ નિયંત્રણ (Demo Full)", en: "Full System Controls (Demo)" },
+    summary: {
+      gu: "ડેમો સુપર એડમિન તમામ ૬ તબક્કા અપડેટ કરી શકે છે (માત્ર સ્થાનિક સિમ્યુલેશન).",
+      en: "Demo Super Admin can update all 6 lifecycle stages in local simulation.",
+    },
+  },
+};
+
 export interface UpdateGrievanceStatusInput {
   problemId: string;
   status: BadgeLevel;
   actor: string;
-  role: string;
+  userRole: ModerationRole;
+  role?: string;
   note: string;
   lang?: "gu" | "en";
 }
@@ -427,44 +499,132 @@ export function getAuditLogs(): AuditLogEntry[] {
   return staticAuditLogs.map((entry) => ({ ...entry }));
 }
 
+export function isRoleAuthorizedForTransition(
+  userRole: ModerationRole,
+  currentStatus: BadgeLevel,
+  targetStatus: BadgeLevel
+): boolean {
+  const permission = ROLE_PERMISSIONS[userRole];
+  if (!permission || !permission.canUpdateStatus) return false;
+  return (
+    permission.allowedStatuses.includes(currentStatus) &&
+    permission.allowedStatuses.includes(targetStatus)
+  );
+}
+
 /**
- * Updates a grievance's status and records a corresponding audit log entry.
+ * Validates whether a status update request satisfies role, status-change,
+ * audit-note, and duplicate-guard requirements.
+ */
+export function validateStatusUpdate({
+  userRole,
+  problemId,
+  status,
+  note,
+}: {
+  userRole: ModerationRole;
+  problemId: string;
+  status: BadgeLevel;
+  note: string;
+}): { valid: true; target: Problem } | { valid: false; errorCode: StatusUpdateErrorCode } {
+  const permission = ROLE_PERMISSIONS[userRole];
+  if (!permission || !permission.canUpdateStatus) {
+    return { valid: false, errorCode: "UNAUTHORIZED_ROLE" };
+  }
+
+  const target = getGrievanceById(problemId);
+  if (!target) {
+    return { valid: false, errorCode: "NOT_FOUND" };
+  }
+
+  if (!isRoleAuthorizedForTransition(userRole, target.status, status)) {
+    return { valid: false, errorCode: "UNAUTHORIZED_ROLE" };
+  }
+
+  if (target.status === status) {
+    return { valid: false, errorCode: "NO_STATUS_CHANGE" };
+  }
+
+  const trimmedNote = note.trim();
+  if (trimmedNote.length < MIN_AUDIT_NOTE_LENGTH) {
+    return { valid: false, errorCode: "INVALID_AUDIT_NOTE" };
+  }
+
+  const expectedAction = `Status: ${target.status.toUpperCase()} → ${status.toUpperCase()}`;
+  const latestLog = getAuditLogs()[0];
+  if (
+    latestLog &&
+    latestLog.problemId === target.id &&
+    latestLog.action === expectedAction &&
+    latestLog.note.trim().toLowerCase() === trimmedNote.toLowerCase()
+  ) {
+    return { valid: false, errorCode: "DUPLICATE_UPDATE" };
+  }
+
+  return { valid: true, target };
+}
+
+/**
+ * Updates a grievance's status after enforcing role permissions, audit note
+ * validation, and duplicate/no-op guards.
  */
 export function updateGrievanceStatus({
   problemId,
   status,
   actor,
+  userRole,
   role,
   note,
   lang = "en",
 }: UpdateGrievanceStatusInput): {
+  ok: boolean;
+  errorCode?: StatusUpdateErrorCode;
   problems: Problem[];
   logs: AuditLogEntry[];
   updatedProblem: Problem | null;
 } {
-  const target = getGrievanceById(problemId);
-  if (!target) {
+  const validation = validateStatusUpdate({
+    userRole,
+    problemId,
+    status,
+    note,
+  });
+
+  if (!validation.valid) {
     return {
+      ok: false,
+      errorCode: validation.errorCode,
       problems: getGrievances(),
       logs: getAuditLogs(),
       updatedProblem: null,
     };
   }
 
+  const { target } = validation;
   const today = new Date().toISOString().split("T")[0];
-  const updatedProblem = updateGrievance(problemId, {
+  const updatedProblem = updateGrievance(target.id, {
     status,
     resolvedDate:
       status === "resolved" ? target.resolvedDate ?? today : undefined,
   });
 
+  if (!updatedProblem) {
+    return {
+      ok: false,
+      errorCode: "NOT_FOUND",
+      problems: getGrievances(),
+      logs: getAuditLogs(),
+      updatedProblem: null,
+    };
+  }
+
   const newLog: AuditLogEntry = {
-    id: `aud-${Date.now()}`,
+    id: `aud-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`,
     problemId: target.id,
     problemTitle: target.title[lang],
     timestamp: new Date().toISOString().replace("T", " ").substring(0, 16),
     actor,
-    role,
+    role: role ?? userRole.toUpperCase(),
     action: `Status: ${target.status.toUpperCase()} → ${status.toUpperCase()}`,
     note: note.trim(),
   };
@@ -473,6 +633,7 @@ export function updateGrievanceStatus({
   writeStorageArray(GRIEVANCE_STORAGE_KEYS.ADMIN_LOGS, updatedLogs);
 
   return {
+    ok: true,
     problems: getGrievances(),
     logs: updatedLogs,
     updatedProblem,
