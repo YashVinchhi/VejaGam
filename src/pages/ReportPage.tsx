@@ -112,6 +112,7 @@ export type StepValidationResult =
       suggestion: BilingualFeedback;
     };
 
+/** Removes common separators and an optional Indian dialing prefix from a phone input. */
 export function normalizeIndianPhone(raw: string): string {
   const digits = raw.replace(/[\s\-()]/g, "");
   if (digits.startsWith("+91") && digits.length === 13) {
@@ -126,10 +127,12 @@ export function normalizeIndianPhone(raw: string): string {
   return digits;
 }
 
+/** Checks whether the normalized phone input is a valid ten-digit Indian mobile number. */
 export function isValidIndianMobile(raw: string): boolean {
   return /^[6-9]\d{9}$/.test(normalizeIndianPhone(raw));
 }
 
+/** Parses an optional whole-number count and enforces its inclusive upper bound. */
 export function parsePositiveIntCount(
   raw: string,
   max: number
@@ -233,6 +236,7 @@ export function computeScaledDimensions(
   };
 }
 
+/** Reads an image Blob as a data URL for preview, compression, and draft storage. */
 function readFileAsDataUrl(file: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -248,6 +252,7 @@ function readFileAsDataUrl(file: Blob): Promise<string> {
   });
 }
 
+/** Resizes and re-encodes image data when needed, returning the best usable result. */
 export async function compressImageDataUrl(
   dataUrl: string,
   originalBytes: number
@@ -632,6 +637,7 @@ export interface ParsedReportDraft {
   draftSavedAt: string;
 }
 
+/** Finds the earliest incomplete step before the draft's previously saved step. */
 export function getResumableDraftStep(draft: ParsedReportDraft): number {
   const requested = Math.min(5, Math.max(1, Math.round(draft.savedStep || 1)));
   if (requested <= 1) return 1;
@@ -658,6 +664,7 @@ export function getResumableDraftStep(draft: ParsedReportDraft): number {
   return requested;
 }
 
+/** Parses stored JSON and normalizes its fields into a safe report-draft shape. */
 export function parseSavedReportDraft(
   raw: string
 ): { ok: true; draft: ParsedReportDraft } | { ok: false } {
@@ -776,6 +783,7 @@ export const ReportPage: React.FC = () => {
   const [draftRecoveredStep, setDraftRecoveredStep] = useState<number | null>(null);
   const [draftWarning, setDraftWarning] = useState<BilingualFeedback | null>(null);
 
+  // Clears both parts of the validation message together when the user edits a field.
   const clearValidationError = () => {
     if (errorMessage) setErrorMessage(null);
     if (errorSuggestion) setErrorSuggestion(null);
@@ -942,6 +950,7 @@ export const ReportPage: React.FC = () => {
     isSubmitted,
   ]);
 
+  // Removes the saved draft and resets the wizard to a fresh report.
   const handleDiscardDraft = () => {
     try {
       localStorage.removeItem(REPORT_DRAFT_STORAGE_KEY);
@@ -986,6 +995,7 @@ export const ReportPage: React.FC = () => {
     { key: "other", icon: <HelpCircle className="w-6 h-6 text-slate-600" />, label: t("report.categories.other") },
   ];
 
+  // Validates selected files, reads and compresses them, then attaches them to the report.
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? []);
     if (files.length === 0) return;
@@ -1044,11 +1054,13 @@ export const ReportPage: React.FC = () => {
     }
   };
 
+  // Removes one attached evidence image and clears any stale validation message.
   const handleRemovePhoto = (indexToRemove: number) => {
     setEvidenceItems((prev) => prev.filter((_, idx) => idx !== indexToRemove));
     clearValidationError();
   };
 
+  // Requests a device location and translates geolocation outcomes into page feedback.
   const handleGetGPS = () => {
     setGpsLoading(true);
     setGpsFeedbackKind(null);
@@ -1099,6 +1111,7 @@ export const ReportPage: React.FC = () => {
     );
   };
 
+  // Uses the village's approximate center when precise device coordinates are unavailable.
   const handleUseCenterFallback = () => {
     setCoords({ ...VEJAGAM_CENTER_COORDS });
     setGpsFeedbackKind("fallback_center");
@@ -1111,6 +1124,7 @@ export const ReportPage: React.FC = () => {
     );
   };
 
+  // Starts the voice-note flow or marks the current recording as complete.
   const toggleVoiceRecording = () => {
     if (isRecording) {
       setIsRecording(false);
@@ -1139,6 +1153,7 @@ export const ReportPage: React.FC = () => {
   };
 
   // Step Validation
+  // Collects the current wizard fields in the shape expected by the shared validator.
   const getValidationSnapshot = (): ReportValidationInput => ({
     selectedCategory,
     coords,
@@ -1155,6 +1170,7 @@ export const ReportPage: React.FC = () => {
     dpdpConsent,
   });
 
+  // Runs step validation and publishes localized error and suggestion text when needed.
   const validateStep = (step: number): boolean => {
     setErrorMessage(null);
     setErrorSuggestion(null);
@@ -1169,6 +1185,7 @@ export const ReportPage: React.FC = () => {
     return true;
   };
 
+  // Advances only after validation, opening the final confirmation at the last step.
   const handleNextStep = () => {
     if (validateStep(currentStep)) {
       if (currentStep < 5) {
@@ -1181,6 +1198,7 @@ export const ReportPage: React.FC = () => {
     }
   };
 
+  // Returns to the prior wizard step and clears errors from the step being left.
   const handleBackStep = () => {
     if (currentStep > 1) {
       setErrorMessage(null);
@@ -1190,6 +1208,7 @@ export const ReportPage: React.FC = () => {
     }
   };
 
+  // Revalidates and submits the grievance, preserving the draft on failure and clearing it on success.
   const handleFinalSubmit = () => {
     setShowConfirmModal(false);
 
