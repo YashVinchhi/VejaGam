@@ -128,6 +128,8 @@ export interface BeforeAfterItem {
   beneficiaries: number;
 }
 
+export type VolunteerStatus = "pending" | "approved" | "assigned" | "declined";
+
 export interface VolunteerSubmission {
   id: string;
   name: string;
@@ -135,7 +137,11 @@ export interface VolunteerSubmission {
   skill: string;
   availability: string;
   notes?: string;
+  status: VolunteerStatus;
   createdDate: string;
+  reviewedBy?: string;
+  reviewedDate?: string;
+  reviewNote?: string;
 }
 
 export interface SpeedTestRecord {

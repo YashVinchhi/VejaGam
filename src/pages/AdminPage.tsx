@@ -8,6 +8,10 @@ import {
   Check,
   History,
   Lock,
+  Users,
+  Phone,
+  Briefcase,
+  Calendar,
 } from "lucide-react";
 import {
   MIN_AUDIT_NOTE_LENGTH,
@@ -21,7 +25,25 @@ import {
   type ModerationRole,
   type StatusUpdateErrorCode,
 } from "../data/grievanceService";
-import type { Problem, BadgeLevel, AuditLogEntry } from "../types";
+import {
+  VOLUNTEER_SKILLS,
+  VOLUNTEER_STATUS_OPTIONS,
+  canManageVolunteers,
+  getVolunteerAvailabilityLabel,
+  getVolunteerSkillLabel,
+  getVolunteerStatusLabel,
+  getVolunteers,
+  maskPhoneNumber,
+  subscribeToVolunteerUpdates,
+  updateVolunteerStatus,
+} from "../data/volunteerService";
+import type {
+  Problem,
+  BadgeLevel,
+  AuditLogEntry,
+  VolunteerStatus,
+  VolunteerSubmission,
+} from "../types";
 import { StatusBadge } from "../components/shared/StatusBadge";
 import { ConfirmDialog } from "../components/shared/ConfirmDialog";
 import { FormFieldError } from "../components/shared/FormFieldError";
@@ -54,6 +76,22 @@ export const AdminPage: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [volunteers, setVolunteers] = useState<VolunteerSubmission[]>(() =>
+    getVolunteers()
+  );
+  const [volunteerSearch, setVolunteerSearch] = useState("");
+  const [volunteerStatusFilter, setVolunteerStatusFilter] = useState<
+    VolunteerStatus | "all"
+  >("all");
+  const [volunteerSkillFilter, setVolunteerSkillFilter] = useState<string>("all");
+  const [draftVolunteerStatuses, setDraftVolunteerStatuses] = useState<
+    Record<string, VolunteerStatus>
+  >({});
+  const [draftVolunteerNotes, setDraftVolunteerNotes] = useState<
+    Record<string, string>
+  >({});
+  const [volunteerError, setVolunteerError] = useState<string | null>(null);
+  const [volunteerUpdatedId, setVolunteerUpdatedId] = useState<string | null>(null);
 
   useEffect(() => {
     const syncAdminData = () => {
@@ -66,7 +104,14 @@ export const AdminPage: React.FC = () => {
           : latestProblems[0] ?? null
       );
     };
-    return subscribeToGrievanceUpdates(syncAdminData);
+    const unsubGrievances = subscribeToGrievanceUpdates(syncAdminData);
+    const unsubVolunteers = subscribeToVolunteerUpdates(() => {
+      setVolunteers(getVolunteers());
+    });
+    return () => {
+      unsubGrievances();
+      unsubVolunteers();
+    };
   }, []);
 
   const rolePermission = ROLE_PERMISSIONS[currentRole];
@@ -156,8 +201,62 @@ export const AdminPage: React.FC = () => {
     setCurrentRole(role);
     setFormError(null);
     setFormSuggestion(null);
+    setVolunteerError(null);
     setShowConfirmDialog(false);
     setSaveSuccess(false);
+  };
+
+  const canManageVolunteerList = canManageVolunteers(currentRole);
+
+  const filteredVolunteers = volunteers.filter((v) => {
+    if (volunteerStatusFilter !== "all" && v.status !== volunteerStatusFilter) {
+      return false;
+    }
+    if (volunteerSkillFilter !== "all" && v.skill !== volunteerSkillFilter) {
+      return false;
+    }
+    if (volunteerSearch.trim()) {
+      const q = volunteerSearch.trim().toLowerCase();
+      const skillGu = getVolunteerSkillLabel(v.skill, "gu").toLowerCase();
+      const skillEn = getVolunteerSkillLabel(v.skill, "en").toLowerCase();
+      const matchesName = v.name.toLowerCase().includes(q);
+      const matchesSkill =
+        v.skill.toLowerCase().includes(q) || skillGu.includes(q) || skillEn.includes(q);
+      const matchesNotes = (v.notes ?? "").toLowerCase().includes(q);
+      const matchesPhone = canManageVolunteerList && v.phone.toLowerCase().includes(q);
+      if (!matchesName && !matchesSkill && !matchesNotes && !matchesPhone) {
+        return false;
+      }
+    }
+    return true;
+  });
+
+  const handleVolunteerStatusSave = (volunteer: VolunteerSubmission) => {
+    setVolunteerError(null);
+    const nextStatus = draftVolunteerStatuses[volunteer.id] ?? volunteer.status;
+    const reviewNote = draftVolunteerNotes[volunteer.id] ?? volunteer.reviewNote ?? "";
+
+    const result = updateVolunteerStatus({
+      volunteerId: volunteer.id,
+      nextStatus,
+      userRole: currentRole,
+      actor: `Demo (${currentRole})`,
+      reviewNote,
+    });
+
+    if (!result.ok) {
+      const msg = result.message[lang];
+      setVolunteerError(msg);
+      showToast(msg, result.status === "no_change" ? "warning" : "error");
+      return;
+    }
+
+    setVolunteers(result.volunteers);
+    setVolunteerUpdatedId(volunteer.id);
+    showToast(result.message[lang], "success");
+    setTimeout(() => {
+      setVolunteerUpdatedId((prev) => (prev === volunteer.id ? null : prev));
+    }, 2500);
   };
 
   const handleStatusUpdateRequest = (e: React.FormEvent) => {
@@ -602,6 +701,304 @@ export const AdminPage: React.FC = () => {
               </tbody>
             </table>
           </div>
+        </section>
+        {/* ── 4. Volunteer Management Section ──────────────────────── */}
+        <section className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-100 shadow-2xs space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 className="text-base sm:text-lg font-bold text-gray-900 flex items-center gap-2">
+                <Users size={18} className="text-primary-600" />
+                {lang === "gu"
+                  ? "સ્વયંસેવક સંચાલન અને અરજી સમીક્ષા"
+                  : "Volunteer Management & Applications"}
+              </h2>
+              <p className="text-xs text-gray-500 mt-0.5">
+                {lang === "gu"
+                  ? "નોંધાયેલા કુશળ સ્વયંસેવકોની શોધ કરો, ફિલ્ટર કરો અને સ્થિતિ અપડેટ કરો."
+                  : "Search, filter, and review skilled volunteer applications."}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
+              <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                {lang === "gu" ? `કુલ: ${volunteers.length}` : `Total: ${volunteers.length}`}
+              </span>
+              <span className="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                {lang === "gu"
+                  ? `બાકી: ${volunteers.filter((v) => v.status === "pending").length}`
+                  : `Pending: ${volunteers.filter((v) => v.status === "pending").length}`}
+              </span>
+              <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                {lang === "gu"
+                  ? `મંજૂર/કાર્યરત: ${
+                      volunteers.filter(
+                        (v) => v.status === "approved" || v.status === "assigned"
+                      ).length
+                    }`
+                  : `Active: ${
+                      volunteers.filter(
+                        (v) => v.status === "approved" || v.status === "assigned"
+                      ).length
+                    }`}
+              </span>
+            </div>
+          </div>
+
+          {!canManageVolunteerList && (
+            <div
+              role="alert"
+              className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start gap-2.5"
+            >
+              <Lock size={16} className="shrink-0 mt-0.5 text-rose-600" />
+              <div>
+                <p className="font-bold">
+                  {lang === "gu"
+                    ? "મર્યાદિત સ્વયંસેવક સંચાલન પરવાનગી"
+                    : "Restricted Volunteer Management Access"}
+                </p>
+                <p className="mt-0.5">
+                  {lang === "gu"
+                    ? "તમારા સક્રિય રોલ પાસે સ્વયંસેવકોના સંપૂર્ણ સંપર્ક નંબર જોવા કે સ્થિતિ બદલવાની પરવાનગી નથી. મોડરેટર, પંચાયત અથવા સુપર એડમિન રોલ પસંદ કરો."
+                    : "Your active role cannot view full volunteer phone numbers or update application statuses. Switch to Moderator, Panchayat Admin, or Super Admin."}
+                </p>
+              </div>
+            </div>
+          )}
+
+          {volunteerError && <FormFieldError error={volunteerError} />}
+
+          {/* Search & Filters */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="relative">
+              <Search size={14} className="absolute left-3 top-3 text-gray-400" />
+              <input
+                type="text"
+                aria-label={
+                  lang === "gu"
+                    ? "સ્વયંસેવક શોધો"
+                    : "Search volunteers"
+                }
+                placeholder={
+                  lang === "gu"
+                    ? "નામ, કુશળતા કે નોંધ શોધો..."
+                    : "Search by name, skill, or notes..."
+                }
+                value={volunteerSearch}
+                onChange={(e) => setVolunteerSearch(e.target.value)}
+                className="w-full pl-8 pr-3 py-2 text-xs border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 outline-none bg-white"
+              />
+            </div>
+
+            <select
+              aria-label={lang === "gu" ? "સ્થિતિ ફિલ્ટર" : "Filter by status"}
+              value={volunteerStatusFilter}
+              onChange={(e) =>
+                setVolunteerStatusFilter(e.target.value as VolunteerStatus | "all")
+              }
+              className="px-3 py-2 text-xs border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 outline-none bg-white font-medium"
+            >
+              <option value="all">
+                {lang === "gu" ? "તમામ સ્થિતિ" : "All Statuses"}
+              </option>
+              {VOLUNTEER_STATUS_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt[lang]}
+                </option>
+              ))}
+            </select>
+
+            <select
+              aria-label={lang === "gu" ? "કુશળતા ફિલ્ટર" : "Filter by skill"}
+              value={volunteerSkillFilter}
+              onChange={(e) => setVolunteerSkillFilter(e.target.value)}
+              className="px-3 py-2 text-xs border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 outline-none bg-white font-medium"
+            >
+              <option value="all">
+                {lang === "gu" ? "તમામ કુશળતા" : "All Skills"}
+              </option>
+              {VOLUNTEER_SKILLS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt[lang]}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {volunteers.length === 0 ? (
+            <div className="text-center py-12 px-4 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-xs text-slate-500 space-y-1.5">
+              <p className="font-bold text-slate-700 text-sm">
+                {lang === "gu"
+                  ? "હજુ સુધી કોઈ સ્વયંસેવક નોંધણી થયેલ નથી."
+                  : "No volunteer applications submitted yet."}
+              </p>
+              <p>
+                {lang === "gu"
+                  ? "નાગરિકો 'મદદ કરો' પેજ પરથી સ્વયંસેવક તરીકે નોંધણી કરશે ત્યારે અરજીઓ અહીં દેખાશે."
+                  : "Applications submitted through the Help & Volunteer page will appear here for review."}
+              </p>
+            </div>
+          ) : filteredVolunteers.length === 0 ? (
+            <div className="text-center py-10 px-4 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-xs text-slate-500 space-y-3">
+              <p className="font-bold text-slate-700">
+                {lang === "gu"
+                  ? "પસંદ કરેલ શોધ કે ફિલ્ટર મુજબ કોઈ સ્વયંસેવક મળ્યા નથી."
+                  : "No volunteer applications match the active search or filters."}
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setVolunteerSearch("");
+                  setVolunteerStatusFilter("all");
+                  setVolunteerSkillFilter("all");
+                }}
+                className="btn-secondary text-xs px-4 py-1.5"
+              >
+                {lang === "gu" ? "ફિલ્ટર્સ રદ કરો" : "Reset Filters"}
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {filteredVolunteers.map((vol) => {
+                const selectedNextStatus =
+                  draftVolunteerStatuses[vol.id] ?? vol.status;
+                const draftNote =
+                  draftVolunteerNotes[vol.id] ?? vol.reviewNote ?? "";
+                const hasPendingEdit =
+                  selectedNextStatus !== vol.status ||
+                  draftNote.trim() !== (vol.reviewNote ?? "");
+
+                const statusBadgeStyle =
+                  vol.status === "approved"
+                    ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                    : vol.status === "assigned"
+                    ? "bg-blue-50 text-blue-800 border-blue-200"
+                    : vol.status === "declined"
+                    ? "bg-rose-50 text-rose-800 border-rose-200"
+                    : "bg-amber-50 text-amber-800 border-amber-200";
+
+                return (
+                  <div
+                    key={vol.id}
+                    className="p-4 rounded-2xl border border-gray-200 bg-slate-50/50 space-y-3"
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-bold text-sm text-gray-900">
+                            {vol.name}
+                          </span>
+                          <span
+                            className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${statusBadgeStyle}`}
+                          >
+                            {getVolunteerStatusLabel(vol.status, lang)}
+                          </span>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-gray-600">
+                          <span className="inline-flex items-center gap-1">
+                            <Briefcase size={12} className="text-primary-600" />
+                            {getVolunteerSkillLabel(vol.skill, lang)}
+                          </span>
+                          <span className="inline-flex items-center gap-1">
+                            <Calendar size={12} className="text-slate-500" />
+                            {getVolunteerAvailabilityLabel(vol.availability, lang)}
+                          </span>
+                          <span className="inline-flex items-center gap-1 font-mono">
+                            <Phone size={12} className="text-slate-500" />
+                            {canManageVolunteerList
+                              ? vol.phone
+                              : maskPhoneNumber(vol.phone)}
+                          </span>
+                          <span className="text-gray-400">
+                            {vol.createdDate.split("T")[0]}
+                          </span>
+                        </div>
+
+                        {vol.notes && (
+                          <p className="text-xs text-gray-600 italic">
+                            "{vol.notes}"
+                          </p>
+                        )}
+
+                        {vol.reviewedDate && (
+                          <p className="text-[11px] text-slate-500">
+                            {lang === "gu" ? "સમીક્ષા:" : "Reviewed:"}{" "}
+                            {vol.reviewedDate}
+                            {vol.reviewedBy ? ` • ${vol.reviewedBy}` : ""}
+                            {vol.reviewNote ? ` — "${vol.reviewNote}"` : ""}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+                        <select
+                          aria-label={
+                            lang === "gu"
+                              ? `${vol.name} માટે નવી સ્થિતિ`
+                              : `Update status for ${vol.name}`
+                          }
+                          disabled={!canManageVolunteerList}
+                          value={selectedNextStatus}
+                          onChange={(e) => {
+                            setDraftVolunteerStatuses((prev) => ({
+                              ...prev,
+                              [vol.id]: e.target.value as VolunteerStatus,
+                            }));
+                            setVolunteerError(null);
+                          }}
+                          className="px-3 py-2 rounded-xl border border-gray-300 text-xs font-semibold bg-white disabled:bg-slate-100 disabled:text-slate-400"
+                        >
+                          {VOLUNTEER_STATUS_OPTIONS.map((opt) => (
+                            <option key={opt.value} value={opt.value}>
+                              {opt[lang]}
+                            </option>
+                          ))}
+                        </select>
+
+                        <input
+                          type="text"
+                          disabled={!canManageVolunteerList}
+                          value={draftNote}
+                          onChange={(e) => {
+                            setDraftVolunteerNotes((prev) => ({
+                              ...prev,
+                              [vol.id]: e.target.value,
+                            }));
+                            setVolunteerError(null);
+                          }}
+                          placeholder={
+                            lang === "gu"
+                              ? "સમીક્ષા નોંધ (વૈકલ્પિક)"
+                              : "Review note (optional)"
+                          }
+                          className="px-3 py-2 rounded-xl border border-gray-300 text-xs bg-white disabled:bg-slate-100 disabled:text-slate-400"
+                        />
+
+                        <button
+                          type="button"
+                          disabled={!canManageVolunteerList || !hasPendingEdit}
+                          onClick={() => handleVolunteerStatusSave(vol)}
+                          className="px-4 py-2 rounded-xl bg-primary-700 hover:bg-primary-800 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed transition"
+                        >
+                          {volunteerUpdatedId === vol.id ? (
+                            <>
+                              <Check size={14} />
+                              {lang === "gu" ? "અપડેટ થયું" : "Saved"}
+                            </>
+                          ) : (
+                            <>
+                              <Save size={14} />
+                              {lang === "gu" ? "અપડેટ કરો" : "Update"}
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </section>
       </main>
 
