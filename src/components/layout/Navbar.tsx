@@ -299,6 +299,13 @@ export const Navbar: React.FC = () => {
                 >
                   {currentLang === "gu" ? "અધિકારપત્ર" : "Charter"}
                 </Link>
+                <span>|</span>
+                <Link
+                  to="/resources"
+                  className="hover:text-amber-300 px-3 py-1.5 transition"
+                >
+                  {currentLang === "gu" ? "નાગરિક સહાય" : "Citizen Guide"}
+                </Link>
               </div>
             </nav>
           </div>
@@ -335,6 +342,13 @@ export const Navbar: React.FC = () => {
                 className="min-h-[44px] px-4 flex items-center rounded-lg text-sm font-bold text-slate-700 hover:bg-slate-100"
               >
                 {t("nav.about")}
+              </Link>
+              <Link
+                to="/resources"
+                onClick={() => setIsOpen(false)}
+                className="min-h-[44px] px-4 flex items-center rounded-lg text-sm font-bold text-slate-700 hover:bg-slate-100"
+              >
+                {currentLang === "gu" ? "નાગરિક સહાય અને FAQ" : "Citizen Guide & FAQ"}
               </Link>
             </div>
 
