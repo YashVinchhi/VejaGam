@@ -45,9 +45,11 @@ export function isValidSpeedTestRecord(value: unknown): value is SpeedTestRecord
     typeof r.downloadMbps === "number" &&
     Number.isFinite(r.downloadMbps) &&
     r.downloadMbps >= 0 &&
-    typeof r.uploadMbps === "number" &&
-    Number.isFinite(r.uploadMbps) &&
-    r.uploadMbps >= 0 &&
+    (r.uploadMbps === null ||
+      r.uploadMbps === undefined ||
+      (typeof r.uploadMbps === "number" &&
+        Number.isFinite(r.uploadMbps) &&
+        r.uploadMbps >= 0)) &&
     typeof r.pingMs === "number" &&
     Number.isFinite(r.pingMs) &&
     r.pingMs >= 0 &&
@@ -370,7 +372,7 @@ export const SpeedTestWidget: React.FC = () => {
       id: `st-${Date.now()}`,
       operator,
       downloadMbps: result.downloadMbps,
-      uploadMbps: 0,
+      uploadMbps: null,
       pingMs: result.latencyMs,
       locationArea:
         lang === "gu"
@@ -486,7 +488,7 @@ export const SpeedTestWidget: React.FC = () => {
                 {lang === "gu" ? "ઓછો ડેટા (< 15 KB)" : "Low-Data (< 15 KB)"}
               </span>
             </div>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-slate-300 mt-0.5">
               {lang === "gu"
                 ? "વાસ્તવિક અંદાજિત નેટવર્ક માપન અને ગ્રામીણ સિગ્નલ રેકોર્ડ્સ"
                 : "Low-bandwidth estimated connection measurements and crowdsourced field records"}
@@ -606,7 +608,7 @@ export const SpeedTestWidget: React.FC = () => {
                 ? `સરેરાશ અંદાજિત ડાઉનલોડ સ્પીડ (${tests.length} રેકોર્ડ્સ આધારિત)`
                 : `Village Average Estimated Downlink (${tests.length} records)`}
             </p>
-            <p className="text-[11px] text-slate-400 mt-0.5 max-w-md px-3">
+            <p className="text-[11px] text-slate-600 mt-0.5 max-w-md px-3">
               {lang === "gu"
                 ? "નોંધ: ગ્રામીણ ડેટા બચાવવા માટે આ અંદાજિત સ્થાનિક કનેક્શન તપાસ છે (~12 KB)."
                 : "Note: Lightweight estimated portal check (~12 KB) to save rural mobile data."}
@@ -654,14 +656,15 @@ export const SpeedTestWidget: React.FC = () => {
         {showAdd && (
           <form
             onSubmit={handleSubmit}
-            className="bg-slate-50 p-5 rounded-2xl border border-slate-200 mb-6 space-y-4 animate-toast-spring"
+            className="bg-slate-50 p-4 sm:p-5 rounded-2xl border border-slate-200 mb-6 space-y-4 animate-toast-spring"
           >
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
+                <label htmlFor="speedtest-operator" className="block text-xs font-bold text-slate-700 mb-1">
                   {lang === "gu" ? "ઓપરેટર" : "Operator"}
                 </label>
                 <select
+                  id="speedtest-operator"
                   value={operator}
                   onChange={(e) =>
                     setOperator(e.target.value as SpeedTestRecord["operator"])
@@ -676,12 +679,14 @@ export const SpeedTestWidget: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Download (Mbps)
+                <label htmlFor="speedtest-download" className="block text-xs font-bold text-slate-700 mb-1">
+                  {lang === "gu" ? "ડાઉનલોડ (Mbps)" : "Download (Mbps)"}
                 </label>
                 <input
+                  id="speedtest-download"
                   type="number"
                   step="0.1"
+                  min={0}
                   value={download}
                   onChange={(e) => setDownload(e.target.value)}
                   className="w-full text-xs p-2.5 bg-white rounded-xl border border-slate-300 font-mono font-bold"
@@ -690,12 +695,14 @@ export const SpeedTestWidget: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Upload (Mbps)
+                <label htmlFor="speedtest-upload" className="block text-xs font-bold text-slate-700 mb-1">
+                  {lang === "gu" ? "અપલોડ (Mbps)" : "Upload (Mbps)"}
                 </label>
                 <input
+                  id="speedtest-upload"
                   type="number"
                   step="0.1"
+                  min={0}
                   value={upload}
                   onChange={(e) => setUpload(e.target.value)}
                   className="w-full text-xs p-2.5 bg-white rounded-xl border border-slate-300 font-mono font-bold"
@@ -704,11 +711,13 @@ export const SpeedTestWidget: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Ping (ms)
+                <label htmlFor="speedtest-ping" className="block text-xs font-bold text-slate-700 mb-1">
+                  {lang === "gu" ? "પિંગ (ms)" : "Ping (ms)"}
                 </label>
                 <input
+                  id="speedtest-ping"
                   type="number"
+                  min={0}
                   value={ping}
                   onChange={(e) => setPing(e.target.value)}
                   className="w-full text-xs p-2.5 bg-white rounded-xl border border-slate-300 font-mono font-bold"
@@ -718,10 +727,11 @@ export const SpeedTestWidget: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
+              <label htmlFor="speedtest-location" className="block text-xs font-bold text-slate-700 mb-1">
                 {lang === "gu" ? "વેજાગામ વિસ્તાર / ફળિયું" : "Village Sector / Landmark"}
               </label>
               <input
+                id="speedtest-location"
                 type="text"
                 placeholder={lang === "gu" ? "દા.ત. નિશાળ પાસે, પંચાયત ચોક, રામજી મંદિર" : "e.g. Near Primary School, Panchayat Chowk"}
                 value={location}
@@ -754,26 +764,30 @@ export const SpeedTestWidget: React.FC = () => {
           {tests.slice(0, 5).map((t) => (
             <div
               key={t.id}
-              className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-100 hover:bg-slate-100/70 transition text-xs"
+              className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-100 hover:bg-slate-100/70 transition text-xs"
             >
-              <div className="flex items-center gap-3">
-                <span className="px-2.5 py-1 rounded-lg font-mono font-black text-[11px] bg-slate-900 text-amber-400">
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="px-2.5 py-1 rounded-lg font-mono font-black text-[11px] bg-slate-900 text-amber-400 shrink-0">
                   {t.operator}
                 </span>
-                <div>
-                  <span className="font-extrabold text-slate-900">{t.locationArea}</span>
-                  <span className="text-[10px] text-slate-400 block font-mono">{t.date}</span>
+                <div className="min-w-0">
+                  <span className="font-extrabold text-slate-900 block truncate">{t.locationArea}</span>
+                  <span className="text-[10px] text-slate-600 block font-mono">{t.date}</span>
                 </div>
               </div>
 
-              <div className="flex items-center gap-4 font-mono font-extrabold text-slate-700">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono font-extrabold text-slate-700 shrink-0">
                 <span className="text-emerald-700">
                   ↓ {t.downloadMbps} Mbps
                 </span>
-                <span className="text-slate-400 hidden sm:inline text-[11px]">
-                  {t.uploadMbps > 0 ? `↑ ${t.uploadMbps} Mbps` : "↑ N/A"}
+                <span className="text-slate-600 text-[11px]">
+                  {t.uploadMbps !== null && t.uploadMbps !== undefined
+                    ? `↑ ${t.uploadMbps} Mbps`
+                    : lang === "gu"
+                    ? "↑ અપલોડ: ઉપલબ્ધ નથી"
+                    : "↑ Upload: Unavailable"}
                 </span>
-                <span className="text-slate-400 text-[11px]">
+                <span className="text-slate-600 text-[11px]">
                   {t.pingMs} ms
                 </span>
               </div>

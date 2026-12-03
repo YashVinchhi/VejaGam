@@ -61,6 +61,11 @@
     background-color: var(--color-surface-bg, #fafaf8);
     color: #0f172a;
     line-height: 1.6;
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
   }
 
   /* Generous line-height for Gujarati text to prevent matra clipping */
@@ -76,9 +81,12 @@
   button:focus-visible,
   input:focus-visible,
   select:focus-visible,
-  textarea:focus-visible {
-    outline: var(--ux4g-focus-ring);
+  textarea:focus-visible,
+  [role="button"]:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2.5px solid #c2410c;
     outline-offset: var(--ux4g-focus-offset);
+    box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.25);
     border-radius: 6px;
   }
 

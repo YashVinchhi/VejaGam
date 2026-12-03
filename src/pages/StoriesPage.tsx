@@ -293,7 +293,7 @@ export const StoriesPage: React.FC = () => {
                 </div>
 
                 <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
-                  <div className="text-[11px] text-slate-400">
+                  <div className="text-[11px] text-slate-600">
                     <span>{story.recordedDate}</span> • <span>{story.interviewer}</span>
                   </div>
                   <TextToSpeechButton text={story.fullStory[lang]} lang={lang} size="sm" />
@@ -321,7 +321,11 @@ export const StoriesPage: React.FC = () => {
             </div>
 
             {/* Category Filter Chips */}
-            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Profiles filter">
+            <div
+              className="flex flex-wrap gap-1.5"
+              role="group"
+              aria-label={lang === "gu" ? "પ્રોફાઇલ્સ ફિલ્ટર" : "Profiles filter"}
+            >
               {["all", "farmer", "artisan", "teacher", "youth"].map((cat) => (
                 <button
                   key={cat}
@@ -374,7 +378,7 @@ export const StoriesPage: React.FC = () => {
                   <p className="text-emerald-800 font-bold flex items-center gap-1">
                     <Award size={12} /> {p.strength[lang]}
                   </p>
-                  <p className="text-slate-400 font-medium">{p.credit}</p>
+                  <p className="text-slate-600 font-medium">{p.credit}</p>
                 </div>
               </div>
             ))}

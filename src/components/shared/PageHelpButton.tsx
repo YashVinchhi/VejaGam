@@ -70,7 +70,7 @@ export const PageHelpButton: React.FC<PageHelpButtonProps> = ({
               <button
                 ref={closeBtnRef}
                 onClick={() => setIsOpen(false)}
-                className="p-1.5 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition"
+                className="p-1.5 rounded-xl hover:bg-slate-100 text-slate-600 hover:text-slate-800 transition"
                 aria-label={t("common.close")}
               >
                 <X size={18} />

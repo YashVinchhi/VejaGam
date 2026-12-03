@@ -80,25 +80,25 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
         {/* Metrics Grid */}
         <div className="grid grid-cols-2 gap-2.5 text-xs mb-2 bg-slate-50 p-3 rounded-lg border border-slate-200">
           <div>
-            <span className="text-slate-400 block text-[10px] font-bold uppercase">{t("help.peopleHelped")}</span>
+            <span className="text-slate-600 block text-[10px] font-bold uppercase">{t("help.peopleHelped")}</span>
             <span className="font-extrabold text-slate-900 text-sm font-mono">
               {project.beneficiaries.toLocaleString()}
             </span>
           </div>
           <div>
-            <span className="text-slate-400 block text-[10px] font-bold uppercase">{t("help.costRange")}</span>
+            <span className="text-slate-600 block text-[10px] font-bold uppercase">{t("help.costRange")}</span>
             <span className="font-extrabold text-blue-900 text-sm">
               {project.costRange}
             </span>
           </div>
           <div>
-            <span className="text-slate-400 block text-[10px] font-bold uppercase">{t("help.timeline")}</span>
+            <span className="text-slate-600 block text-[10px] font-bold uppercase">{t("help.timeline")}</span>
             <span className="font-bold text-slate-700 truncate block">
               {project.timeline}
             </span>
           </div>
           <div>
-            <span className="text-slate-400 block text-[10px] font-bold uppercase">{t("help.partner")}</span>
+            <span className="text-slate-600 block text-[10px] font-bold uppercase">{t("help.partner")}</span>
             <span className="font-bold text-slate-700 truncate block">
               {project.implementingPartner}
             </span>
@@ -112,6 +112,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
           <button
             type="button"
             onClick={handleEndorse}
+            aria-pressed={endorsed}
             className={`min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition ${
               endorsed
                 ? "bg-rose-50 text-rose-700 border border-rose-300 shadow-xs"
@@ -120,7 +121,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
           >
             <Heart
               size={15}
-              className={`${endorsed ? "fill-rose-500 text-rose-500" : "text-slate-400"} ${
+              className={`${endorsed ? "fill-rose-500 text-rose-500" : "text-slate-500"} ${
                 bouncing ? "animate-heart-pulse" : ""
               }`}
             />

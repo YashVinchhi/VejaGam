@@ -111,7 +111,7 @@ export const SitemapPage: React.FC = () => {
                         <span className="font-medium group-hover:font-semibold">
                           • {link.label[lang]}
                         </span>
-                        <span className="text-[11px] font-mono text-slate-400 group-hover:text-orange-600">
+                        <span className="text-[11px] font-mono text-slate-600 group-hover:text-orange-700">
                           {link.path}
                         </span>
                       </Link>

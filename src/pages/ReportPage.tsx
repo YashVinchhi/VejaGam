@@ -1213,17 +1213,23 @@ export const ReportPage: React.FC = () => {
 
             {/* Case Confirmation Details */}
             <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 text-xs text-left space-y-2 mb-6 font-medium">
-              <div className="flex justify-between">
-                <span className="text-slate-500">{t("micro.responsibleDept")}:</span>
+              <div className="flex flex-wrap justify-between gap-2">
+                <span className="text-slate-600">{t("micro.responsibleDept")}:</span>
                 <span className="font-bold text-slate-900">વેજાગામ ગ્રામ પંચાયત / તલાટી કચેરી</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">{t("micro.expectedTimeline")}:</span>
-                <span className="font-bold text-emerald-800">24-48 Hours On-Ground Verification</span>
+              <div className="flex flex-wrap justify-between gap-2">
+                <span className="text-slate-600">{t("micro.expectedTimeline")}:</span>
+                <span className="font-bold text-emerald-800">
+                  {lang === "gu" ? "૨૪-૪૮ કલાકમાં સ્થળ ચકાસણી" : "24-48 Hours On-Ground Verification"}
+                </span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">Public Status:</span>
-                <span className="font-bold text-orange-700">REPORTED (Audit Queued)</span>
+              <div className="flex flex-wrap justify-between gap-2">
+                <span className="text-slate-600">
+                  {lang === "gu" ? "જાહેર સ્થિતિ:" : "Public Status:"}
+                </span>
+                <span className="font-bold text-orange-700">
+                  {lang === "gu" ? "નોંધાયેલ (ઓડિટ કતારમાં)" : "REPORTED (Audit Queued)"}
+                </span>
               </div>
             </div>
 
@@ -1684,7 +1690,17 @@ export const ReportPage: React.FC = () => {
                           : "bg-white text-slate-800 border-slate-300 hover:bg-slate-50"
                       }`}
                     >
-                      {isRecording ? "Stop" : voiceNoteRecorded ? "Re-record" : "Record"}
+                      {isRecording
+                        ? lang === "gu"
+                          ? "રોકો"
+                          : "Stop"
+                        : voiceNoteRecorded
+                        ? lang === "gu"
+                          ? "ફરી રેકોર્ડ કરો"
+                          : "Re-record"
+                        : lang === "gu"
+                        ? "રેકોર્ડ કરો"
+                        : "Record"}
                     </button>
                   </div>
                 </div>

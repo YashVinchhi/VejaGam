@@ -18,10 +18,26 @@ export const Footer: React.FC = () => {
   const lang = i18n.language === "gu" ? "gu" : "en";
 
   const helplines = [
-    { number: "1076", label: t("ux4g.cmHelpline"), desc: "Gujarat CM Grievance" },
-    { number: "181", label: t("ux4g.womenHelpline"), desc: "Abhayam Women Helpline" },
-    { number: "1551", label: t("ux4g.kisanCallCenter"), desc: "Kisan Agricultural Advisory" },
-    { number: "1064", label: t("ux4g.antiCorruption"), desc: "Anti-Corruption Bureau" },
+    {
+      number: "1076",
+      label: t("ux4g.cmHelpline"),
+      desc: lang === "gu" ? "ગુજરાત મુખ્યમંત્રી ફરિયાદ" : "Gujarat CM Grievance",
+    },
+    {
+      number: "181",
+      label: t("ux4g.womenHelpline"),
+      desc: lang === "gu" ? "અભયમ મહિલા હેલ્પલાઇન" : "Abhayam Women Helpline",
+    },
+    {
+      number: "1551",
+      label: t("ux4g.kisanCallCenter"),
+      desc: lang === "gu" ? "કિસાન કૃષિ સહાયતા" : "Kisan Agricultural Advisory",
+    },
+    {
+      number: "1064",
+      label: t("ux4g.antiCorruption"),
+      desc: lang === "gu" ? "લાંચ રૂશ્વત વિરોધી બ્યુરો" : "Anti-Corruption Bureau",
+    },
   ];
 
   return (
@@ -35,16 +51,16 @@ export const Footer: React.FC = () => {
                 <Phone size={16} className="text-amber-400" aria-hidden="true" />
                 {t("ux4g.helplines")}
               </h3>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-300 mt-0.5">
                 {lang === "gu"
                   ? "સરકારી સહાયતા અને નાગરિક સુરક્ષા માટે અધિકૃત ૨૪x૭ ટોલ-ફ્રી નંબરો"
                   : "24x7 Official toll-free emergency and citizen grievance redressal helplines"}
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-[11px] font-bold text-emerald-400 bg-emerald-950/80 border border-emerald-800/60 px-3 py-1 rounded-md flex items-center gap-1.5 shadow-2xs">
+              <span className="text-[11px] font-bold text-emerald-300 bg-emerald-950/80 border border-emerald-700/60 px-3 py-1 rounded-md flex items-center gap-1.5 shadow-2xs">
                 <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-ping" />
-                24x7 Emergency Helplines
+                {lang === "gu" ? "૨૪x૭ ઈમરજન્સી હેલ્પલાઇન" : "24x7 Emergency Helplines"}
               </span>
             </div>
           </div>
@@ -62,7 +78,7 @@ export const Footer: React.FC = () => {
                 <div className="text-xs font-bold text-white mt-1 truncate">
                   {h.label}
                 </div>
-                <div className="text-[10px] text-slate-400 truncate">{h.desc}</div>
+                <div className="text-[10px] text-slate-300 truncate">{h.desc}</div>
               </a>
             ))}
           </div>
@@ -80,7 +96,7 @@ export const Footer: React.FC = () => {
                 <h4 className="text-white font-extrabold text-base leading-tight">
                   {lang === "gu" ? "વેજાગામ ગ્રામ પંચાયત" : "Vejagam Gram Panchayat"}
                 </h4>
-                <p className="text-[11px] text-slate-400 font-medium">
+                <p className="text-[11px] text-slate-300 font-medium">
                   {lang === "gu" ? "રાજકોટ તાલુકો, ગુજરાત" : "Rajkot Taluka, Gujarat"}
                 </p>
               </div>
@@ -172,7 +188,7 @@ export const Footer: React.FC = () => {
                   className="hover:text-white transition flex items-center gap-1.5 hover:underline"
                 >
                   <ExternalLink size={13} className="text-amber-400" />
-                  <span>Gujarat SWAGAT Portal</span>
+                  <span>{lang === "gu" ? "ગુજરાત સ્વાગત પોર્ટલ" : "Gujarat SWAGAT Portal"}</span>
                 </a>
               </li>
             </ul>
@@ -186,7 +202,11 @@ export const Footer: React.FC = () => {
             <ul className="space-y-3 text-xs text-slate-300">
               <li className="flex items-start gap-2.5">
                 <MapPin size={16} className="shrink-0 text-amber-400 mt-0.5" />
-                <span>Vejagam Gram Panchayat Bhavan, Babra / Rajkot Taluka, Gujarat</span>
+                <span>
+                  {lang === "gu"
+                    ? "વેજાગામ ગ્રામ પંચાયત ભવન, રાજકોટ તાલુકો, ગુજરાત"
+                    : "Vejagam Gram Panchayat Bhavan, Rajkot Taluka, Gujarat"}
+                </span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail size={16} className="shrink-0 text-amber-400" />
@@ -194,7 +214,11 @@ export const Footer: React.FC = () => {
               </li>
               <li className="flex items-center gap-2.5">
                 <Phone size={16} className="shrink-0 text-amber-400" />
-                <span>Talati / Mantri Office: Mon - Sat 10:00 AM - 5:00 PM</span>
+                <span>
+                  {lang === "gu"
+                    ? "તલાટી / મંત્રી કચેરી: સોમ - શનિ, સવારે ૧૦:૦૦ - સાંજે ૫:૦૦"
+                    : "Talati / Mantri Office: Mon - Sat 10:00 AM - 5:00 PM"}
+                </span>
               </li>
             </ul>
           </div>
@@ -202,8 +226,8 @@ export const Footer: React.FC = () => {
 
         {/* 3. Official National Portals Strip (GIGW 3.0 Mandate) */}
         <div className="border-t border-white/10 mt-8 pt-5">
-          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2.5 text-[11px] text-slate-400">
-            <span className="font-bold text-slate-300">
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2.5 text-[11px] text-slate-300">
+            <span className="font-bold text-white">
               {lang === "gu" ? "અધિકૃત સરકારી પોર્ટલ્સ:" : "Official Portals:"}
             </span>
             <a
@@ -214,7 +238,7 @@ export const Footer: React.FC = () => {
             >
               National Portal of India
             </a>
-            <span className="text-slate-600">•</span>
+            <span className="text-slate-400" aria-hidden="true">•</span>
             <a
               href="https://digitalindia.gov.in"
               target="_blank"
@@ -223,7 +247,7 @@ export const Footer: React.FC = () => {
             >
               Digital India
             </a>
-            <span className="text-slate-600">•</span>
+            <span className="text-slate-400" aria-hidden="true">•</span>
             <a
               href="https://panchayat.gov.in"
               target="_blank"
@@ -232,7 +256,7 @@ export const Footer: React.FC = () => {
             >
               Ministry of Panchayati Raj
             </a>
-            <span className="text-slate-600">•</span>
+            <span className="text-slate-400" aria-hidden="true">•</span>
             <a
               href="https://gujaratindia.gov.in"
               target="_blank"
@@ -245,7 +269,7 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* 4. Mandatory Legal & GIGW Compliance Strip */}
-        <div className="border-t border-white/10 mt-6 pt-5 flex flex-col md:flex-row justify-between items-center gap-4 text-[11px] text-slate-400">
+        <div className="border-t border-white/10 mt-6 pt-5 flex flex-col md:flex-row justify-between items-center gap-4 text-[11px] text-slate-300">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2 font-medium">
             <Link to="/about#rti" className="hover:text-white hover:underline text-amber-300 font-bold">
               {lang === "gu" ? "માહિતી અધિકાર (RTI)" : "RTI Act 2005"}
@@ -292,17 +316,21 @@ export const Footer: React.FC = () => {
             </Link>
           </div>
 
-          <div className="flex items-center gap-4 text-slate-400 font-mono text-xs">
+          <div className="flex flex-wrap items-center justify-center gap-3 text-slate-300 font-mono text-xs">
             <span>
               {t("footer.lastUpdated")}: 17 Nov 2026
             </span>
-            <span>•</span>
-            <span>Visitors: 28,490</span>
+            <span aria-hidden="true">•</span>
+            <span>
+              {lang === "gu" ? "મુલાકાતીઓ: ૨૮,૪૯૦" : "Visitors: 28,490"}
+            </span>
           </div>
         </div>
 
-        <div className="text-center text-[10px] text-slate-400 mt-6 font-medium">
-          © 2026 Vejagam Gram Panchayat. Community Digital Initiative in support of Vejagam Gram Panchayat, Rajkot Taluka, Gujarat.
+        <div className="text-center text-[11px] text-slate-300 mt-6 font-medium">
+          {lang === "gu"
+            ? "© ૨૦૨૬ વેજાગામ ગ્રામ પંચાયત. રાજકોટ તાલુકો, ગુજરાત • સામુદાયિક ડિજિટલ નાગરિક પહેલ."
+            : "© 2026 Vejagam Gram Panchayat. Community Digital Initiative in support of Vejagam Gram Panchayat, Rajkot Taluka, Gujarat."}
         </div>
       </div>
     </footer>

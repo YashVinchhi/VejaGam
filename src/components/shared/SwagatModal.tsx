@@ -42,15 +42,19 @@ export const SwagatModal: React.FC<SwagatModalProps> = ({ problem, onClose }) =>
           </div>
           <div className="flex items-center gap-2">
             <button
+              type="button"
               onClick={handlePrint}
-              className="p-2 text-gray-600 hover:text-orange-700 hover:bg-gray-100 rounded-xl transition-colors"
-              title="Print Application"
+              className="p-2 text-slate-700 hover:text-orange-700 hover:bg-gray-100 rounded-xl transition-colors"
+              title={lang === "gu" ? "પ્રિન્ટ કરો" : "Print Application"}
+              aria-label={lang === "gu" ? "અરજી પ્રિન્ટ કરો" : "Print Application"}
             >
               <Printer size={20} />
             </button>
             <button
+              type="button"
               onClick={onClose}
-              className="p-2 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-xl transition-colors"
+              className="p-2 text-slate-600 hover:text-slate-900 hover:bg-gray-100 rounded-xl transition-colors"
+              aria-label={lang === "gu" ? "બંધ કરો" : "Close"}
             >
               <X size={20} />
             </button>

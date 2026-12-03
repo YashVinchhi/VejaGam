@@ -72,7 +72,7 @@ export const WelcomeModal: React.FC = () => {
           <button
             ref={closeButtonRef}
             onClick={handleDismiss}
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
+            className="p-2 rounded-xl text-slate-600 hover:text-slate-800 hover:bg-slate-100 transition"
             aria-label={t("common.close")}
           >
             <X size={20} />

@@ -384,7 +384,15 @@ export const ProblemDetailPage: React.FC = () => {
                 className="btn-secondary text-xs font-bold py-2 px-4 inline-flex items-center gap-1.5"
               >
                 {copied ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}
-                <span>{copied ? "Link Copied!" : "Copy Link"}</span>
+                <span>
+                  {copied
+                    ? lang === "gu"
+                      ? "લિંક કૉપિ થઈ!"
+                      : "Link Copied!"
+                    : lang === "gu"
+                    ? "લિંક કૉપિ કરો"
+                    : "Copy Link"}
+                </span>
               </button>
             </div>
           </div>
@@ -407,12 +415,12 @@ export const ProblemDetailPage: React.FC = () => {
           </div>
 
           {/* Stepper Progress Bar */}
-          <div className="grid grid-cols-6 gap-1.5 mb-4">
+          <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 mb-4">
             {pipelineSteps.map((step, idx) => {
               const isPastOrCurrent = idx <= currentStepIndex;
               const isCurrent = idx === currentStepIndex;
               return (
-                <div key={step.key} className="flex flex-col">
+                <div key={step.key} className="flex flex-col min-w-0">
                   <div
                     className={`h-2.5 rounded-full transition-colors ${
                       isCurrent
@@ -424,7 +432,7 @@ export const ProblemDetailPage: React.FC = () => {
                   />
                   <span
                     className={`text-[10px] font-bold mt-1.5 truncate ${
-                      isCurrent ? "text-orange-700" : isPastOrCurrent ? "text-slate-800" : "text-slate-400"
+                      isCurrent ? "text-orange-700" : isPastOrCurrent ? "text-slate-800" : "text-slate-600"
                     }`}
                   >
                     {step.label}
@@ -756,7 +764,7 @@ export const ProblemDetailPage: React.FC = () => {
           type="button"
           onClick={shareOnWhatsApp}
           className="btn-secondary min-h-[46px] px-3.5 text-xs font-bold shrink-0 inline-flex items-center gap-1.5"
-          aria-label="Share on WhatsApp"
+          aria-label={lang === "gu" ? "WhatsApp પર શેર કરો" : "Share on WhatsApp"}
         >
           <Share2 size={16} className="text-emerald-700" />
           <span className="hidden sm:inline">WhatsApp</span>

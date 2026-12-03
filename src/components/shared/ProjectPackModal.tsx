@@ -45,15 +45,19 @@ export const ProjectPackModal: React.FC<ProjectPackModalProps> = ({ project, onC
           </div>
           <div className="flex items-center gap-2">
             <button
+              type="button"
               onClick={handlePrint}
-              className="p-2 text-gray-600 hover:text-primary-700 hover:bg-gray-100 rounded-xl transition-colors"
-              title="Print / Save PDF"
+              className="p-2 text-slate-700 hover:text-primary-700 hover:bg-gray-100 rounded-xl transition-colors"
+              title={lang === "gu" ? "PDF સાચવો / પ્રિન્ટ" : "Print / Save PDF"}
+              aria-label={lang === "gu" ? "પ્રોજેક્ટ પેક પ્રિન્ટ કરો" : "Print / Save PDF"}
             >
               <Printer size={20} />
             </button>
             <button
+              type="button"
               onClick={onClose}
-              className="p-2 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-xl transition-colors"
+              className="p-2 text-slate-600 hover:text-slate-900 hover:bg-gray-100 rounded-xl transition-colors"
+              aria-label={lang === "gu" ? "બંધ કરો" : "Close"}
             >
               <X size={20} />
             </button>
@@ -190,18 +194,24 @@ export const ProjectPackModal: React.FC<ProjectPackModalProps> = ({ project, onC
           </div>
 
           {/* Section 6: Official Verification & Contact */}
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center pt-4 border-t border-gray-100 text-xs text-gray-500 gap-2">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center pt-4 border-t border-gray-100 text-xs text-slate-600 gap-2">
             <div>
-              <p className="font-semibold text-gray-700">
+              <p className="font-semibold text-gray-800">
                 {lang === "gu" ? "વેજાગામ ગ્રામ પંચાયત સમર્થિત" : "Endorsed by Vejagam Gram Panchayat"}
               </p>
-              <p>Gram Panchayat Bhavan, Vejagam, Rajkot Taluka</p>
-            </div>
-            <div className="text-right">
-              <p className="font-semibold text-gray-700">
-                Contact: team@vejagam.org
+              <p>
+                {lang === "gu"
+                  ? "ગ્રામ પંચાયત ભવન, વેજાગામ, રાજકોટ તાલુકો"
+                  : "Gram Panchayat Bhavan, Vejagam, Rajkot Taluka"}
               </p>
-              <p>Verified on 16 Nov 2026</p>
+            </div>
+            <div className="sm:text-right">
+              <p className="font-semibold text-gray-800">
+                {lang === "gu" ? "સંપર્ક: team@vejagam.org" : "Contact: team@vejagam.org"}
+              </p>
+              <p>
+                {lang === "gu" ? "ચકાસણી તારીખ: ૧૬ નવેમ્બર ૨૦૨૬" : "Verified on 16 Nov 2026"}
+              </p>
             </div>
           </div>
         </div>

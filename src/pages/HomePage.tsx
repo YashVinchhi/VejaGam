@@ -269,8 +269,10 @@ export const HomePage: React.FC = () => {
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
                 {lang === "gu" ? "લાઈવ પંચાયત ડેશબોર્ડ સૂચકાંકો" : "Live Panchayat Governance Metrics"}
               </span>
-              <span className="text-[11px] font-mono text-slate-400">
-                Source: Village Household Register & Grievance Logs (As of {villageStats.asOfDate})
+              <span className="text-[11px] font-mono text-slate-300">
+                {lang === "gu"
+                  ? `સ્ત્રોત: ગ્રામ ઘરગથ્થુ રજિસ્ટર અને ફરિયાદ લોગ (${villageStats.asOfDate} મુજબ)`
+                  : `Source: Village Household Register & Grievance Logs (As of ${villageStats.asOfDate})`}
               </span>
             </div>
 
@@ -282,7 +284,7 @@ export const HomePage: React.FC = () => {
                 <span className="text-2xl sm:text-3xl font-black text-white font-mono mt-1 block">
                   {villageStats.population.toLocaleString()}
                 </span>
-                <span className="text-[11px] text-slate-400 mt-0.5 block">
+                <span className="text-[11px] text-slate-300 mt-0.5 block">
                   {villageStats.households} {lang === "gu" ? "પરિવારો નોંધાયેલા" : "Households Registered"}
                 </span>
               </div>
@@ -318,7 +320,7 @@ export const HomePage: React.FC = () => {
                 <span className="text-2xl sm:text-3xl font-black text-white font-mono mt-1 block">
                   100%
                 </span>
-                <span className="text-[11px] text-slate-400 mt-0.5 block">
+                <span className="text-[11px] text-slate-300 mt-0.5 block">
                   {lang === "gu" ? "ઓડિટ પુરાવા સાથે" : "With Public Audit Trail"}
                 </span>
               </div>

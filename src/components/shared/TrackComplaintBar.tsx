@@ -58,7 +58,7 @@ export const TrackComplaintBar: React.FC<TrackComplaintBarProps> = ({
           <div className="relative flex-1">
             <Search
               size={15}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-600 pointer-events-none"
               aria-hidden="true"
             />
             <input
@@ -82,8 +82,8 @@ export const TrackComplaintBar: React.FC<TrackComplaintBarProps> = ({
                   setCaseIdInput("");
                   setErrorMessage(null);
                 }}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1 min-h-0 min-w-0"
-                aria-label="Clear case ID"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-900 p-1 min-h-0 min-w-0"
+                aria-label={t("common.clear") || "Clear"}
               >
                 <X size={14} />
               </button>

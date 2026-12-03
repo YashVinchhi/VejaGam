@@ -20,11 +20,11 @@ export const Breadcrumb: React.FC<BreadcrumbProps> = ({
   items,
   className = "",
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   return (
     <nav
-      aria-label="Breadcrumb"
+      aria-label={i18n.language === "gu" ? "બ્રેડક્રમ્બ નેવિગેશન" : "Breadcrumb"}
       className={`py-3 text-xs text-slate-600 flex items-center flex-wrap gap-1.5 ${className}`}
     >
       <ol className="flex items-center flex-wrap gap-1.5 list-none p-0 m-0">

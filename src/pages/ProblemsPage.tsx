@@ -246,7 +246,8 @@ export const ProblemsPage: React.FC = () => {
                 type="button"
                 onClick={handleExportCsv}
                 className="btn-secondary text-xs font-bold py-2.5 px-4 inline-flex items-center gap-1.5"
-                title="Download CSV"
+                title={lang === "gu" ? "CSV ફાઇલ ડાઉનલોડ કરો" : "Download CSV"}
+                aria-label={lang === "gu" ? "CSV ફાઇલ ડાઉનલોડ કરો" : "Download CSV"}
               >
                 <Download size={14} />
                 <span>CSV</span>
@@ -338,7 +339,7 @@ export const ProblemsPage: React.FC = () => {
               </label>
               <Search
                 size={18}
-                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-600 pointer-events-none"
                 aria-hidden="true"
               />
               <input
@@ -357,8 +358,8 @@ export const ProblemsPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
-                  aria-label="Clear search"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-900 p-1"
+                  aria-label={lang === "gu" ? "શોધ સાફ કરો" : "Clear search"}
                 >
                   <X size={16} />
                 </button>
@@ -366,8 +367,8 @@ export const ProblemsPage: React.FC = () => {
             </div>
 
             {/* Sort Dropdown & Result Count */}
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-slate-500 font-semibold hidden md:inline mr-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs text-slate-600 font-semibold hidden md:inline mr-2">
                 {lang === "gu"
                   ? `${filtered.length} પરિણામ દર્શાવાયા`
                   : `Showing ${filtered.length} of ${problems.length}`}
@@ -396,7 +397,7 @@ export const ProblemsPage: React.FC = () => {
               <div
                 className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 shrink-0"
                 role="group"
-                aria-label="View mode toggle"
+                aria-label={lang === "gu" ? "દૃશ્ય મોડ પસંદ કરો" : "View mode toggle"}
               >
                 <button
                   type="button"

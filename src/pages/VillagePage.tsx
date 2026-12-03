@@ -270,12 +270,14 @@ export const VillagePage: React.FC = () => {
           <p className="text-xs sm:text-sm text-slate-700 leading-relaxed mb-4">
             {t("village.governanceDesc")}
           </p>
-          <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-600 flex flex-col sm:flex-row justify-between gap-2">
+          <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-700 flex flex-col sm:flex-row justify-between gap-2">
             <span>
-              <strong>Panchayat Office:</strong> Gram Panchayat Bhavan, Vejagam
+              <strong>{lang === "gu" ? "પંચાયત કચેરી:" : "Panchayat Office:"}</strong>{" "}
+              {lang === "gu" ? "ગ્રામ પંચાયત ભવન, વેજાગામ" : "Gram Panchayat Bhavan, Vejagam"}
             </span>
             <span>
-              <strong>Meeting Schedule:</strong> First Monday of every month
+              <strong>{lang === "gu" ? "સભા સમય:" : "Meeting Schedule:"}</strong>{" "}
+              {lang === "gu" ? "દર મહિનાનો પ્રથમ સોમવાર" : "First Monday of every month"}
             </span>
           </div>
         </section>

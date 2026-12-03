@@ -112,7 +112,7 @@ export const VolunteerModal: React.FC<VolunteerModalProps> = ({
           type="button"
           onClick={handleResetAndClose}
           aria-label={lang === "gu" ? "બંધ કરો" : "Close modal"}
-          className="absolute top-5 right-5 p-2 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-xl transition-colors"
+          className="absolute top-5 right-5 p-2 text-slate-600 hover:text-slate-900 hover:bg-gray-100 rounded-xl transition-colors"
         >
           <X size={20} />
         </button>

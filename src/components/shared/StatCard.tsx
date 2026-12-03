@@ -118,7 +118,7 @@ export const StatCard: React.FC<StatCardProps> = ({
         <div className="text-[10px] text-slate-500 mt-2.5 pt-2 border-t border-slate-100 w-full leading-tight font-medium">
           <span className="font-bold text-slate-600">{sourceLabel}:</span> {source}
           {asOf && (
-            <span className="block text-slate-400">
+            <span className="block text-slate-500">
               {asOfLabel}: {asOf}
             </span>
           )}

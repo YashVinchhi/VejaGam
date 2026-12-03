@@ -257,20 +257,29 @@ export const ImpactPage: React.FC = () => {
 
           {/* Plain-Language Accounting Definitions */}
           <div className="p-3 bg-amber-50 rounded-xl border border-amber-200 text-xs text-amber-950 mb-4 flex flex-wrap gap-4">
-            <span><strong>Received:</strong> પંચાયત ખાતામાં જમા થયેલ</span>
-            <span><strong>Allocated:</strong> નિર્ધારિત કામ માટે મંજૂર</span>
-            <span><strong>Utilized:</strong> કામ પૂર્ણ થઈ ચૂકવણું થયેલ</span>
+            <span>
+              <strong>{lang === "gu" ? "પ્રાપ્ત (Received):" : "Received:"}</strong>{" "}
+              {lang === "gu" ? "પંચાયત ખાતામાં જમા થયેલ" : "Credited to Panchayat account"}
+            </span>
+            <span>
+              <strong>{lang === "gu" ? "ફાળવેલ (Allocated):" : "Allocated:"}</strong>{" "}
+              {lang === "gu" ? "નિર્ધારિત કામ માટે મંજૂર" : "Earmarked for approved work"}
+            </span>
+            <span>
+              <strong>{lang === "gu" ? "વપરાયેલ (Utilized):" : "Utilized:"}</strong>{" "}
+              {lang === "gu" ? "કામ પૂર્ણ થઈ ચૂકવણું થયેલ" : "Paid out after work completion"}
+            </span>
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
+            <table className="w-full text-left text-xs border-collapse min-w-[560px]">
               <thead>
                 <tr className="bg-slate-100 text-slate-800 font-bold border-b border-slate-200">
-                  <th className="p-3">Date</th>
-                  <th className="p-3">Project / Purpose</th>
-                  <th className="p-3">Contributor</th>
-                  <th className="p-3">Amount / Type</th>
-                  <th className="p-3">Status</th>
+                  <th className="p-3">{lang === "gu" ? "તારીખ" : "Date"}</th>
+                  <th className="p-3">{lang === "gu" ? "પ્રોજેક્ટ / હેતુ" : "Project / Purpose"}</th>
+                  <th className="p-3">{lang === "gu" ? "દાતા / સ્ત્રોત" : "Contributor"}</th>
+                  <th className="p-3">{lang === "gu" ? "રકમ / પ્રકાર" : "Amount / Type"}</th>
+                  <th className="p-3">{lang === "gu" ? "સ્થિતિ" : "Status"}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-slate-700">

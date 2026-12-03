@@ -21,11 +21,15 @@ export const StepProgress: React.FC<StepProgressProps> = ({
   onBack,
   canGoBack = true,
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const percentage = Math.round((currentStep / totalSteps) * 100);
 
   return (
-    <div className="bento-card p-4 sm:p-5 mb-6" role="region" aria-label="Step progress">
+    <div
+      className="bento-card p-4 sm:p-5 mb-6"
+      role="region"
+      aria-label={i18n.language === "gu" ? "પગલાંની પ્રગતિ" : "Step progress"}
+    >
       <div className="flex items-center justify-between gap-3 mb-2">
         <div className="flex items-center gap-2.5">
           {canGoBack && onBack && currentStep > 1 && (

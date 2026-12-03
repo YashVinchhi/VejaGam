@@ -148,7 +148,7 @@ export interface SpeedTestRecord {
   id: string;
   operator: "Jio" | "Airtel" | "Vi" | "BSNL";
   downloadMbps: number;
-  uploadMbps: number;
+  uploadMbps: number | null;
   pingMs: number;
   locationArea: string;
   date: string;

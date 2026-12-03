@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, type LucideIcon } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 interface ActionItem {
   label: string;
@@ -23,12 +24,13 @@ export const NextStepBanner: React.FC<NextStepBannerProps> = ({
   secondaryAction,
   className = "",
 }) => {
+  const { i18n } = useTranslation();
   const PrimaryIcon = primaryAction.icon || ArrowRight;
   const SecondaryIcon = secondaryAction?.icon;
 
   return (
     <section
-      aria-label="Next Steps"
+      aria-label={i18n.language === "gu" ? "આગળના પગલાં" : "Next Steps"}
       className={`bg-gradient-to-r from-slate-900 via-slate-800 to-[#070f1e] text-white rounded-3xl p-6 sm:p-8 border border-slate-700/60 shadow-lg mt-12 ${className}`}
     >
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">

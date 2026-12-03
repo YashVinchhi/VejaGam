@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { CheckCircle2, Info, AlertTriangle, AlertCircle, X } from "lucide-react";
 
 export type ToastType = "success" | "info" | "warning" | "error";
@@ -16,6 +17,8 @@ interface ToastContextType {
 const ToastContext = createContext<ToastContextType | undefined>(undefined);
 
 export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { i18n } = useTranslation();
+  const lang = i18n.language === "gu" ? "gu" : "en";
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
   const showToast = useCallback((message: string, type: ToastType = "info") => {
@@ -37,8 +40,8 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       {/* Toast floating container */}
       <aside
         aria-live="polite"
-        aria-label="Notifications"
-        className="fixed bottom-20 left-4 sm:left-6 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"
+        aria-label={lang === "gu" ? "સૂચનાઓ" : "Notifications"}
+        className="fixed bottom-20 left-4 right-4 sm:left-6 sm:right-auto z-50 flex flex-col gap-2 sm:max-w-sm pointer-events-none"
       >
         {toasts.map((toast) => {
           const icons = {
@@ -66,9 +69,10 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 <span className="leading-snug">{toast.message}</span>
               </div>
               <button
+                type="button"
                 onClick={() => removeToast(toast.id)}
-                className="text-gray-400 hover:text-gray-600 p-1 rounded-md transition-colors"
-                aria-label="Close notification"
+                className="text-slate-600 hover:text-slate-900 p-2 rounded-md transition-colors min-h-[36px] min-w-[36px] flex items-center justify-center shrink-0"
+                aria-label={lang === "gu" ? "સૂચના બંધ કરો" : "Close notification"}
               >
                 <X size={14} />
               </button>

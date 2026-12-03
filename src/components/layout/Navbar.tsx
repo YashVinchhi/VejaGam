@@ -11,6 +11,7 @@ import {
   Heart,
   Search,
 } from "lucide-react";
+import { persistLanguage } from "../../i18n";
 import { useToast } from "../../context/ToastContext";
 import { VejagamLogo } from "../shared/VejagamLogo";
 
@@ -20,6 +21,20 @@ export const Navbar: React.FC = () => {
   const location = useLocation();
   const { showToast } = useToast();
   const currentLang = i18n.language === "gu" ? "gu" : "en";
+
+  // Close mobile drawer on route change or Escape key
+  useEffect(() => {
+    setIsOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen]);
 
   // Keep document language and title in sync with current locale
   useEffect(() => {
@@ -33,6 +48,7 @@ export const Navbar: React.FC = () => {
 
   const toggleLanguage = () => {
     const nextLang = currentLang === "gu" ? "en" : "gu";
+    persistLanguage(nextLang);
     i18n.changeLanguage(nextLang);
     showToast(
       nextLang === "gu"
@@ -115,7 +131,7 @@ export const Navbar: React.FC = () => {
               <div
                 className="hidden sm:flex items-center bg-white/10 rounded-md p-0.5 border border-white/15"
                 role="group"
-                aria-label="Text size adjustments"
+                aria-label={currentLang === "gu" ? "અક્ષરનું કદ" : "Text size adjustments"}
               >
                 <button
                   type="button"
@@ -170,7 +186,11 @@ export const Navbar: React.FC = () => {
             <Link
               to="/"
               className="flex items-center gap-2.5 sm:gap-3.5 group text-decoration-none min-w-0"
-              aria-label="Vejagam Village Platform Home"
+              aria-label={
+                currentLang === "gu"
+                  ? "વેજાગામ ગ્રામ પંચાયત હોમ પેજ"
+                  : "Vejagam Gram Panchayat Home"
+              }
             >
               {/* Village Panchayat SVG Emblem */}
               <VejagamLogo className="w-10 h-10 sm:w-12 sm:h-12 shrink-0 drop-shadow-xs group-hover:scale-[1.03] transition-transform" />
@@ -196,7 +216,9 @@ export const Navbar: React.FC = () => {
             <div className="flex items-center gap-2 sm:gap-3 shrink-0">
               <div className="hidden xl:flex items-center gap-4 text-xs font-semibold text-slate-700 pr-4 border-r border-slate-200">
                 <div className="text-right">
-                  <span className="block text-[10px] text-slate-400 uppercase font-mono">Toll-Free Helpline</span>
+                  <span className="block text-[10px] text-slate-600 uppercase font-mono">
+                    {currentLang === "gu" ? "ટોલ-ફ્રી હેલ્પલાઇન" : "Toll-Free Helpline"}
+                  </span>
                   <span className="font-extrabold text-[#0b2545] text-sm font-mono">1800 233 4567</span>
                 </div>
               </div>
@@ -215,7 +237,15 @@ export const Navbar: React.FC = () => {
                 type="button"
                 onClick={() => setIsOpen(!isOpen)}
                 className="lg:hidden p-2.5 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 transition"
-                aria-label={isOpen ? "Close menu" : "Open menu"}
+                aria-label={
+                  isOpen
+                    ? currentLang === "gu"
+                      ? "મેનુ બંધ કરો"
+                      : "Close menu"
+                    : currentLang === "gu"
+                    ? "મેનુ ખોલો"
+                    : "Open menu"
+                }
                 aria-expanded={isOpen}
               >
                 {isOpen ? <X size={22} /> : <Menu size={22} />}
@@ -227,7 +257,10 @@ export const Navbar: React.FC = () => {
         {/* 4. Deep Royal Navy Primary Navigation Bar (Standard Government Menubar) */}
         <div className="bg-[#0b2545] text-white shadow-md hidden lg:block">
           <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8">
-            <nav className="flex items-center justify-between" aria-label="Main Navigation">
+            <nav
+              className="flex items-center justify-between"
+              aria-label={currentLang === "gu" ? "મુખ્ય નેવિગેશન" : "Main Navigation"}
+            >
               <div className="flex items-center">
                 {navItems.map((item) => {
                   const active = isActive(item.path);
@@ -235,6 +268,7 @@ export const Navbar: React.FC = () => {
                     <Link
                       key={item.path}
                       to={item.path}
+                      aria-current={active ? "page" : undefined}
                       className={`min-h-[46px] px-4 py-3 flex items-center text-xs font-bold uppercase tracking-wider transition border-b-3 ${
                         active
                           ? "bg-[#133a69] text-amber-300 border-amber-400 font-extrabold"
@@ -316,7 +350,7 @@ export const Navbar: React.FC = () => {
       {/* 4. Mobile Bottom Action Bar (Fixed on mobile viewport) */}
       <nav
         className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-lg px-2 py-1.5 flex items-center justify-around"
-        aria-label="Mobile Quick Actions"
+        aria-label={currentLang === "gu" ? "મોબાઇલ ઝડપી મેનુ" : "Mobile Quick Actions"}
       >
         <Link
           to="/"

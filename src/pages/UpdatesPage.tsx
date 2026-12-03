@@ -103,16 +103,22 @@ export const UpdatesPage: React.FC = () => {
 
           <div className="mt-5 pt-4 border-t border-amber-200 grid grid-cols-3 gap-2 text-center text-xs">
             <div>
-              <span className="text-slate-500 block">{lang === "gu" ? "દસ્તાવેજીકૃત" : "Documented"}</span>
-              <span className="text-base font-extrabold text-slate-900">8 Issues</span>
+              <span className="text-slate-600 block">{lang === "gu" ? "દસ્તાવેજીકૃત" : "Documented"}</span>
+              <span className="text-base font-extrabold text-slate-900">
+                {lang === "gu" ? "૮ પ્રશ્નો" : "8 Issues"}
+              </span>
             </div>
             <div>
-              <span className="text-slate-500 block">{lang === "gu" ? "અરજી થયેલ" : "Filed"}</span>
-              <span className="text-base font-extrabold text-orange-700">1 Case</span>
+              <span className="text-slate-600 block">{lang === "gu" ? "અરજી થયેલ" : "Filed"}</span>
+              <span className="text-base font-extrabold text-orange-700">
+                {lang === "gu" ? "૧ કેસ" : "1 Case"}
+              </span>
             </div>
             <div>
-              <span className="text-slate-500 block">{lang === "gu" ? "પંચાયત મંજૂર" : "Endorsed"}</span>
-              <span className="text-base font-extrabold text-emerald-700">4 Projects</span>
+              <span className="text-slate-600 block">{lang === "gu" ? "પંચાયત મંજૂર" : "Endorsed"}</span>
+              <span className="text-base font-extrabold text-emerald-700">
+                {lang === "gu" ? "૪ પ્રોજેક્ટ" : "4 Projects"}
+              </span>
             </div>
           </div>
         </section>
@@ -120,11 +126,12 @@ export const UpdatesPage: React.FC = () => {
         {/* ── Search / Filter Dispatches ── */}
         <div className="flex items-center gap-3">
           <div className="relative flex-1">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" aria-hidden="true" />
             <input
               type="text"
               value={filterText}
               onChange={(e) => setFilterText(e.target.value)}
+              aria-label={lang === "gu" ? "અપડેટ્સ શોધો" : "Search updates"}
               placeholder={lang === "gu" ? "અપડેટ્સ શોધો..." : "Search updates..."}
               className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white"
             />

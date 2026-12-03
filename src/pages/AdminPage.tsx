@@ -670,22 +670,23 @@ export const AdminPage: React.FC = () => {
         {/* ── Main Two Column Workdesk ─────────────────────────────── */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Left Column: Problem Queue List (5 cols) */}
-          <div className="lg:col-span-5 bg-white rounded-3xl p-5 border border-gray-100 shadow-2xs space-y-4 flex flex-col h-[650px]">
-            <div className="flex items-center justify-between">
+          <div className="lg:col-span-5 bg-white rounded-3xl p-4 sm:p-5 border border-gray-100 shadow-2xs space-y-4 flex flex-col max-h-[420px] lg:h-[650px] lg:max-h-none">
+            <div className="flex items-center justify-between gap-2">
               <h2 className="text-base font-bold text-gray-900 flex items-center gap-1.5">
                 <Shield size={16} className="text-primary-600" />
                 {t("admin.queue")}
               </h2>
-              <span className="text-xs font-semibold text-primary-700 bg-primary-50 px-2 py-0.5 rounded-full">
+              <span className="text-xs font-semibold text-primary-700 bg-primary-50 px-2 py-0.5 rounded-full shrink-0">
                 {problemList.length} {lang === "gu" ? "કેસ" : "Cases"}
               </span>
             </div>
 
             {/* Search */}
             <div className="relative">
-              <Search size={14} className="absolute left-3 top-2.5 text-gray-400" />
+              <Search size={14} className="absolute left-3 top-2.5 text-slate-600" />
               <input
                 type="text"
+                aria-label={lang === "gu" ? "સમસ્યા, ID અથવા વિભાગ શોધો" : "Search cases"}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={lang === "gu" ? "સમસ્યા, ID અથવા વિભાગ શોધો..." : "Search by ID, title, or dept..."}
@@ -700,7 +701,16 @@ export const AdminPage: React.FC = () => {
                 return (
                   <div
                     key={p.id}
+                    role="button"
+                    tabIndex={0}
+                    aria-pressed={isSelected}
                     onClick={() => handleSelectProblem(p)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        handleSelectProblem(p);
+                      }
+                    }}
                     className={`p-3 rounded-2xl border text-xs cursor-pointer transition-all ${
                       isSelected
                         ? "bg-primary-50/70 border-primary-500 shadow-2xs"
@@ -713,13 +723,13 @@ export const AdminPage: React.FC = () => {
                       </span>
                       <StatusBadge status={p.status} size="sm" />
                     </div>
-                    <div className="flex items-center justify-between text-[11px] text-gray-400">
-                      <span>#{p.id} • {p.authority}</span>
+                    <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] text-slate-600">
+                      <span className="truncate max-w-[210px]">#{p.id} • {p.authority}</span>
                       <span>
                         {p.affectedHouseholds !== null
-                          ? `${p.affectedHouseholds} HH`
+                          ? `${p.affectedHouseholds} ${lang === "gu" ? "ઘરો" : "HH"}`
                           : lang === "gu"
-                          ? "અજ્ઞાત HH"
+                          ? "અજ્ઞાત ઘરો"
                           : "Unknown HH"}
                       </span>
                     </div>
@@ -730,16 +740,16 @@ export const AdminPage: React.FC = () => {
           </div>
 
           {/* Right Column: Status Change & Audit Action Desk (7 cols) */}
-          <div className="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 border border-gray-100 shadow-2xs flex flex-col justify-between">
+          <div className="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-8 border border-gray-100 shadow-2xs flex flex-col justify-between min-w-0">
             {selectedProblem ? (
               <form onSubmit={handleStatusUpdateRequest} className="space-y-5">
                 <div>
-                  <div className="flex items-center justify-between gap-2 mb-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                     <span className="text-xs uppercase tracking-wider font-bold text-primary-700 bg-primary-50 px-2.5 py-1 rounded-full">
-                      Case #{selectedProblem.id}
+                      {lang === "gu" ? `કેસ #${selectedProblem.id}` : `Case #${selectedProblem.id}`}
                     </span>
-                    <span className="text-xs text-gray-400">
-                      Reported: {selectedProblem.createdDate}
+                    <span className="text-xs text-slate-600">
+                      {lang === "gu" ? "નોંધણી તારીખ:" : "Reported:"} {selectedProblem.createdDate}
                     </span>
                   </div>
                   <h3 className="text-xl font-bold text-gray-900 leading-snug">
@@ -778,9 +788,9 @@ export const AdminPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 bg-gray-50 p-3.5 rounded-2xl border border-gray-100 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-gray-50 p-3.5 rounded-2xl border border-gray-100 text-xs">
                   <div>
-                    <span className="text-gray-400 block">{lang === "gu" ? "અસરગ્રસ્ત વસ્તી:" : "Affected Scale:"}</span>
+                    <span className="text-slate-600 block">{lang === "gu" ? "અસરગ્રસ્ત વસ્તી:" : "Affected Scale:"}</span>
                     <span className="font-bold text-gray-800">
                       {selectedProblem.affectedHouseholds !== null
                         ? `${selectedProblem.affectedHouseholds} ${lang === "gu" ? "ઘરો" : "Households"}`
@@ -797,7 +807,7 @@ export const AdminPage: React.FC = () => {
                     </span>
                   </div>
                   <div>
-                    <span className="text-gray-400 block">{lang === "gu" ? "જવાબદાર વિભાગ:" : "Authority:"}</span>
+                    <span className="text-slate-600 block">{lang === "gu" ? "જવાબદાર વિભાગ:" : "Authority:"}</span>
                     <span className="font-bold text-gray-800 truncate block">
                       {selectedProblem.authority}
                     </span>
@@ -877,7 +887,7 @@ export const AdminPage: React.FC = () => {
                     placeholder={t("admin.actionPlaceholder")}
                     className="w-full p-3 rounded-xl border border-gray-300 text-xs sm:text-sm focus:ring-2 focus:ring-primary-500 outline-none disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed"
                   />
-                  <span className="text-[11px] text-gray-400">
+                  <span className="text-[11px] text-slate-600">
                     {lang === "gu"
                       ? `ઓડિટ સુરક્ષા માટે ઓછામાં ઓછા ${MIN_AUDIT_NOTE_LENGTH} અક્ષરો સાથે સરકારી ઠરાવ, તારીખ કે કારણ લખવું અનિવાર્ય છે.`
                       : `A verifiable justification, resolution number or date (min ${MIN_AUDIT_NOTE_LENGTH} characters) is required for the audit trail.`}
@@ -915,45 +925,47 @@ export const AdminPage: React.FC = () => {
                 </div>
               </form>
             ) : (
-              <div className="text-center py-20 text-gray-400 text-sm">
-                Select a problem from the queue
+              <div className="text-center py-20 text-slate-600 text-sm">
+                {lang === "gu" ? "કતારમાંથી સમસ્યા પસંદ કરો" : "Select a problem from the queue"}
               </div>
             )}
           </div>
         </div>
 
         {/* ── 3. Audit Log History Table (PRD 6.10) ────────────────── */}
-        <section className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-100 shadow-2xs">
-          <div className="flex items-center justify-between mb-4">
+        <section className="bg-white rounded-3xl p-5 sm:p-8 border border-gray-100 shadow-2xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
             <h2 className="text-base sm:text-lg font-bold text-gray-900 flex items-center gap-2">
               <History size={18} className="text-primary-600" />
               {t("admin.auditLog")}
             </h2>
-            <span className="text-xs text-gray-400">
-              Immutable Change Log ({logs.length})
+            <span className="text-xs text-slate-600 font-medium">
+              {lang === "gu"
+                ? `કાયમી ફેરફાર લોગ (${logs.length})`
+                : `Immutable Change Log (${logs.length})`}
             </span>
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b border-gray-200 text-gray-400 uppercase font-semibold">
+            <table className="w-full text-left text-xs min-w-[600px]">
+              <thead className="border-b border-gray-200 text-slate-600 uppercase font-semibold">
                 <tr>
-                  <th className="pb-2.5">Timestamp</th>
-                  <th className="pb-2.5">Problem / Target</th>
-                  <th className="pb-2.5">Actor (Role)</th>
-                  <th className="pb-2.5">Action Executed</th>
-                  <th className="pb-2.5">Mandatory Audit Note</th>
+                  <th className="pb-2.5 pr-3">{lang === "gu" ? "સમય" : "Timestamp"}</th>
+                  <th className="pb-2.5 pr-3">{lang === "gu" ? "સમસ્યા / લક્ષ્ય" : "Problem / Target"}</th>
+                  <th className="pb-2.5 pr-3">{lang === "gu" ? "અધિકારી (રોલ)" : "Actor (Role)"}</th>
+                  <th className="pb-2.5 pr-3">{lang === "gu" ? "કાર્યવાહી" : "Action Executed"}</th>
+                  <th className="pb-2.5">{lang === "gu" ? "ઓડિટ નોંધ" : "Mandatory Audit Note"}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {logs.map((log) => (
                   <tr key={log.id} className="hover:bg-gray-50/50">
-                    <td className="py-2.5 font-mono text-gray-500 whitespace-nowrap">{log.timestamp}</td>
-                    <td className="py-2.5 font-bold text-gray-900 max-w-[160px] truncate">{log.problemTitle}</td>
-                    <td className="py-2.5 font-medium text-primary-800">
-                      {log.actor} <span className="text-[10px] text-gray-400">({log.role})</span>
+                    <td className="py-2.5 pr-3 font-mono text-slate-600 whitespace-nowrap">{log.timestamp}</td>
+                    <td className="py-2.5 pr-3 font-bold text-gray-900 max-w-[160px] truncate">{log.problemTitle}</td>
+                    <td className="py-2.5 pr-3 font-medium text-primary-800">
+                      {log.actor} <span className="text-[10px] text-slate-600">({log.role})</span>
                     </td>
-                    <td className="py-2.5 text-gray-700 font-semibold">{log.action}</td>
+                    <td className="py-2.5 pr-3 text-gray-700 font-semibold">{log.action}</td>
                     <td className="py-2.5 text-gray-600 max-w-xs">{log.note}</td>
                   </tr>
                 ))}
@@ -1152,7 +1164,7 @@ export const AdminPage: React.FC = () => {
                               ? vol.phone
                               : maskContactValue(vol.phone)}
                           </span>
-                          <span className="text-gray-400">
+                          <span className="text-slate-600">
                             {vol.createdDate.split("T")[0]}
                           </span>
                         </div>
@@ -1397,7 +1409,7 @@ export const AdminPage: React.FC = () => {
                                 : maskContactValue(req.contactEmail)}
                             </span>
                           )}
-                          <span className="text-gray-400">
+                          <span className="text-slate-600">
                             {req.createdDate.split("T")[0]}
                           </span>
                         </div>

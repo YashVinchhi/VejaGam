@@ -182,8 +182,9 @@ export const UX4GAccessibilityWidget: React.FC = () => {
                 </div>
               </div>
               <button
+                type="button"
                 onClick={() => setIsOpen(false)}
-                className="p-1.5 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition"
+                className="p-1.5 rounded-xl hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition"
                 aria-label={t("common.close")}
               >
                 <X size={18} />
@@ -265,7 +266,7 @@ export const UX4GAccessibilityWidget: React.FC = () => {
 
             {/* 3. Reading Aids */}
             <div className="space-y-2 pt-2 border-t border-slate-100">
-              <span className="text-[11px] uppercase tracking-wider font-extrabold text-slate-400">
+              <span className="text-[11px] uppercase tracking-wider font-extrabold text-slate-600">
                 {lang === "gu" ? "વાંચન અને ડિસ્પ્લે વિકલ્પો" : "Reading & Visual Comfort"}
               </span>
               <div className="space-y-2">
