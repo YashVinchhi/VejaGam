@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
@@ -54,6 +54,14 @@ export const ProblemDetailPage: React.FC = () => {
   const [consentChecked, setConsentChecked] = useState(true);
   const [copied, setCopied] = useState(false);
   const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
+
+  useEffect(() => {
+    setIsSwagatOpen(false);
+    setMeTooActive(false);
+    setMeTooCountLocal(null);
+    setShowMeTooDialog(false);
+    setSelectedPhoto(null);
+  }, [id]);
 
   const problem = getGrievanceById(id);
 
@@ -419,7 +427,8 @@ export const ProblemDetailPage: React.FC = () => {
         </section>
 
         {/* ── 3. Photographic Proof Stack ── */}
-        {problem.evidenceList && problem.evidenceList.length > 0 && (
+        {((problem.evidenceList && problem.evidenceList.length > 0) ||
+          problem.evidencePhotos.length > 0) && (
           <section className="bento-card p-6 border border-slate-200">
             <div className="flex items-center justify-between mb-4">
               <div>
@@ -431,44 +440,82 @@ export const ProblemDetailPage: React.FC = () => {
                 </h2>
               </div>
               <span className="text-xs font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">
-                {problem.evidenceList.length} Photos
+                {problem.evidenceList && problem.evidenceList.length > 0
+                  ? problem.evidenceList.length
+                  : problem.evidencePhotos.length}{" "}
+                Photos
               </span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
-              {problem.evidenceList.map((ev) => (
-                <div
-                  key={ev.id}
-                  className="bg-slate-50 rounded-2xl overflow-hidden border border-slate-200 flex flex-col justify-between"
-                >
-                  <div
-                    className="aspect-16/10 bg-slate-200 cursor-pointer overflow-hidden relative"
-                    onClick={() => setSelectedPhoto(ev.imageUrl)}
-                  >
-                    <img
-                      src={ev.imageUrl}
-                      alt={ev.caption[lang]}
-                      className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
-                      loading="lazy"
-                    />
-                    <span className="absolute bottom-2 right-2 bg-slate-900/80 text-white text-[10px] px-2 py-0.5 rounded">
-                      Tap to enlarge
-                    </span>
-                  </div>
+              {problem.evidenceList && problem.evidenceList.length > 0
+                ? problem.evidenceList.map((ev) => (
+                    <div
+                      key={ev.id}
+                      className="bg-slate-50 rounded-2xl overflow-hidden border border-slate-200 flex flex-col justify-between"
+                    >
+                      <div
+                        className="aspect-16/10 bg-slate-200 cursor-pointer overflow-hidden relative"
+                        onClick={() => setSelectedPhoto(ev.imageUrl)}
+                      >
+                        <img
+                          src={ev.imageUrl}
+                          alt={ev.caption[lang]}
+                          className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                          loading="lazy"
+                        />
+                        <span className="absolute bottom-2 right-2 bg-slate-900/80 text-white text-[10px] px-2 py-0.5 rounded">
+                          Tap to enlarge
+                        </span>
+                      </div>
 
-                  <div className="p-3.5 space-y-1.5 text-xs">
-                    <p className="font-bold text-slate-900">{ev.caption[lang]}</p>
-                    <div className="text-[11px] text-slate-500 space-y-0.5">
-                      <p>
-                        <strong>{lang === "gu" ? "ફોટોગ્રાફર:" : "Inspector:"}</strong> {ev.photographer} ({ev.photographerRole})
-                      </p>
-                      <p>
-                        <strong>{lang === "gu" ? "તારીખ:" : "Date:"}</strong> {ev.date} • {ev.location}
-                      </p>
+                      <div className="p-3.5 space-y-1.5 text-xs">
+                        <p className="font-bold text-slate-900">{ev.caption[lang]}</p>
+                        <div className="text-[11px] text-slate-500 space-y-0.5">
+                          <p>
+                            <strong>{lang === "gu" ? "ફોટોગ્રાફર:" : "Inspector:"}</strong>{" "}
+                            {ev.photographer} ({ev.photographerRole})
+                          </p>
+                          <p>
+                            <strong>{lang === "gu" ? "તારીખ:" : "Date:"}</strong> {ev.date} •{" "}
+                            {ev.location}
+                          </p>
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                </div>
-              ))}
+                  ))
+                : problem.evidencePhotos.map((photoUrl, idx) => (
+                    <div
+                      key={idx}
+                      className="bg-slate-50 rounded-2xl overflow-hidden border border-slate-200 flex flex-col justify-between"
+                    >
+                      <div
+                        className="aspect-16/10 bg-slate-200 cursor-pointer overflow-hidden relative"
+                        onClick={() => setSelectedPhoto(photoUrl)}
+                      >
+                        <img
+                          src={photoUrl}
+                          alt={problem.title[lang]}
+                          className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                          loading="lazy"
+                        />
+                        <span className="absolute bottom-2 right-2 bg-slate-900/80 text-white text-[10px] px-2 py-0.5 rounded">
+                          Tap to enlarge
+                        </span>
+                      </div>
+
+                      <div className="p-3.5 space-y-1.5 text-xs">
+                        <p className="font-bold text-slate-900">{problem.title[lang]}</p>
+                        <div className="text-[11px] text-slate-500 space-y-0.5">
+                          <p>
+                            <strong>{lang === "gu" ? "તારીખ:" : "Date:"}</strong>{" "}
+                            {problem.createdDate} • {problem.location.lat.toFixed(4)}° N,{" "}
+                            {problem.location.lng.toFixed(4)}° E
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
             </div>
           </section>
         )}

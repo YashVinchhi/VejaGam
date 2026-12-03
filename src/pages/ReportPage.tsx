@@ -63,6 +63,7 @@ export const ReportPage: React.FC = () => {
   // Success State
   const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
   const [submittedCaseId, setSubmittedCaseId] = useState<string>("VEJ-GRV-2026-LIVE");
+  const [submittedProblemId, setSubmittedProblemId] = useState<string | null>(null);
   const [draftSavedAt, setDraftSavedAt] = useState<string>("");
 
   // Load draft on mount
@@ -348,7 +349,7 @@ export const ReportPage: React.FC = () => {
     const generatedId = "VEJ-" + Math.floor(1000 + Math.random() * 9000);
     setSubmittedCaseId(generatedId);
 
-    createGrievance({
+    const createdProblem = createGrievance({
       title: {
         gu: `નાગરિક રજૂઆત: ${t(`report.categories.${selectedCategory || "other"}`)} (${locationText || "વેજાગામ"})`,
         en: `Citizen Filing: ${t(`report.categories.${selectedCategory || "other"}`)} (${locationText || "Vejagam"})`,
@@ -361,6 +362,7 @@ export const ReportPage: React.FC = () => {
       location: coords || { lat: 22.27, lng: 70.82 },
       evidencePhotos: photoPreview ? [photoPreview] : [],
     });
+    setSubmittedProblemId(createdProblem.id);
 
     // Clear saved draft after submission
     try {
@@ -462,7 +464,10 @@ export const ReportPage: React.FC = () => {
 
             {/* Actions: Track & WhatsApp Share */}
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <Link to="/problems" className="btn-primary text-xs font-bold py-3 px-6">
+              <Link
+                to={submittedProblemId ? `/problems/${submittedProblemId}` : "/problems"}
+                className="btn-primary text-xs font-bold py-3 px-6"
+              >
                 <span>{t("micro.trackProblem")}</span>
                 <ArrowRight size={14} />
               </Link>
