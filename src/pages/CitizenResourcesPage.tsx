@@ -1,6 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { BookOpenCheck, HelpCircle, PhoneCall, Landmark, BookA, Compass, ClipboardCheck } from "lucide-react";
+import { BookOpenCheck, HelpCircle, PhoneCall, Landmark, BookA, Compass, ClipboardCheck, CalendarDays } from "lucide-react";
 import { Breadcrumb } from "../components/shared/Breadcrumb";
 import { NextStepBanner } from "../components/shared/NextStepBanner";
 import { FaqSection } from "../components/citizen/FaqSection";
@@ -9,6 +9,7 @@ import { WelfareSchemesSection } from "../components/citizen/WelfareSchemesSecti
 import { PanchayatGlossarySection } from "../components/citizen/PanchayatGlossarySection";
 import { PortalUsageGuideSection } from "../components/citizen/PortalUsageGuideSection";
 import { DocumentChecklistSection } from "../components/citizen/DocumentChecklistSection";
+import { GramSabhaCalendarSection } from "../components/citizen/GramSabhaCalendarSection";
 
 export const CitizenResourcesPage: React.FC = () => {
   const { i18n } = useTranslation();
@@ -44,6 +45,11 @@ export const CitizenResourcesPage: React.FC = () => {
       href: "#documents",
       label: { gu: "દસ્તાવેજ ચેકલિસ્ટ", en: "Document Checklist" },
       icon: ClipboardCheck,
+    },
+    {
+      href: "#gram-sabha",
+      label: { gu: "ગ્રામ સભા કેલેન્ડર", en: "Gram Sabha Calendar" },
+      icon: CalendarDays,
     },
   ];
 
@@ -102,6 +108,7 @@ export const CitizenResourcesPage: React.FC = () => {
         <PanchayatGlossarySection />
         <PortalUsageGuideSection />
         <DocumentChecklistSection />
+        <GramSabhaCalendarSection />
 
         <NextStepBanner
           title={
