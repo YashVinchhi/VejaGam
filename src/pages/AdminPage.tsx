@@ -241,6 +241,17 @@ export const AdminPage: React.FC = () => {
               ? "કૃપા કરીને યાદીમાંથી માન્ય કેસ પસંદ કરો."
               : "Please select a valid case from the queue.",
         };
+      case "STORAGE_ERROR":
+        return {
+          error:
+            lang === "gu"
+              ? "બ્રાઉઝર સ્ટોરેજ મર્યાદા કે પ્રતિબંધને કારણે સ્થિતિ અને ઓડિટ લોગ સેવ થઈ શક્યા નથી."
+              : "Failed to save grievance status and audit log due to browser storage limits or restrictions.",
+          suggestion:
+            lang === "gu"
+              ? "બ્રાઉઝર સ્ટોરેજ તપાસો — તમારો જૂનો ડેટા સુરક્ષિત રાખવામાં આવ્યો છે."
+              : "Check browser storage permissions or space — existing records were preserved.",
+        };
     }
   };
 

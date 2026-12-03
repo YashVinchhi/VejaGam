@@ -41,7 +41,12 @@ export const UX4GAccessibilityWidget: React.FC = () => {
   const [state, setState] = useState<AccessibilityState>(() => {
     try {
       const saved = localStorage.getItem("vejagam_access_prefs");
-      if (saved) return JSON.parse(saved);
+      if (saved) {
+        const parsed: unknown = JSON.parse(saved);
+        if (typeof parsed === "object" && parsed !== null && !Array.isArray(parsed)) {
+          return { ...DEFAULT_STATE, ...(parsed as Partial<AccessibilityState>) };
+        }
+      }
     } catch {}
     return DEFAULT_STATE;
   });

@@ -10,6 +10,11 @@ import {
   isValidVolunteerPhone,
   normalizeVolunteerPhone,
 } from "./volunteerService";
+import {
+  getSafeStorage,
+  readValidatedStorageArray,
+  writeStorageJson,
+} from "./storageHelpers";
 
 export const REQUEST_STORAGE_KEYS = {
   CSR_REQUESTS: "vejagam_csr_requests",
@@ -85,17 +90,7 @@ export function getCorrectionStatusLabel(
 }
 
 function getStorage(): Storage | null {
-  try {
-    if (typeof window !== "undefined" && window.localStorage) {
-      return window.localStorage;
-    }
-    if (typeof localStorage !== "undefined") {
-      return localStorage;
-    }
-  } catch {
-    return null;
-  }
-  return null;
+  return getSafeStorage();
 }
 
 function notifyRequestUpdates(): void {
@@ -116,30 +111,11 @@ function readStoredList<T>(
   key: string,
   normalizer: (item: unknown) => T | null
 ): T[] {
-  const storage = getStorage();
-  if (!storage) return [];
-  try {
-    const raw = storage.getItem(key);
-    if (!raw) return [];
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed
-      .map(normalizer)
-      .filter((item): item is T => item !== null);
-  } catch {
-    return [];
-  }
+  return readValidatedStorageArray<T>(key, normalizer, "normalizer").items;
 }
 
 function writeStoredList<T>(key: string, items: T[]): boolean {
-  const storage = getStorage();
-  if (!storage) return false;
-  try {
-    storage.setItem(key, JSON.stringify(items));
-    return true;
-  } catch {
-    return false;
-  }
+  return writeStorageJson(key, items).ok;
 }
 
 function makeUniqueId(prefix: string, existingIds: Set<string>): string {

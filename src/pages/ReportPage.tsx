@@ -25,7 +25,12 @@ import {
   Clock,
 } from "lucide-react";
 import type { ProblemCategory } from "../types";
-import { createGrievance } from "../data/grievanceService";
+import { submitGrievance } from "../data/grievanceService";
+import {
+  getStorageFailureCopy,
+  readStorageRaw,
+  writeStorageJson,
+} from "../data/storageHelpers";
 import { useToast } from "../context/ToastContext";
 import { Breadcrumb } from "../components/shared/Breadcrumb";
 import { FieldHelp } from "../components/shared/FieldHelp";
@@ -36,13 +41,23 @@ import { ConfirmDialog } from "../components/shared/ConfirmDialog";
 
 export const REPORT_DRAFT_STORAGE_KEY = "vejagam_report_draft";
 export const VEJAGAM_CENTER_COORDS = { lat: 22.27, lng: 70.82 } as const;
+export const MAX_EVIDENCE_PHOTOS = 3;
 export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+export const COMPRESSION_THRESHOLD_BYTES = 180 * 1024;
+export const MAX_IMAGE_DIMENSION = 1280;
+export const TARGET_STORED_IMAGE_CHARS = 350_000;
 export const ALLOWED_PHOTO_TYPES = new Set([
   "image/jpeg",
   "image/jpg",
   "image/png",
   "image/webp",
 ]);
+
+export interface UploadedEvidencePhoto {
+  url: string;
+  compressed: boolean;
+  name?: string;
+}
 
 const VALID_REPORT_CATEGORIES = new Set<ProblemCategory>([
   "water",
@@ -73,7 +88,8 @@ export interface ReportValidationInput {
   selectedCategory: ProblemCategory | "";
   coords: { lat: number; lng: number } | null;
   locationText: string;
-  photoPreview: string | null;
+  photoPreview?: string | null;
+  evidencePhotos?: string[];
   voiceNoteRecorded: boolean;
   description: string;
   impactUnknown: boolean;
@@ -161,6 +177,132 @@ export function validatePhotoFile(file: {
     };
   }
   return { valid: true };
+}
+
+export function validatePhotoBatch({
+  existingCount,
+  files,
+  maxPhotos = MAX_EVIDENCE_PHOTOS,
+}: {
+  existingCount: number;
+  files: ReadonlyArray<{ type: string; size: number }>;
+  maxPhotos?: number;
+}): { valid: true } | { valid: false; error: BilingualFeedback; suggestion: BilingualFeedback } {
+  if (files.length === 0) {
+    return { valid: true };
+  }
+  if (existingCount + files.length > maxPhotos) {
+    return {
+      valid: false,
+      error: {
+        gu: `વધુમાં વધુ ${maxPhotos} ફોટા અપલોડ કરી શકાય છે (હાલ ${existingCount}/${maxPhotos} જોડેલ છે).`,
+        en: `You can upload at most ${maxPhotos} photos per submission (${existingCount}/${maxPhotos} already attached).`,
+      },
+      suggestion: {
+        gu: "નવો ફોટો ઉમેરતા પહેલા જૂનો ફોટો હટાવો અથવા ઓછા ફોટા પસંદ કરો.",
+        en: "Remove an existing photo or select fewer files before adding more.",
+      },
+    };
+  }
+  for (const file of files) {
+    const singleCheck = validatePhotoFile(file);
+    if (!singleCheck.valid) {
+      return singleCheck;
+    }
+  }
+  return { valid: true };
+}
+
+export function computeScaledDimensions(
+  width: number,
+  height: number,
+  maxDimension: number = MAX_IMAGE_DIMENSION
+): { width: number; height: number } {
+  if (width <= 0 || height <= 0) {
+    return { width: maxDimension, height: maxDimension };
+  }
+  if (width <= maxDimension && height <= maxDimension) {
+    return { width: Math.round(width), height: Math.round(height) };
+  }
+  const scale = Math.min(maxDimension / width, maxDimension / height);
+  return {
+    width: Math.max(1, Math.round(width * scale)),
+    height: Math.max(1, Math.round(height * scale)),
+  };
+}
+
+function readFileAsDataUrl(file: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      if (typeof reader.result === "string" && reader.result.startsWith("data:image/")) {
+        resolve(reader.result);
+      } else {
+        reject(new Error("Invalid image data"));
+      }
+    };
+    reader.onerror = () => reject(new Error("File read failed"));
+    reader.readAsDataURL(file);
+  });
+}
+
+export async function compressImageDataUrl(
+  dataUrl: string,
+  originalBytes: number
+): Promise<{ url: string; compressed: boolean }> {
+  if (
+    typeof document === "undefined" ||
+    typeof Image === "undefined"
+  ) {
+    return { url: dataUrl, compressed: false };
+  }
+
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const scaled = computeScaledDimensions(img.width, img.height);
+      const needsCompression =
+        originalBytes > COMPRESSION_THRESHOLD_BYTES ||
+        dataUrl.length > TARGET_STORED_IMAGE_CHARS ||
+        scaled.width !== img.width ||
+        scaled.height !== img.height;
+
+      if (!needsCompression) {
+        resolve({ url: dataUrl, compressed: false });
+        return;
+      }
+
+      const canvas = document.createElement("canvas");
+      canvas.width = scaled.width;
+      canvas.height = scaled.height;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        resolve({ url: dataUrl, compressed: false });
+        return;
+      }
+
+      ctx.drawImage(img, 0, 0, scaled.width, scaled.height);
+
+      let best = dataUrl;
+      for (const quality of [0.8, 0.68, 0.56, 0.45]) {
+        const candidate = canvas.toDataURL("image/jpeg", quality);
+        if (candidate && candidate.length < best.length) {
+          best = candidate;
+        }
+        if (candidate && candidate.length <= TARGET_STORED_IMAGE_CHARS) {
+          resolve({ url: candidate, compressed: true });
+          return;
+        }
+      }
+
+      resolve({
+        url: best,
+        compressed: best.length < dataUrl.length || scaled.width !== img.width,
+      });
+    };
+    img.onerror = () => reject(new Error("Corrupt image file"));
+    img.src = dataUrl;
+  });
 }
 
 export function getGpsStatusCopy(
@@ -289,8 +431,24 @@ export function validateReportFormStep(
   }
 
   if (step === 3) {
+    const attachedPhotos = state.evidencePhotos ?? (state.photoPreview ? [state.photoPreview] : []);
+    if (attachedPhotos.length > MAX_EVIDENCE_PHOTOS) {
+      return {
+        valid: false,
+        step: 3,
+        error: {
+          gu: `વધુમાં વધુ ${MAX_EVIDENCE_PHOTOS} ફોટા જ અપલોડ કરી શકાય છે.`,
+          en: `At most ${MAX_EVIDENCE_PHOTOS} photos can be attached per report.`,
+        },
+        suggestion: {
+          gu: "વધારાના ફોટા દૂર કરીને આગળ વધો.",
+          en: "Remove extra photos before continuing.",
+        },
+      };
+    }
+
     const trimmedDesc = state.description.trim();
-    if (!state.photoPreview && !state.voiceNoteRecorded) {
+    if (attachedPhotos.length === 0 && !state.voiceNoteRecorded) {
       if (!trimmedDesc) {
         return {
           valid: false,
@@ -464,7 +622,8 @@ export const ReportPage: React.FC = () => {
 
   // Form State
   const [selectedCategory, setSelectedCategory] = useState<ProblemCategory | "">("");
-  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [evidenceItems, setEvidenceItems] = useState<UploadedEvidencePhoto[]>([]);
+  const [photoProcessing, setPhotoProcessing] = useState<boolean>(false);
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [locationText, setLocationText] = useState<string>("");
   const [gpsLoading, setGpsLoading] = useState<boolean>(false);
@@ -483,10 +642,11 @@ export const ReportPage: React.FC = () => {
   const [errorSuggestion, setErrorSuggestion] = useState<string | null>(null);
   const [showConfirmModal, setShowConfirmModal] = useState<boolean>(false);
 
-  // Success State
+  // Success & Draft State
   const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
   const [submittedCaseId, setSubmittedCaseId] = useState<string>("");
   const [draftSavedAt, setDraftSavedAt] = useState<string>("");
+  const [draftWarning, setDraftWarning] = useState<BilingualFeedback | null>(null);
 
   const clearValidationError = () => {
     if (errorMessage) setErrorMessage(null);
@@ -495,64 +655,156 @@ export const ReportPage: React.FC = () => {
 
   // Load draft on mount
   useEffect(() => {
-    const savedDraft = localStorage.getItem(REPORT_DRAFT_STORAGE_KEY);
-    if (savedDraft) {
-      try {
-        const d = JSON.parse(savedDraft);
-        if (
-          typeof d.selectedCategory === "string" &&
-          VALID_REPORT_CATEGORIES.has(d.selectedCategory as ProblemCategory)
-        ) {
-          setSelectedCategory(d.selectedCategory as ProblemCategory);
-        }
-        if (typeof d.photoPreview === "string" && d.photoPreview.startsWith("data:image/")) {
-          setPhotoPreview(d.photoPreview);
-        }
-        if (typeof d.locationText === "string") setLocationText(d.locationText);
-        if (
-          d.coords &&
-          typeof d.coords.lat === "number" &&
-          Number.isFinite(d.coords.lat) &&
-          typeof d.coords.lng === "number" &&
-          Number.isFinite(d.coords.lng)
-        ) {
-          setCoords({ lat: d.coords.lat, lng: d.coords.lng });
-          if (
-            d.coords.lat === VEJAGAM_CENTER_COORDS.lat &&
-            d.coords.lng === VEJAGAM_CENTER_COORDS.lng
-          ) {
-            setGpsFeedbackKind("fallback_center");
-          } else {
-            setGpsFeedbackKind("locked");
-          }
-        }
-        if (typeof d.description === "string") setDescription(d.description);
-        if (typeof d.affectedHouseholdsInput === "string") {
-          setAffectedHouseholdsInput(d.affectedHouseholdsInput);
-        }
-        if (typeof d.affectedPeopleInput === "string") {
-          setAffectedPeopleInput(d.affectedPeopleInput);
-        }
-        if (typeof d.impactUnknown === "boolean") setImpactUnknown(d.impactUnknown);
-        if (d.reportingType === "individual" || d.reportingType === "anonymous") {
-          setReportingType(d.reportingType);
-        }
-        if (typeof d.reporterName === "string") setReporterName(d.reporterName);
-        if (typeof d.reporterPhone === "string") setReporterPhone(d.reporterPhone);
-        if (typeof d.dpdpConsent === "boolean") setDpdpConsent(d.dpdpConsent);
-        if (typeof d.draftSavedAt === "string") setDraftSavedAt(d.draftSavedAt);
-      } catch (err) {
-        console.error("Draft load failed", err);
+    const rawResult = readStorageRaw(REPORT_DRAFT_STORAGE_KEY);
+    if (!rawResult.ok) {
+      setDraftWarning({
+        gu: "બ્રાઉઝર સ્ટોરેજ ઉપલબ્ધ ન હોવાથી ડ્રાફ્ટ આપોઆપ સેવ થશે નહીં.",
+        en: "Browser storage is unavailable; form drafts cannot be saved automatically.",
+      });
+      return;
+    }
+
+    if (!rawResult.value) return;
+
+    try {
+      const parsed: unknown = JSON.parse(rawResult.value);
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        setDraftWarning({
+          gu: "જૂનો અમાન્ય ડ્રાફ્ટ ડેટા સુરક્ષિત રીતે અવગણવામાં આવ્યો છે.",
+          en: "Corrupted draft data was safely ignored.",
+        });
+        return;
       }
+
+      const d = parsed as Record<string, unknown>;
+      if (
+        typeof d.selectedCategory === "string" &&
+        VALID_REPORT_CATEGORIES.has(d.selectedCategory as ProblemCategory)
+      ) {
+        setSelectedCategory(d.selectedCategory as ProblemCategory);
+      }
+
+      if (Array.isArray(d.evidencePhotos)) {
+        const validPhotos = d.evidencePhotos
+          .filter(
+            (item): item is string =>
+              typeof item === "string" && item.startsWith("data:image/")
+          )
+          .slice(0, MAX_EVIDENCE_PHOTOS)
+          .map((url) => ({ url, compressed: false }));
+        setEvidenceItems(validPhotos);
+      } else if (
+        typeof d.photoPreview === "string" &&
+        d.photoPreview.startsWith("data:image/")
+      ) {
+        setEvidenceItems([{ url: d.photoPreview, compressed: false }]);
+      }
+
+      if (typeof d.locationText === "string") setLocationText(d.locationText);
+      if (
+        d.coords &&
+        typeof d.coords === "object" &&
+        typeof (d.coords as Record<string, unknown>).lat === "number" &&
+        Number.isFinite((d.coords as Record<string, unknown>).lat) &&
+        typeof (d.coords as Record<string, unknown>).lng === "number" &&
+        Number.isFinite((d.coords as Record<string, unknown>).lng)
+      ) {
+        const savedCoords = {
+          lat: (d.coords as { lat: number }).lat,
+          lng: (d.coords as { lng: number }).lng,
+        };
+        setCoords(savedCoords);
+        if (
+          savedCoords.lat === VEJAGAM_CENTER_COORDS.lat &&
+          savedCoords.lng === VEJAGAM_CENTER_COORDS.lng
+        ) {
+          setGpsFeedbackKind("fallback_center");
+        } else {
+          setGpsFeedbackKind("locked");
+        }
+      }
+      if (typeof d.description === "string") setDescription(d.description);
+      if (typeof d.affectedHouseholdsInput === "string") {
+        setAffectedHouseholdsInput(d.affectedHouseholdsInput);
+      }
+      if (typeof d.affectedPeopleInput === "string") {
+        setAffectedPeopleInput(d.affectedPeopleInput);
+      }
+      if (typeof d.impactUnknown === "boolean") setImpactUnknown(d.impactUnknown);
+      if (d.reportingType === "individual" || d.reportingType === "anonymous") {
+        setReportingType(d.reportingType);
+      }
+      if (typeof d.reporterName === "string") setReporterName(d.reporterName);
+      if (typeof d.reporterPhone === "string") setReporterPhone(d.reporterPhone);
+      if (typeof d.dpdpConsent === "boolean") setDpdpConsent(d.dpdpConsent);
+      if (typeof d.draftSavedAt === "string") setDraftSavedAt(d.draftSavedAt);
+    } catch {
+      setDraftWarning({
+        gu: "અધૂરો કે બગડેલો ડ્રાફ્ટ ડેટા સુરક્ષિત રીતે અવગણવામાં આવ્યો છે.",
+        en: "Corrupted draft data in browser storage was safely ignored.",
+      });
     }
   }, []);
 
   // Autosave draft
+  const persistDraftSafely = (includePhotos: boolean): boolean => {
+    const now = new Date().toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    const baseDraft = {
+      selectedCategory,
+      locationText,
+      coords,
+      description,
+      affectedHouseholdsInput,
+      affectedPeopleInput,
+      impactUnknown,
+      reportingType,
+      reporterName,
+      reporterPhone,
+      dpdpConsent,
+      draftSavedAt: now,
+    };
+
+    const fullWrite = writeStorageJson(REPORT_DRAFT_STORAGE_KEY, {
+      ...baseDraft,
+      evidencePhotos: includePhotos ? evidenceItems.map((item) => item.url) : [],
+    });
+
+    if (fullWrite.ok) {
+      setDraftSavedAt(now);
+      setDraftWarning(null);
+      return true;
+    }
+
+    if (includePhotos && fullWrite.reason === "quota_exceeded" && evidenceItems.length > 0) {
+      const textOnlyWrite = writeStorageJson(REPORT_DRAFT_STORAGE_KEY, {
+        ...baseDraft,
+        evidencePhotos: [],
+      });
+      if (textOnlyWrite.ok) {
+        setDraftSavedAt(now);
+        setDraftWarning({
+          gu: "સ્ટોરેજ જગ્યા ઓછી હોવાથી ફોટા વગરનો ટેક્સ્ટ ડ્રાફ્ટ સેવ થયો છે.",
+          en: "Text draft saved without photos because browser storage quota is nearly full.",
+        });
+        return true;
+      }
+    }
+
+    setDraftWarning({
+      gu: "બ્રાઉઝર સ્ટોરેજ ઉપલબ્ધ ન હોવાથી ડ્રાફ્ટ સેવ થઈ શક્યો નથી.",
+      en: "Unable to autosave draft due to browser storage limits or restrictions.",
+    });
+    return false;
+  };
+
   useEffect(() => {
     if (!isSubmitted) {
       const hasContent = Boolean(
         selectedCategory ||
-          photoPreview ||
+          evidenceItems.length > 0 ||
           coords ||
           locationText ||
           description ||
@@ -565,31 +817,12 @@ export const ReportPage: React.FC = () => {
       );
 
       if (hasContent) {
-        const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-        const draft = {
-          selectedCategory,
-          photoPreview,
-          locationText,
-          coords,
-          description,
-          affectedHouseholdsInput,
-          affectedPeopleInput,
-          impactUnknown,
-          reportingType,
-          reporterName,
-          reporterPhone,
-          dpdpConsent,
-          draftSavedAt: now,
-        };
-        try {
-          localStorage.setItem(REPORT_DRAFT_STORAGE_KEY, JSON.stringify(draft));
-          setDraftSavedAt(now);
-        } catch {}
+        persistDraftSafely(true);
       }
     }
   }, [
     selectedCategory,
-    photoPreview,
+    evidenceItems,
     locationText,
     coords,
     description,
@@ -608,7 +841,7 @@ export const ReportPage: React.FC = () => {
       localStorage.removeItem(REPORT_DRAFT_STORAGE_KEY);
     } catch {}
     setSelectedCategory("");
-    setPhotoPreview(null);
+    setEvidenceItems([]);
     setCoords(null);
     setLocationText("");
     setGpsFeedbackKind(null);
@@ -624,6 +857,7 @@ export const ReportPage: React.FC = () => {
     setErrorMessage(null);
     setErrorSuggestion(null);
     setDraftSavedAt("");
+    setDraftWarning(null);
     setCurrentStep(1);
     showToast(
       lang === "gu"
@@ -645,39 +879,67 @@ export const ReportPage: React.FC = () => {
     { key: "other", icon: <HelpCircle className="w-6 h-6 text-slate-600" />, label: t("report.categories.other") },
   ];
 
-  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? []);
+    if (files.length === 0) return;
 
-    const validation = validatePhotoFile(file);
-    if (!validation.valid) {
+    const batchCheck = validatePhotoBatch({
+      existingCount: evidenceItems.length,
+      files,
+      maxPhotos: MAX_EVIDENCE_PHOTOS,
+    });
+    if (!batchCheck.valid) {
       e.target.value = "";
-      setErrorMessage(validation.error[lang]);
-      setErrorSuggestion(validation.suggestion[lang]);
-      showToast(validation.error[lang], "error");
+      setErrorMessage(batchCheck.error[lang]);
+      setErrorSuggestion(batchCheck.suggestion[lang]);
+      showToast(batchCheck.error[lang], "error");
       return;
     }
 
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      if (typeof reader.result === "string") {
-        setPhotoPreview(reader.result);
-        clearValidationError();
-        showToast(
-          lang === "gu" ? "ફોટો પુરાવો ઉમેરાયો છે!" : "Photo evidence attached!",
-          "success"
-        );
+    setPhotoProcessing(true);
+    try {
+      const processed: UploadedEvidencePhoto[] = [];
+      for (const file of files) {
+        const rawUrl = await readFileAsDataUrl(file);
+        const compressed = await compressImageDataUrl(rawUrl, file.size);
+        processed.push({
+          url: compressed.url,
+          compressed: compressed.compressed,
+          name: file.name,
+        });
       }
-    };
-    reader.onerror = () => {
+
+      setEvidenceItems((prev) =>
+        [...prev, ...processed].slice(0, MAX_EVIDENCE_PHOTOS)
+      );
+      clearValidationError();
+      const anyCompressed = processed.some((item) => item.compressed);
+      showToast(
+        lang === "gu"
+          ? anyCompressed
+            ? `${processed.length} ફોટો સંકુચિત કરીને ઉમેરાયો છે!`
+            : `${processed.length} ફોટો પુરાવો ઉમેરાયો છે!`
+          : anyCompressed
+          ? `${processed.length} photo compressed & attached!`
+          : `${processed.length} photo evidence attached!`,
+        "success"
+      );
+    } catch {
       const msg =
         lang === "gu"
-          ? "ફોટો વાંચવામાં ભૂલ આવી. કૃપા કરીને ફરી પ્રયાસ કરો."
-          : "Could not read photo file. Please try again.";
+          ? "ફોટો વાંચવામાં કે સંકુચિત કરવામાં ભૂલ આવી. કૃપા કરીને બીજો માન્ય ફોટો પસંદ કરો."
+          : "Could not read or compress the selected photo. Please choose another image.";
       setErrorMessage(msg);
       showToast(msg, "error");
-    };
-    reader.readAsDataURL(file);
+    } finally {
+      e.target.value = "";
+      setPhotoProcessing(false);
+    }
+  };
+
+  const handleRemovePhoto = (indexToRemove: number) => {
+    setEvidenceItems((prev) => prev.filter((_, idx) => idx !== indexToRemove));
+    clearValidationError();
   };
 
   const handleGetGPS = () => {
@@ -774,7 +1036,7 @@ export const ReportPage: React.FC = () => {
     selectedCategory,
     coords,
     locationText,
-    photoPreview,
+    evidencePhotos: evidenceItems.map((item) => item.url),
     voiceNoteRecorded,
     description,
     impactUnknown,
@@ -844,7 +1106,7 @@ export const ReportPage: React.FC = () => {
     const trimmedLocation = locationText.trim();
     const trimmedDescription = description.trim();
 
-    const createdProblem = createGrievance({
+    const submitResult = submitGrievance({
       title: {
         gu: `નાગરિક રજૂઆત: ${t(`report.categories.${selectedCategory || "other"}`)} (${trimmedLocation || "વેજાગામ"})`,
         en: `Citizen Filing: ${t(`report.categories.${selectedCategory || "other"}`)} (${trimmedLocation || "Vejagam"})`,
@@ -857,15 +1119,30 @@ export const ReportPage: React.FC = () => {
       location: coords || { ...VEJAGAM_CENTER_COORDS },
       affectedHouseholds: parsedHouseholds,
       affectedPeople: parsedPeople,
-      evidencePhotos: photoPreview ? [photoPreview] : [],
+      evidencePhotos: evidenceItems.map((item) => item.url),
     });
-    const caseId = createdProblem.id;
+
+    if (!submitResult.ok || !submitResult.problem) {
+      const fallbackCopy = getStorageFailureCopy("unavailable");
+      const errText = submitResult.error?.[lang] ?? fallbackCopy.error[lang];
+      const suggestionText =
+        submitResult.suggestion?.[lang] ?? fallbackCopy.suggestion[lang];
+      // Explicitly preserve form draft when submission fails so no user data is lost
+      persistDraftSafely(true);
+      setErrorMessage(errText);
+      setErrorSuggestion(suggestionText);
+      showToast(errText, "error");
+      return;
+    }
+
+    const caseId = submitResult.problem.id;
     setSubmittedCaseId(caseId);
 
-    // Clear saved draft after submission
+    // Clear saved draft only after verified submission
     try {
       localStorage.removeItem(REPORT_DRAFT_STORAGE_KEY);
     } catch {}
+    setDraftWarning(null);
 
     setIsSubmitted(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -999,23 +1276,36 @@ export const ReportPage: React.FC = () => {
             />
 
             {/* Draft Status Indicator & Discard Option */}
-            {draftSavedAt && (
-              <div className="flex items-center justify-between px-3.5 py-2 bg-slate-100 rounded-xl text-[11px] text-slate-600 border border-slate-200">
-                <div className="flex items-center gap-1.5 font-mono">
-                  <Clock size={13} className="text-emerald-600 shrink-0" />
-                  <span>
-                    {lang === "gu"
-                      ? `ડ્રાફ્ટ આપોઆપ સચવાયો: ${draftSavedAt}`
-                      : `Draft saved at ${draftSavedAt}`}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleDiscardDraft}
-                  className="text-rose-700 hover:text-rose-900 font-bold hover:underline min-h-[32px] px-2"
-                >
-                  {lang === "gu" ? "ડ્રાફ્ટ રદ કરો" : "Discard draft"}
-                </button>
+            {(draftSavedAt || draftWarning) && (
+              <div className="space-y-2">
+                {draftSavedAt && (
+                  <div className="flex items-center justify-between px-3.5 py-2 bg-slate-100 rounded-xl text-[11px] text-slate-600 border border-slate-200">
+                    <div className="flex items-center gap-1.5 font-mono">
+                      <Clock size={13} className="text-emerald-600 shrink-0" />
+                      <span>
+                        {lang === "gu"
+                          ? `ડ્રાફ્ટ આપોઆપ સચવાયો: ${draftSavedAt}`
+                          : `Draft saved at ${draftSavedAt}`}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleDiscardDraft}
+                      className="text-rose-700 hover:text-rose-900 font-bold hover:underline min-h-[32px] px-2"
+                    >
+                      {lang === "gu" ? "ડ્રાફ્ટ રદ કરો" : "Discard draft"}
+                    </button>
+                  </div>
+                )}
+
+                {draftWarning && (
+                  <div
+                    role="status"
+                    className="px-3.5 py-2 bg-amber-50 rounded-xl text-[11px] text-amber-900 border border-amber-200 font-medium"
+                  >
+                    {draftWarning[lang]}
+                  </div>
+                )}
               </div>
             )}
 
@@ -1250,43 +1540,99 @@ export const ReportPage: React.FC = () => {
                 </div>
 
                 {/* Photo Upload Area */}
-                <div>
-                  <span className="block text-xs font-bold text-slate-800 uppercase mb-1.5">
-                    {lang === "gu" ? "૧. ફોટો પુરાવો (કેમેરા)" : "1. Photo Evidence"}
-                  </span>
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="block text-xs font-bold text-slate-800 uppercase">
+                      {lang === "gu" ? "૧. ફોટો પુરાવા (મહત્તમ ૩)" : "1. Photo Evidence (Max 3)"}
+                    </span>
+                    <span className="text-[11px] font-mono font-bold text-slate-500">
+                      {evidenceItems.length}/{MAX_EVIDENCE_PHOTOS}{" "}
+                      {lang === "gu" ? "ફોટા" : "photos"}
+                    </span>
+                  </div>
 
-                  {photoPreview ? (
-                    <div className="relative rounded-2xl overflow-hidden border border-slate-200 aspect-16/9 bg-slate-100 max-w-sm mx-auto">
-                      <img src={photoPreview} alt="Uploaded evidence" className="w-full h-full object-cover" />
-                      <button
-                        type="button"
-                        onClick={() => setPhotoPreview(null)}
-                        className="absolute top-2 right-2 p-1.5 rounded-full bg-slate-900/80 text-white hover:bg-rose-700 transition"
-                        title="Remove photo"
-                      >
-                        <X size={16} />
-                      </button>
+                  {evidenceItems.length > 0 && (
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      {evidenceItems.map((item, idx) => (
+                        <div
+                          key={`${idx}-${item.name ?? "photo"}`}
+                          className="relative rounded-2xl overflow-hidden border border-slate-200 aspect-16/10 bg-slate-100"
+                        >
+                          <img
+                            src={item.url}
+                            alt={
+                              lang === "gu"
+                                ? `પુરાવાનો ફોટો ${idx + 1}`
+                                : `Uploaded evidence ${idx + 1}`
+                            }
+                            className="w-full h-full object-cover"
+                          />
+                          {item.compressed && (
+                            <span className="absolute bottom-2 left-2 text-[10px] font-bold bg-emerald-900/80 text-white px-2 py-0.5 rounded-full">
+                              {lang === "gu" ? "સંકુચિત" : "Compressed"}
+                            </span>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => handleRemovePhoto(idx)}
+                            aria-label={
+                              lang === "gu"
+                                ? `ફોટો ${idx + 1} દૂર કરો`
+                                : `Remove photo ${idx + 1}`
+                            }
+                            className="absolute top-2 right-2 p-1.5 rounded-full bg-slate-900/80 text-white hover:bg-rose-700 transition"
+                            title={lang === "gu" ? "ફોટો દૂર કરો" : "Remove photo"}
+                          >
+                            <X size={15} />
+                          </button>
+                        </div>
+                      ))}
                     </div>
-                  ) : (
+                  )}
+
+                  {evidenceItems.length < MAX_EVIDENCE_PHOTOS ? (
                     <label
                       htmlFor="photo-file"
-                      className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-slate-300 rounded-2xl bg-slate-50 hover:bg-slate-100 cursor-pointer transition min-h-[120px]"
+                      className="flex flex-col items-center justify-center p-5 border-2 border-dashed border-slate-300 rounded-2xl bg-slate-50 hover:bg-slate-100 cursor-pointer transition min-h-[112px]"
                     >
-                      <Camera size={28} className="text-orange-700 mb-2" />
+                      <Camera size={26} className="text-orange-700 mb-1.5" />
                       <span className="text-xs font-bold text-slate-800">
-                        {lang === "gu" ? "કેમેરાથી ફોટો પાડો અથવા અપલોડ કરો" : "Take Photo with Camera or Upload"}
+                        {photoProcessing
+                          ? lang === "gu"
+                            ? "ફોટો સંકુચિત અને તૈયાર થઈ રહ્યો છે..."
+                            : "Compressing and preparing photo..."
+                          : evidenceItems.length > 0
+                          ? lang === "gu"
+                            ? `વધુ ફોટો ઉમેરો (${MAX_EVIDENCE_PHOTOS - evidenceItems.length} બાકી)`
+                            : `Add Another Photo (${MAX_EVIDENCE_PHOTOS - evidenceItems.length} left)`
+                          : lang === "gu"
+                          ? "કેમેરાથી ફોટો પાડો અથવા અપલોડ કરો"
+                          : "Take Photo with Camera or Upload"}
                       </span>
-                      <span className="text-[11px] text-slate-500 mt-0.5">JPG, PNG, WEBP (Max 5MB)</span>
+                      <span className="text-[11px] text-slate-500 mt-0.5 text-center">
+                        {lang === "gu"
+                          ? "JPG, PNG, WEBP • મહત્તમ 5MB • મોટા ફોટા આપોઆપ સંકુચિત થશે"
+                          : "JPG, PNG, WEBP • Max 5MB each • Large photos auto-compressed"}
+                      </span>
                       <input
                         id="photo-file"
                         type="file"
+                        multiple
+                        disabled={photoProcessing}
                         accept="image/jpeg,image/png,image/webp"
                         capture="environment"
                         onChange={handlePhotoUpload}
                         className="sr-only"
                       />
                     </label>
+                  ) : (
+                    <div className="px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 font-semibold text-center">
+                      {lang === "gu"
+                        ? `મહત્તમ ${MAX_EVIDENCE_PHOTOS} ફોટો પુરાવા જોડેલ છે. નવો ફોટો ઉમેરવા કોઈ એક દૂર કરો.`
+                        : `Maximum of ${MAX_EVIDENCE_PHOTOS} photos attached. Remove one to replace it.`}
+                    </div>
                   )}
+
                   <InlineHint text={t("micro.whyPhoto")} className="mt-2 w-full" />
                 </div>
 
@@ -1668,10 +2014,10 @@ export const ReportPage: React.FC = () => {
                   <div className="flex items-center justify-between pb-2 border-b border-slate-200">
                     <span className="text-slate-500">{lang === "gu" ? "ફોટો પુરાવો:" : "Photo Proof:"}</span>
                     <span className="font-bold text-slate-900">
-                      {photoPreview
+                      {evidenceItems.length > 0
                         ? lang === "gu"
-                          ? "જોડેલ છે (૧ ફોટો)"
-                          : "Attached (1 Photo)"
+                          ? `જોડેલ છે (${evidenceItems.length} ફોટા)`
+                          : `Attached (${evidenceItems.length} photo${evidenceItems.length > 1 ? "s" : ""})`
                         : lang === "gu"
                         ? "જોડેલ નથી"
                         : "Not Attached"}

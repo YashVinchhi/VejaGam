@@ -1,5 +1,10 @@
 import type { VolunteerStatus, VolunteerSubmission } from "../types";
 import type { ModerationRole } from "./grievanceService";
+import {
+  getSafeStorage,
+  readValidatedStorageArray,
+  writeStorageJson,
+} from "./storageHelpers";
 
 export const VOLUNTEER_STORAGE_KEY = "vejagam_volunteers";
 export const VOLUNTEERS_UPDATED_EVENT = "vejagam:volunteers-updated";
@@ -107,17 +112,7 @@ export function maskPhoneNumber(phone: string): string {
 }
 
 function getStorage(): Storage | null {
-  try {
-    if (typeof window !== "undefined" && window.localStorage) {
-      return window.localStorage;
-    }
-    if (typeof localStorage !== "undefined") {
-      return localStorage;
-    }
-  } catch {
-    return null;
-  }
-  return null;
+  return getSafeStorage();
 }
 
 function notifyVolunteerUpdates(): void {
@@ -325,34 +320,18 @@ function normalizeStoredVolunteer(value: unknown): VolunteerSubmission | null {
 }
 
 function writeVolunteers(items: VolunteerSubmission[]): boolean {
-  const storage = getStorage();
-  if (!storage) return false;
-  try {
-    storage.setItem(VOLUNTEER_STORAGE_KEY, JSON.stringify(items));
-    return true;
-  } catch {
-    return false;
-  }
+  return writeStorageJson(VOLUNTEER_STORAGE_KEY, items).ok;
 }
 
 /**
  * Retrieves validated volunteer registrations from localStorage safely.
  */
 export function getVolunteers(): VolunteerSubmission[] {
-  const storage = getStorage();
-  if (!storage) return [];
-
-  try {
-    const raw = storage.getItem(VOLUNTEER_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed
-      .map(normalizeStoredVolunteer)
-      .filter((item): item is VolunteerSubmission => item !== null);
-  } catch {
-    return [];
-  }
+  return readValidatedStorageArray<VolunteerSubmission>(
+    VOLUNTEER_STORAGE_KEY,
+    normalizeStoredVolunteer,
+    "normalizer"
+  ).items;
 }
 
 export interface RegisterVolunteerResult {

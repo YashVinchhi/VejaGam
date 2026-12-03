@@ -7,6 +7,14 @@ import type {
   ProblemType,
 } from "../types";
 import { problems as staticProblems, auditLogs as staticAuditLogs } from "./index";
+import {
+  getSafeStorage,
+  getStorageFailureCopy,
+  readStorageRaw,
+  readValidatedStorageArray,
+  restoreStorageSnapshot,
+  writeStorageJson,
+} from "./storageHelpers";
 
 export const GRIEVANCE_STORAGE_KEYS = {
   CUSTOM_PROBLEMS: "vejagam_custom_problems",
@@ -76,7 +84,16 @@ export type StatusUpdateErrorCode =
   | "NOT_FOUND"
   | "NO_STATUS_CHANGE"
   | "INVALID_AUDIT_NOTE"
-  | "DUPLICATE_UPDATE";
+  | "DUPLICATE_UPDATE"
+  | "STORAGE_ERROR";
+
+export interface CreateGrievanceResult {
+  ok: boolean;
+  status: "created" | "storage_error";
+  problem: Problem | null;
+  error?: { gu: string; en: string };
+  suggestion?: { gu: string; en: string };
+}
 
 export interface RolePermission {
   canUpdateStatus: boolean;
@@ -146,14 +163,7 @@ export interface UpdateGrievanceStatusInput {
 }
 
 function getStorage(): Storage | null {
-  try {
-    if (typeof window !== "undefined" && typeof window.localStorage !== "undefined") {
-      return window.localStorage;
-    }
-  } catch {
-    return null;
-  }
-  return null;
+  return getSafeStorage();
 }
 
 function isBilingualText(value: unknown): value is { gu: string; en: string } {
@@ -203,7 +213,7 @@ export function isValidProblem(value: unknown): value is Problem {
     Number.isFinite(p.meTooCount) &&
     isBilingualText(p.whatNeeded) &&
     Array.isArray(p.evidencePhotos) &&
-    p.evidencePhotos.every((item) => typeof item === "string") &&
+    p.evidencePhotos.every((item) => typeof item === "string" && item.trim().length > 0) &&
     Array.isArray(p.officialTrail)
   );
 }
@@ -229,25 +239,12 @@ function readValidatedArray<T>(
   key: string,
   validator: (item: unknown) => item is T
 ): { items: T[]; hasStoredArray: boolean } {
-  const storage = getStorage();
-  if (!storage) return { items: [], hasStoredArray: false };
-
-  try {
-    const raw = storage.getItem(key);
-    if (!raw) return { items: [], hasStoredArray: false };
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) {
-      return { items: [], hasStoredArray: false };
-    }
-    const items = parsed.filter(validator);
-    // Treat an array containing only corrupt entries as invalid stored data
-    if (parsed.length > 0 && items.length === 0) {
-      return { items: [], hasStoredArray: false };
-    }
-    return { items, hasStoredArray: true };
-  } catch {
-    return { items: [], hasStoredArray: false };
-  }
+  const { items, hasStoredArray } = readValidatedStorageArray<T>(
+    key,
+    validator,
+    "predicate"
+  );
+  return { items, hasStoredArray };
 }
 
 function isNonEmptyString(value: unknown): value is string {
@@ -269,28 +266,11 @@ function notifyGrievanceUpdates(): void {
 }
 
 function writeStorageArray<T>(key: string, items: T[]): boolean {
-  const storage = getStorage();
-  if (!storage) return false;
-  try {
-    storage.setItem(key, JSON.stringify(items));
-    return true;
-  } catch {
-    return false;
-  }
+  return writeStorageJson(key, items).ok;
 }
 
 function restoreRawStorageValue(key: string, rawValue: string | null): void {
-  const storage = getStorage();
-  if (!storage) return;
-  try {
-    if (rawValue === null) {
-      storage.removeItem(key);
-    } else {
-      storage.setItem(key, rawValue);
-    }
-  } catch {
-    // Ignore secondary cleanup error
-  }
+  restoreStorageSnapshot([[key, rawValue]]);
 }
 
 function collectKnownIds(existingProblems: Problem[]): Set<string> {
@@ -420,12 +400,44 @@ export function getGrievanceById(id: string | undefined): Problem | undefined {
 }
 
 /**
- * Creates a new citizen-submitted grievance with a centrally generated unique ID.
+ * Persists a new citizen-submitted grievance with a centrally generated unique ID,
+ * rolling back partial writes cleanly if browser storage fails or hits quota limits.
  */
-export function createGrievance(input: CreateGrievanceInput): Problem {
+export function submitGrievance(
+  input: CreateGrievanceInput
+): CreateGrievanceResult {
+  const storage = getStorage();
+  if (!storage) {
+    const copy = getStorageFailureCopy("unavailable");
+    return {
+      ok: false,
+      status: "storage_error",
+      problem: null,
+      error: copy.error,
+      suggestion: copy.suggestion,
+    };
+  }
+
+  const prevCustom = readStorageRaw(GRIEVANCE_STORAGE_KEYS.CUSTOM_PROBLEMS);
+  const prevAdmin = readStorageRaw(GRIEVANCE_STORAGE_KEYS.ADMIN_PROBLEMS);
+  if (!prevCustom.ok || !prevAdmin.ok) {
+    const copy = getStorageFailureCopy("unavailable");
+    return {
+      ok: false,
+      status: "storage_error",
+      problem: null,
+      error: copy.error,
+      suggestion: copy.suggestion,
+    };
+  }
+
   const existingAll = getGrievances();
   const today = new Date().toISOString().split("T")[0];
   const id = generateUniqueGrievanceId(existingAll);
+
+  const sanitizedPhotos = (input.evidencePhotos ?? []).filter(
+    (item) => typeof item === "string" && item.trim().length > 0
+  );
 
   const newProblem: Problem = {
     id,
@@ -445,7 +457,7 @@ export function createGrievance(input: CreateGrievanceInput): Problem {
       en: "Official moderation & on-ground inspection",
     },
     costEstimate: input.costEstimate,
-    evidencePhotos: input.evidencePhotos ?? [],
+    evidencePhotos: sanitizedPhotos,
     officialTrail: input.officialTrail ?? [
       {
         authority: "વેજાગામ નાગરિક પોર્ટલ",
@@ -467,7 +479,20 @@ export function createGrievance(input: CreateGrievanceInput): Problem {
     newProblem,
     ...existingCustom.filter((problem) => problem.id !== newProblem.id),
   ];
-  writeStorageArray(GRIEVANCE_STORAGE_KEYS.CUSTOM_PROBLEMS, updatedCustom);
+  const customWrite = writeStorageJson(
+    GRIEVANCE_STORAGE_KEYS.CUSTOM_PROBLEMS,
+    updatedCustom
+  );
+  if (!customWrite.ok) {
+    const copy = getStorageFailureCopy(customWrite.reason);
+    return {
+      ok: false,
+      status: "storage_error",
+      problem: null,
+      error: copy.error,
+      suggestion: copy.suggestion,
+    };
+  }
 
   // Keep admin snapshot in sync if already initialized in storage
   const { items: existingAdmin, hasStoredArray: hasAdmin } = readValidatedArray(
@@ -479,11 +504,44 @@ export function createGrievance(input: CreateGrievanceInput): Problem {
       newProblem,
       ...existingAdmin.filter((problem) => problem.id !== newProblem.id),
     ];
-    writeStorageArray(GRIEVANCE_STORAGE_KEYS.ADMIN_PROBLEMS, updatedAdmin);
+    const adminWrite = writeStorageJson(
+      GRIEVANCE_STORAGE_KEYS.ADMIN_PROBLEMS,
+      updatedAdmin
+    );
+    if (!adminWrite.ok) {
+      restoreStorageSnapshot([
+        [GRIEVANCE_STORAGE_KEYS.CUSTOM_PROBLEMS, prevCustom.value],
+        [GRIEVANCE_STORAGE_KEYS.ADMIN_PROBLEMS, prevAdmin.value],
+      ]);
+      const copy = getStorageFailureCopy(adminWrite.reason);
+      return {
+        ok: false,
+        status: "storage_error",
+        problem: null,
+        error: copy.error,
+        suggestion: copy.suggestion,
+      };
+    }
   }
 
   notifyGrievanceUpdates();
-  return newProblem;
+  return {
+    ok: true,
+    status: "created",
+    problem: newProblem,
+  };
+}
+
+/**
+ * Creates a new citizen-submitted grievance with a centrally generated unique ID.
+ * Throws if browser storage persistence fails so callers never proceed with unsaved records.
+ */
+export function createGrievance(input: CreateGrievanceInput): Problem {
+  const result = submitGrievance(input);
+  if (!result.ok || !result.problem) {
+    throw new Error(result.error?.en ?? "Failed to persist grievance in localStorage");
+  }
+  return result.problem;
 }
 
 function tryUpdateGrievance(
@@ -839,6 +897,20 @@ export function updateGrievanceStatus({
   }
 
   const { target } = validation;
+  const prevAdmin = readStorageRaw(GRIEVANCE_STORAGE_KEYS.ADMIN_PROBLEMS);
+  const prevCustom = readStorageRaw(GRIEVANCE_STORAGE_KEYS.CUSTOM_PROBLEMS);
+  const prevLogs = readStorageRaw(GRIEVANCE_STORAGE_KEYS.ADMIN_LOGS);
+
+  if (!prevAdmin.ok || !prevCustom.ok || !prevLogs.ok) {
+    return {
+      ok: false,
+      errorCode: "STORAGE_ERROR",
+      problems: getGrievances(),
+      logs: getAuditLogs(),
+      updatedProblem: null,
+    };
+  }
+
   const today = new Date().toISOString().split("T")[0];
   const updatedProblem = updateGrievance(target.id, {
     status,
@@ -847,9 +919,13 @@ export function updateGrievanceStatus({
   });
 
   if (!updatedProblem) {
+    restoreStorageSnapshot([
+      [GRIEVANCE_STORAGE_KEYS.ADMIN_PROBLEMS, prevAdmin.value],
+      [GRIEVANCE_STORAGE_KEYS.CUSTOM_PROBLEMS, prevCustom.value],
+    ]);
     return {
       ok: false,
-      errorCode: "NOT_FOUND",
+      errorCode: "STORAGE_ERROR",
       problems: getGrievances(),
       logs: getAuditLogs(),
       updatedProblem: null,
@@ -868,8 +944,22 @@ export function updateGrievanceStatus({
   };
 
   const updatedLogs = [newLog, ...getAuditLogs()];
-  writeStorageArray(GRIEVANCE_STORAGE_KEYS.ADMIN_LOGS, updatedLogs);
+  if (!writeStorageArray(GRIEVANCE_STORAGE_KEYS.ADMIN_LOGS, updatedLogs)) {
+    restoreStorageSnapshot([
+      [GRIEVANCE_STORAGE_KEYS.ADMIN_PROBLEMS, prevAdmin.value],
+      [GRIEVANCE_STORAGE_KEYS.CUSTOM_PROBLEMS, prevCustom.value],
+      [GRIEVANCE_STORAGE_KEYS.ADMIN_LOGS, prevLogs.value],
+    ]);
+    return {
+      ok: false,
+      errorCode: "STORAGE_ERROR",
+      problems: getGrievances(),
+      logs: getAuditLogs(),
+      updatedProblem: null,
+    };
+  }
 
+  notifyGrievanceUpdates();
   return {
     ok: true,
     problems: getGrievances(),

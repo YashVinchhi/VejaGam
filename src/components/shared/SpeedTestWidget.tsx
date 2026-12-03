@@ -10,8 +10,39 @@ import {
   Radio,
 } from "lucide-react";
 import { initialSpeedTests } from "../../data";
+import {
+  getStorageFailureCopy,
+  readValidatedStorageArray,
+  writeStorageJson,
+} from "../../data/storageHelpers";
 import type { SpeedTestRecord } from "../../types";
 import { useToast } from "../../context/ToastContext";
+
+const VALID_OPERATORS = new Set<SpeedTestRecord["operator"]>([
+  "Jio",
+  "Airtel",
+  "Vi",
+  "BSNL",
+]);
+
+function isValidSpeedTestRecord(value: unknown): value is SpeedTestRecord {
+  if (typeof value !== "object" || value === null) return false;
+  const r = value as Record<string, unknown>;
+  return (
+    typeof r.id === "string" &&
+    r.id.trim().length > 0 &&
+    typeof r.operator === "string" &&
+    VALID_OPERATORS.has(r.operator as SpeedTestRecord["operator"]) &&
+    typeof r.downloadMbps === "number" &&
+    Number.isFinite(r.downloadMbps) &&
+    typeof r.uploadMbps === "number" &&
+    Number.isFinite(r.uploadMbps) &&
+    typeof r.pingMs === "number" &&
+    Number.isFinite(r.pingMs) &&
+    typeof r.locationArea === "string" &&
+    typeof r.date === "string"
+  );
+}
 
 export const SpeedTestWidget: React.FC = () => {
   const { i18n } = useTranslation();
@@ -19,15 +50,12 @@ export const SpeedTestWidget: React.FC = () => {
   const { showToast } = useToast();
 
   const [tests, setTests] = useState<SpeedTestRecord[]>(() => {
-    const local = localStorage.getItem("vejagam_speedtests");
-    if (local) {
-      try {
-        return [...JSON.parse(local), ...initialSpeedTests];
-      } catch {
-        return initialSpeedTests;
-      }
-    }
-    return initialSpeedTests;
+    const { items } = readValidatedStorageArray<SpeedTestRecord>(
+      "vejagam_speedtests",
+      isValidSpeedTestRecord,
+      "predicate"
+    );
+    return items.length > 0 ? [...items, ...initialSpeedTests] : initialSpeedTests;
   });
 
   const [showAdd, setShowAdd] = useState(false);
@@ -109,11 +137,24 @@ export const SpeedTestWidget: React.FC = () => {
       date: new Date().toISOString().split("T")[0],
     };
 
+    const { items: existing } = readValidatedStorageArray<SpeedTestRecord>(
+      "vejagam_speedtests",
+      isValidSpeedTestRecord,
+      "predicate"
+    );
+    const writeResult = writeStorageJson("vejagam_speedtests", [
+      newRecord,
+      ...existing,
+    ]);
+
+    if (!writeResult.ok) {
+      const copy = getStorageFailureCopy(writeResult.reason);
+      showToast(copy.error[lang], "error");
+      return;
+    }
+
     const updated = [newRecord, ...tests];
     setTests(updated);
-    const existing = JSON.parse(localStorage.getItem("vejagam_speedtests") || "[]");
-    localStorage.setItem("vejagam_speedtests", JSON.stringify([newRecord, ...existing]));
-
     setSubmitted(true);
     showToast(
       lang === "gu"
