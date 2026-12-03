@@ -1,16 +1,23 @@
 {
-  "name": "Vejagam Village Platform",
+  "name": "વેજાગામ ગ્રામ પંચાયત | Vejagam Gram Panchayat",
   "short_name": "Vejagam",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f0fdf4",
-  "theme_color": "#166534",
-  "description": "વેજાગામ ગ્રામ પ્લેટફોર્મ - Making Vejagam visible, verifiable and fundable",
+  "background_color": "#fafaf8",
+  "theme_color": "#0b2545",
+  "description": "વેજાગામ ગ્રામ પંચાયત નાગરિક સહભાગિતા અને પારદર્શિતા પોર્ટલ — Vejagam Gram Panchayat Citizen Governance & Transparency Portal",
   "icons": [
     {
       "src": "/favicon.svg",
       "sizes": "any",
-      "type": "image/svg+xml"
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
     }
   ]
 }

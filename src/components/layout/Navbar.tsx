@@ -12,6 +12,7 @@ import {
   Search,
 } from "lucide-react";
 import { useToast } from "../../context/ToastContext";
+import { VejagamLogo } from "../shared/VejagamLogo";
 
 export const Navbar: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -164,28 +165,26 @@ export const Navbar: React.FC = () => {
 
         {/* 3. Middle White Brand Identity Header (PM Surya Ghar Style) */}
         <div className="bg-white border-b border-slate-200">
-          <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-4">
+          <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-3.5 flex items-center justify-between gap-2.5 sm:gap-4">
             {/* Left: Official Emblem & Scheme Brand */}
             <Link
               to="/"
-              className="flex items-center gap-3.5 group text-decoration-none"
+              className="flex items-center gap-2.5 sm:gap-3.5 group text-decoration-none min-w-0"
               aria-label="Vejagam Village Platform Home"
             >
-              {/* Emblem Box */}
-              <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-[#0b2545] text-amber-400 border border-amber-500/40 shadow-sm shrink-0">
-                <span className="font-black text-2xl font-serif">વે</span>
-              </div>
+              {/* Village Panchayat SVG Emblem */}
+              <VejagamLogo className="w-10 h-10 sm:w-12 sm:h-12 shrink-0 drop-shadow-xs group-hover:scale-[1.03] transition-transform" />
 
-              <div className="flex flex-col">
+              <div className="flex flex-col min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="font-black text-lg sm:text-2xl text-[#0b2545] tracking-tight leading-none">
+                  <span className="font-black text-base sm:text-2xl text-[#0b2545] tracking-tight leading-tight truncate">
                     {currentLang === "gu" ? "વેજાગામ ગ્રામ પંચાયત" : "Vejagam Gram Panchayat"}
                   </span>
                   <span className="hidden md:inline-block text-[10px] font-extrabold uppercase tracking-wider bg-orange-100 text-orange-800 px-2 py-0.5 rounded border border-orange-200">
                     {currentLang === "gu" ? "નાગરિક પોર્ટલ" : "CITIZEN PORTAL"}
                   </span>
                 </div>
-                <span className="text-xs text-slate-600 font-medium mt-1">
+                <span className="text-[11px] sm:text-xs text-slate-600 font-medium mt-0.5 sm:mt-1 truncate">
                   {currentLang === "gu"
                     ? "રાજકોટ તાલુકો, ગુજરાત • નાગરિક સેવા અને પારદર્શિતા મંચ"
                     : "Rajkot Taluka, Gujarat • Citizen Grievance Redressal & Transparency"}
@@ -194,7 +193,7 @@ export const Navbar: React.FC = () => {
             </Link>
 
             {/* Right Header CTAs (Like PM Surya Ghar Quick Action Desk) */}
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
               <div className="hidden xl:flex items-center gap-4 text-xs font-semibold text-slate-700 pr-4 border-r border-slate-200">
                 <div className="text-right">
                   <span className="block text-[10px] text-slate-400 uppercase font-mono">Toll-Free Helpline</span>
@@ -205,7 +204,7 @@ export const Navbar: React.FC = () => {
               {/* Von Restorff Effect: The primary action button stands out with elevated contrast */}
               <Link
                 to="/report"
-                className="von-restorff-primary text-xs font-extrabold py-2.5 px-5 rounded-lg shadow-md inline-flex items-center gap-2"
+                className="von-restorff-primary text-xs font-extrabold py-2.5 px-3 sm:px-5 rounded-lg shadow-md inline-flex items-center gap-1.5 sm:gap-2 whitespace-nowrap"
               >
                 <AlertCircle size={15} />
                 <span>{t("nav.reportProblem")}</span>

@@ -451,7 +451,12 @@ export function updateGrievanceStatus({
     };
   }
 
-  const updatedProblem = updateGrievance(problemId, { status });
+  const today = new Date().toISOString().split("T")[0];
+  const updatedProblem = updateGrievance(problemId, {
+    status,
+    resolvedDate:
+      status === "resolved" ? target.resolvedDate ?? today : undefined,
+  });
 
   const newLog: AuditLogEntry = {
     id: `aud-${Date.now()}`,

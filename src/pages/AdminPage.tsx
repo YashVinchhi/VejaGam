@@ -62,9 +62,11 @@ export const AdminPage: React.FC = () => {
       lang,
     });
 
+    if (!result.updatedProblem) return;
+
     setProblemList(result.problems);
     setLogs(result.logs);
-    setSelectedProblem(result.updatedProblem ?? { ...selectedProblem, status: newStatus });
+    setSelectedProblem(result.updatedProblem);
 
     setSaveSuccess(true);
     showToast(
@@ -78,6 +80,7 @@ export const AdminPage: React.FC = () => {
 
   const filteredProblems = problemList.filter(
     (p) =>
+      p.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
       p.title.gu.toLowerCase().includes(searchQuery.toLowerCase()) ||
       p.title.en.toLowerCase().includes(searchQuery.toLowerCase()) ||
       p.authority.toLowerCase().includes(searchQuery.toLowerCase())

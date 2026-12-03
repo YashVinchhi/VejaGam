@@ -11,6 +11,7 @@ import {
   ShieldCheck,
   CheckCircle2,
 } from "lucide-react";
+import { VejagamLogo } from "../shared/VejagamLogo";
 
 export const Footer: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -74,9 +75,7 @@ export const Footer: React.FC = () => {
           {/* About / Village Initiative */}
           <div className="md:col-span-1 space-y-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-white/10 border border-amber-400/30 flex items-center justify-center text-amber-400 font-black font-serif text-xl shadow-xs">
-                વે
-              </div>
+              <VejagamLogo className="w-10 h-10 shrink-0 drop-shadow-xs" />
               <div>
                 <h4 className="text-white font-extrabold text-base leading-tight">
                   {lang === "gu" ? "વેજાગામ ગ્રામ પંચાયત" : "Vejagam Gram Panchayat"}
