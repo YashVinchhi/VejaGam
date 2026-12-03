@@ -136,7 +136,7 @@ export const EmergencyDirectorySection: React.FC = () => {
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <a
             href="tel:18002334567"
-            className="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs inline-flex items-center gap-2 min-h-[44px] transition"
+            className="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs inline-flex items-center gap-2 min-h-11 transition"
           >
             <PhoneCall size={15} aria-hidden="true" />
             <span>1800 233 4567</span>

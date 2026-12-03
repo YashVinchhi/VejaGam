@@ -90,7 +90,7 @@ export const CitizenResourcesPage: React.FC = () => {
                 <a
                   key={item.href}
                   href={item.href}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-amber-400 hover:text-slate-950 text-xs font-bold text-white border border-white/15 transition min-h-[44px]"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-amber-400 hover:text-slate-950 text-xs font-bold text-white border border-white/15 transition min-h-11"
                 >
                   <Icon size={14} aria-hidden="true" />
                   <span>{item.label[lang]}</span>

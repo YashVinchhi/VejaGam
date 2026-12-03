@@ -133,7 +133,7 @@ export const GramSabhaCalendarSection: React.FC = () => {
 
               <Link
                 to="/updates"
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-orange-700 hover:text-orange-900 hover:underline min-h-[44px]"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-orange-700 hover:text-orange-900 hover:underline min-h-11"
               >
                 <span>
                   {lang === "gu"

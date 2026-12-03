@@ -139,7 +139,7 @@ export const Navbar: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => adjustFontSize(-10)}
-                  className="min-h-[32px] min-w-[32px] px-2 flex items-center justify-center rounded text-xs font-bold hover:bg-white/20 transition text-slate-200 hover:text-white"
+                  className="min-h-8 min-w-8 px-2 flex items-center justify-center rounded text-xs font-bold hover:bg-white/20 transition text-slate-200 hover:text-white"
                   title={t("ux4g.decreaseFont")}
                   aria-label={t("ux4g.decreaseFont")}
                 >
@@ -151,7 +151,7 @@ export const Navbar: React.FC = () => {
                     document.documentElement.style.setProperty("--ux4g-font-scale", "100%");
                     showToast(currentLang === "gu" ? "સામાન્ય કદ (100%)" : "Default size (100%)", "info");
                   }}
-                  className="min-h-[32px] min-w-[32px] px-2 flex items-center justify-center rounded text-xs font-bold hover:bg-white/20 transition text-slate-200 hover:text-white"
+                  className="min-h-8 min-w-8 px-2 flex items-center justify-center rounded text-xs font-bold hover:bg-white/20 transition text-slate-200 hover:text-white"
                   title={t("ux4g.normalFont")}
                   aria-label={t("ux4g.normalFont")}
                 >
@@ -160,7 +160,7 @@ export const Navbar: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => adjustFontSize(10)}
-                  className="min-h-[32px] min-w-[32px] px-2 flex items-center justify-center rounded text-xs font-bold hover:bg-white/20 transition text-slate-200 hover:text-white"
+                  className="min-h-8 min-w-8 px-2 flex items-center justify-center rounded text-xs font-bold hover:bg-white/20 transition text-slate-200 hover:text-white"
                   title={t("ux4g.increaseFont")}
                   aria-label={t("ux4g.increaseFont")}
                 >
@@ -172,7 +172,7 @@ export const Navbar: React.FC = () => {
               <button
                 type="button"
                 onClick={toggleLanguage}
-                className="min-h-[32px] px-3 py-1 flex items-center gap-1.5 rounded-md bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition shadow-xs"
+                className="min-h-8 px-3 py-1 flex items-center gap-1.5 rounded-md bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition shadow-xs"
                 aria-label={currentLang === "gu" ? "Switch to English" : "ગુજરાતીમાં જુઓ"}
               >
                 <Globe size={13} aria-hidden="true" />
@@ -239,7 +239,7 @@ export const Navbar: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsOpen(!isOpen)}
-                className="lg:hidden p-2.5 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 transition"
+                className="lg:hidden p-2.5 min-h-11 min-w-11 flex items-center justify-center rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 transition"
                 aria-label={
                   isOpen
                     ? currentLang === "gu"
@@ -272,7 +272,7 @@ export const Navbar: React.FC = () => {
                       key={item.path}
                       to={item.path}
                       aria-current={active ? "page" : undefined}
-                      className={`min-h-[46px] px-4 py-3 flex items-center text-xs font-bold uppercase tracking-wider transition border-b-3 ${
+                      className={`min-h-11.5 px-4 py-3 flex items-center text-xs font-bold uppercase tracking-wider transition border-b-3 ${
                         active
                           ? "bg-[#133a69] text-amber-300 border-amber-400 font-extrabold"
                           : "text-slate-200 hover:text-white hover:bg-[#133a69] border-transparent"
@@ -320,7 +320,7 @@ export const Navbar: React.FC = () => {
                   key={item.path}
                   to={item.path}
                   onClick={() => setIsOpen(false)}
-                  className={`min-h-[44px] px-4 flex items-center rounded-lg text-sm font-bold transition ${
+                  className={`min-h-11 px-4 flex items-center rounded-lg text-sm font-bold transition ${
                     isActive(item.path)
                       ? "bg-orange-50 text-orange-900 border border-orange-200"
                       : "text-slate-700 hover:bg-slate-100"
@@ -332,21 +332,21 @@ export const Navbar: React.FC = () => {
               <Link
                 to="/updates"
                 onClick={() => setIsOpen(false)}
-                className="min-h-[44px] px-4 flex items-center rounded-lg text-sm font-bold text-slate-700 hover:bg-slate-100"
+                className="min-h-11 px-4 flex items-center rounded-lg text-sm font-bold text-slate-700 hover:bg-slate-100"
               >
                 {t("nav.updates")}
               </Link>
               <Link
                 to="/about"
                 onClick={() => setIsOpen(false)}
-                className="min-h-[44px] px-4 flex items-center rounded-lg text-sm font-bold text-slate-700 hover:bg-slate-100"
+                className="min-h-11 px-4 flex items-center rounded-lg text-sm font-bold text-slate-700 hover:bg-slate-100"
               >
                 {t("nav.about")}
               </Link>
               <Link
                 to="/resources"
                 onClick={() => setIsOpen(false)}
-                className="min-h-[44px] px-4 flex items-center rounded-lg text-sm font-bold text-slate-700 hover:bg-slate-100"
+                className="min-h-11 px-4 flex items-center rounded-lg text-sm font-bold text-slate-700 hover:bg-slate-100"
               >
                 {currentLang === "gu" ? "નાગરિક સહાય અને FAQ" : "Citizen Guide & FAQ"}
               </Link>
@@ -389,7 +389,7 @@ export const Navbar: React.FC = () => {
       >
         <Link
           to="/"
-          className={`flex flex-col items-center justify-center min-h-[44px] min-w-[56px] text-[10px] font-bold ${
+          className={`flex flex-col items-center justify-center min-h-11 min-w-14 text-[10px] font-bold ${
             isActive("/") ? "text-orange-700" : "text-slate-600 hover:text-slate-900"
           }`}
         >
@@ -399,7 +399,7 @@ export const Navbar: React.FC = () => {
 
         <Link
           to="/problems"
-          className={`flex flex-col items-center justify-center min-h-[44px] min-w-[56px] text-[10px] font-bold ${
+          className={`flex flex-col items-center justify-center min-h-11 min-w-14 text-[10px] font-bold ${
             isActive("/problems") ? "text-orange-700" : "text-slate-600 hover:text-slate-900"
           }`}
         >
@@ -410,7 +410,7 @@ export const Navbar: React.FC = () => {
         {/* Highlighted Report Problem CTA in bottom bar (Fitts's Law: Central thumb placement; Von Restorff: Floating distinct shape) */}
         <Link
           to="/report"
-          className="flex flex-col items-center justify-center -mt-5 bg-gradient-to-tr from-orange-700 via-orange-600 to-amber-500 text-white rounded-full w-14 h-14 shadow-xl border-3 border-white hover:brightness-110 active:scale-95 transition"
+          className="flex flex-col items-center justify-center -mt-5 bg-linear-to-tr from-orange-700 via-orange-600 to-amber-500 text-white rounded-full w-14 h-14 shadow-xl border-3 border-white hover:brightness-110 active:scale-95 transition"
           aria-label={t("nav.reportProblem")}
         >
           <AlertCircle size={22} />
@@ -421,7 +421,7 @@ export const Navbar: React.FC = () => {
 
         <Link
           to="/help"
-          className={`flex flex-col items-center justify-center min-h-[44px] min-w-[56px] text-[10px] font-bold ${
+          className={`flex flex-col items-center justify-center min-h-11 min-w-14 text-[10px] font-bold ${
             isActive("/help") ? "text-orange-700" : "text-slate-600 hover:text-slate-900"
           }`}
         >
@@ -431,7 +431,7 @@ export const Navbar: React.FC = () => {
 
         <Link
           to="/village"
-          className={`flex flex-col items-center justify-center min-h-[44px] min-w-[56px] text-[10px] font-bold ${
+          className={`flex flex-col items-center justify-center min-h-11 min-w-14 text-[10px] font-bold ${
             isActive("/village") ? "text-orange-700" : "text-slate-600 hover:text-slate-900"
           }`}
         >

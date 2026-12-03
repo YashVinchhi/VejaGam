@@ -70,7 +70,7 @@ export const Footer: React.FC = () => {
               <a
                 key={h.number}
                 href={`tel:${h.number}`}
-                className="bg-white/5 hover:bg-white/10 p-3 rounded-lg border border-white/10 transition-colors group text-left block hover:border-amber-400/50 min-h-[44px]"
+                className="bg-white/5 hover:bg-white/10 p-3 rounded-lg border border-white/10 transition-colors group text-left block hover:border-amber-400/50 min-h-11"
               >
                 <div className="text-base sm:text-xl font-mono font-black text-amber-400 group-hover:text-white transition">
                   {h.number}

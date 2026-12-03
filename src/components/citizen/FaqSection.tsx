@@ -238,7 +238,7 @@ export const FaqSection: React.FC = () => {
                       {item.relatedLink && (
                         <Link
                           to={item.relatedLink.to}
-                          className="inline-flex items-center gap-1.5 text-xs font-bold text-orange-700 hover:text-orange-900 hover:underline min-h-[44px] px-2"
+                          className="inline-flex items-center gap-1.5 text-xs font-bold text-orange-700 hover:text-orange-900 hover:underline min-h-11 px-2"
                         >
                           <span>{item.relatedLink.label[lang]}</span>
                           <ArrowRight size={14} aria-hidden="true" />
