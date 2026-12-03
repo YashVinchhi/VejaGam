@@ -1,12 +1,13 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { BookOpenCheck, HelpCircle, PhoneCall, Landmark, BookA } from "lucide-react";
+import { BookOpenCheck, HelpCircle, PhoneCall, Landmark, BookA, Compass } from "lucide-react";
 import { Breadcrumb } from "../components/shared/Breadcrumb";
 import { NextStepBanner } from "../components/shared/NextStepBanner";
 import { FaqSection } from "../components/citizen/FaqSection";
 import { EmergencyDirectorySection } from "../components/citizen/EmergencyDirectorySection";
 import { WelfareSchemesSection } from "../components/citizen/WelfareSchemesSection";
 import { PanchayatGlossarySection } from "../components/citizen/PanchayatGlossarySection";
+import { PortalUsageGuideSection } from "../components/citizen/PortalUsageGuideSection";
 
 export const CitizenResourcesPage: React.FC = () => {
   const { i18n } = useTranslation();
@@ -32,6 +33,11 @@ export const CitizenResourcesPage: React.FC = () => {
       href: "#glossary",
       label: { gu: "પંચાયત શબ્દકોશ", en: "Glossary" },
       icon: BookA,
+    },
+    {
+      href: "#portal-guide",
+      label: { gu: "પોર્ટલ ઉપયોગ માર્ગદર્શિકા", en: "Portal Guide" },
+      icon: Compass,
     },
   ];
 
@@ -88,6 +94,7 @@ export const CitizenResourcesPage: React.FC = () => {
         <EmergencyDirectorySection />
         <WelfareSchemesSection />
         <PanchayatGlossarySection />
+        <PortalUsageGuideSection />
 
         <NextStepBanner
           title={
