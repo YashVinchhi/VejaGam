@@ -537,3 +537,12 @@ html.theme-highlight-links a {
   box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.15);
 }
 
+
+/* Low-Data Mode: reduce animations and heavy visual effects for rural/low-end devices */
+[data-low-data="true"] *,
+[data-low-data="true"] *::before,
+[data-low-data="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Breadcrumb } from "../components/shared/Breadcrumb";
 import {
   Shield,
   AlertTriangle,
@@ -622,6 +623,12 @@ export const AdminPage: React.FC = () => {
 
       {/* ── Admin Header ────────────────────────────────────────── */}
       <header className="bg-[#070f1e] text-white py-10 px-4 border-b border-white/5">
+        <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 mb-4">
+          <Breadcrumb
+            items={[{ label: lang === "gu" ? "એડમિન પેનલ" : "Admin Panel" }]}
+            className="text-slate-300 [&_a]:text-slate-200 [&_a:hover]:text-orange-400 [&_span]:text-white py-0"
+          />
+        </div>
         <div className="max-w-[1720px] mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <div>
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-400 bg-white/10 px-3 py-1 rounded-full border border-white/10">

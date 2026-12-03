@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { useLowDataMode } from "../../context/LowDataContext";
 import {
   Menu,
   X,
@@ -19,6 +20,7 @@ import { VejagamLogo } from "../shared/VejagamLogo";
 
 export const Navbar: React.FC = () => {
   const { t, i18n } = useTranslation();
+  const { lowDataMode, toggleLowDataMode } = useLowDataMode();
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
   const { showToast } = useToast();
@@ -167,6 +169,25 @@ export const Navbar: React.FC = () => {
                   A+
                 </button>
               </div>
+
+              {/* Low-Data Mode Toggle for Rural Users */}
+              <button
+                type="button"
+                onClick={toggleLowDataMode}
+                aria-pressed={lowDataMode}
+                title={
+                  currentLang === "gu"
+                    ? "ઓછા ડેટા મોડ (ગ્રામીણ નેટવર્ક માટે)"
+                    : "Low-Data Mode (for rural / slow networks)"
+                }
+                className={`min-h-[32px] px-2.5 py-1 flex items-center gap-1.5 rounded-md font-semibold text-xs transition border ${
+                  lowDataMode
+                    ? "bg-emerald-600 text-white border-emerald-500"
+                    : "bg-slate-800/80 text-slate-200 border-slate-700 hover:bg-slate-700"
+                }`}
+              >
+                <span>{currentLang === "gu" ? (lowDataMode ? "લો-ડેટા ચાલુ" : "લો-ડેટા") : (lowDataMode ? "Low Data: ON" : "Low Data")}</span>
+              </button>
 
               {/* Language Switcher Pill */}
               <button

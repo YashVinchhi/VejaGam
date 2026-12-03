@@ -318,13 +318,13 @@ export const ImpactPage: React.FC = () => {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-3">
                   <div className="rounded-xl overflow-hidden border border-slate-200 aspect-16/10 relative">
-                    <img src={item.beforeImage} alt={t("impact.before")} className="w-full h-full object-cover" loading="lazy" />
+                    <img src={item.beforeImage} alt={t("impact.before")} className="w-full h-full object-cover" loading="lazy" decoding="async" />
                     <span className="absolute top-2 left-2 bg-slate-900/80 text-white text-[10px] font-bold px-2 py-0.5 rounded">
                       {t("impact.before")}
                     </span>
                   </div>
                   <div className="rounded-xl overflow-hidden border border-slate-200 aspect-16/10 relative">
-                    <img src={item.afterImage} alt={t("impact.after")} className="w-full h-full object-cover" loading="lazy" />
+                    <img src={item.afterImage} alt={t("impact.after")} className="w-full h-full object-cover" loading="lazy" decoding="async" />
                     <span className="absolute top-2 left-2 bg-emerald-700 text-white text-[10px] font-bold px-2 py-0.5 rounded">
                       {t("impact.after")}
                     </span>
