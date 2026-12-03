@@ -1,6 +1,29 @@
-# Changelog — Vejagam Gram Panchayat Digital Portal UI/UX Overhaul
+# Changelog — Vejagam Gram Panchayat Digital Portal
 
-All notable changes made during this overhaul are documented in this file by Phase.
+All notable changes and improvements are documented in this file.
+
+---
+
+## [Internship Submission Readiness] - Core Services, Offline Resilience, Transparency & Polish
+### Added
+- **Centralized Data Services & Safeguards (`src/data/`)**:
+  - Added `grievanceService.ts` for unique Case ID generation, centralized storage sync across submission, tracking (`TrackComplaintBar`), detail pages, and admin moderation, plus `getGrievanceStatistics()` for dynamic metrics.
+  - Added browser-level "Me Too" endorsement persistence (`vejagam_endorsed_grievances`), duplicate prevention, and storage rollback.
+  - Added `volunteerService.ts` and `requestService.ts` with field validation, duplicate prevention, contact masking, and Admin panel search/filter/status review workflows for Volunteers, CSR Partnerships, and Correction Requests.
+  - Added `storageHelpers.ts` to protect against unavailable `localStorage`, quota exhaustion, and full or partial JSON corruption (`*_corrupt_backup`).
+- **Automated Core Data Service Tests (`tests/dataServices.test.mjs`)**:
+  - Added `npm test` (`node --test tests/dataServices.test.mjs`) covering storage helpers, grievances, endorsements, role permissions, dynamic stats, volunteers, CSR requests, and correction requests.
+- **Branding & PWA Assets**:
+  - Added custom Vejagam Gram Panchayat SVG logo (`VejagamLogo`, `public/favicon.svg`) and updated `public/manifest.json`.
+- **Offline Indicators (`src/hooks/useOnlineStatus.ts`)**:
+  - Added reactive online/offline detection shown across the header, Home desk badge, Report wizard draft notice, and Speed Test widget.
+
+### Fixed & Improved
+- **Service Worker v2 (`public/sw.js`)**: Upgraded cache versioning (`vejagam-shell-v2`, `vejagam-assets-v2`), stale cache cleanup, SPA offline route fallback (`/index.html` then `/offline.html`), and strict cache bypass for speed-test probes (`no-store`, `X-Network-Diagnostic: 1`, `?probe=`).
+- **Grievance Wizard (`/report`)**: Strengthened step-by-step bilingual validation, GPS error handling, unknown affected count option, client-side image validation/compression, and step-aware draft recovery (`parseSavedReportDraft`, `getResumableDraftStep`).
+- **Network Diagnostics (`SpeedTestWidget.tsx`)**: Replaced random speed values with timed low-data same-origin fetch probes (~12 KB) and honestly display unmeasured upload speeds as unavailable (`null`).
+- **Admin Moderation (`/admin`)**: Enforced UI + handler role permissions, mandatory audit notes (`>= 8` chars), confirmation dialogs, keyboard activation (`role="button"`, `Enter`/`Space`), and clear demo-mode notices.
+- **Data Transparency & Localization**: Connected `HomePage`, `ImpactPage`, and `UpdatesPage` to live `getGrievanceStatistics()`, removed fabricated offsets (`+2`) and misleading SMS/citizen-verification claims, persisted language choice (`vejagam_language`), fixed missing Gujarati/English labels, fixed sitemap anchor IDs (`#infrastructure`, `#festivals`, `#projects`), added hash/route scroll handling in `Layout.tsx`, removed duplicate nested `<main>` landmarks, and improved contrast & `:focus-visible` styling.
 
 ---
 

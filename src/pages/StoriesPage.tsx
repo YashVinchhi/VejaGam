@@ -414,7 +414,7 @@ export const StoriesPage: React.FC = () => {
           </div>
 
           {/* Festival Calendar */}
-          <div className="bento-card p-6 border border-slate-200 bg-white">
+          <div id="festivals" className="bento-card p-6 border border-slate-200 bg-white">
             <div className="flex items-center gap-2 mb-4">
               <Calendar className="text-orange-700" size={20} />
               <h3 className="text-lg font-black text-slate-900">

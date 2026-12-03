@@ -65,7 +65,7 @@ export const VillagePage: React.FC = () => {
         </div>
       </header>
 
-      <main className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+      <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
         {/* ── 1. Demographics & Geography Baseline ── */}
         <section>
           <div className="flex items-center justify-between mb-4">
@@ -236,7 +236,7 @@ export const VillagePage: React.FC = () => {
         </div>
 
         {/* ── 4. Infrastructure Snapshot (Has vs Lacks) ── */}
-        <section>
+        <section id="infrastructure">
           <h2 className="text-xl sm:text-2xl font-black text-slate-900 mb-4 flex items-center gap-2">
             <Building2 size={22} className="text-orange-700" /> {t("village.infrastructure")}
           </h2>
@@ -327,7 +327,7 @@ export const VillagePage: React.FC = () => {
             to: "/stories",
           }}
         />
-      </main>
+      </div>
     </div>
   );
 };

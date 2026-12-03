@@ -666,7 +666,7 @@ export const AdminPage: React.FC = () => {
         </div>
       </header>
 
-      <main className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+      <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         {/* ── Main Two Column Workdesk ─────────────────────────────── */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Left Column: Problem Queue List (5 cols) */}
@@ -1690,7 +1690,7 @@ export const AdminPage: React.FC = () => {
             </div>
           )}
         </section>
-      </main>
+      </div>
 
       {/* Confirmation Dialog before status change */}
       <ConfirmDialog

@@ -91,7 +91,7 @@ export const AboutPage: React.FC = () => {
         </div>
       </section>
 
-      <main className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+      <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
         {/* Governance / Organization Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Who built this */}
@@ -507,7 +507,7 @@ export const AboutPage: React.FC = () => {
             to: "/help",
           }}
         />
-      </main>
+      </div>
     </div>
   );
 };

@@ -76,7 +76,7 @@ export const UpdatesPage: React.FC = () => {
         </div>
       </section>
 
-      <main className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+      <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         {/* ── Monthly Digest Card ── */}
         <section className="bento-card bg-gradient-to-r from-amber-50 to-orange-50 rounded-3xl p-6 sm:p-8 border border-amber-200 shadow-2xs">
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
@@ -202,7 +202,7 @@ export const UpdatesPage: React.FC = () => {
             to: "/stories",
           }}
         />
-      </main>
+      </div>
     </div>
   );
 };

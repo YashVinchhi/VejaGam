@@ -233,7 +233,7 @@ export const HelpPage: React.FC = () => {
 
         {/* ── 2. Capital Works Priority Projects Strip ── */}
         <section id="capital-projects" className="pt-4">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-2">
+          <div id="projects" className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-2">
             <div>
               <span className="text-xs uppercase tracking-wider font-extrabold text-orange-700">
                 {lang === "gu" ? "મૂડીગત વિકાસ કામો" : "Capital Projects"}

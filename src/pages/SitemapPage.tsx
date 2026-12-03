@@ -83,7 +83,7 @@ export const SitemapPage: React.FC = () => {
         </div>
       </div>
 
-      <main id="main-content" className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+      <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
           {sections.map((section, idx) => {
             const Icon = section.icon;
@@ -144,7 +144,7 @@ export const SitemapPage: React.FC = () => {
             to: "/",
           }}
         />
-      </main>
+      </div>
     </div>
   );
 };

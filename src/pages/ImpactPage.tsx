@@ -130,7 +130,7 @@ export const ImpactPage: React.FC = () => {
         </div>
       </section>
 
-      <main className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+      <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
         {/* ── 1. Live Problem Counts ── */}
         <section>
           <div className="flex items-center justify-between mb-4">
@@ -371,7 +371,7 @@ export const ImpactPage: React.FC = () => {
             to: "/help",
           }}
         />
-      </main>
+      </div>
     </div>
   );
 };
