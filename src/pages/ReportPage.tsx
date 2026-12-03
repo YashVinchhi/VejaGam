@@ -734,6 +734,10 @@ export function parseSavedReportDraft(
   }
 }
 
+/**
+ * Guides residents through filing a grievance, keeping evidence, location,
+ * impact, reporter details, and consent together across validation and draft recovery.
+ */
 export const ReportPage: React.FC = () => {
   const { t, i18n } = useTranslation();
   const lang = i18n.language as "gu" | "en";
