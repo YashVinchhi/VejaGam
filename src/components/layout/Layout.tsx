@@ -4,6 +4,7 @@ import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
 import { UX4GAccessibilityWidget } from "../shared/UX4GAccessibilityWidget";
 import { WelcomeModal } from "../shared/WelcomeModal";
+import { BackToTop } from "../shared/BackToTop";
 import { ToastProvider } from "../../context/ToastContext";
 
 export const Layout: React.FC = () => {
@@ -41,6 +42,7 @@ export const Layout: React.FC = () => {
           <Outlet />
         </main>
         <Footer />
+        <BackToTop />
         <UX4GAccessibilityWidget />
         <WelcomeModal />
       </div>
