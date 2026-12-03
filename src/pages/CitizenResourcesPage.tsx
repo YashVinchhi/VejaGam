@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import { BookOpenCheck, HelpCircle, PhoneCall, Landmark, BookA, Compass, ClipboardCheck, CalendarDays } from "lucide-react";
 import { Breadcrumb } from "../components/shared/Breadcrumb";
 import { NextStepBanner } from "../components/shared/NextStepBanner";
-import { WelfareSchemesSection } from "../components/citizen/WelfareSchemesSection";
 import { PanchayatGlossarySection } from "../components/citizen/PanchayatGlossarySection";
 import { PortalUsageGuideSection } from "../components/citizen/PortalUsageGuideSection";
 import { DocumentChecklistSection } from "../components/citizen/DocumentChecklistSection";
@@ -26,7 +25,7 @@ export const CitizenResourcesPage: React.FC = () => {
       icon: PhoneCall,
     },
     {
-      href: "#schemes",
+      href: "/resources/schemes",
       label: { gu: "સરકારી યોજનાઓ", en: "Welfare Schemes" },
       icon: Landmark,
     },
@@ -113,7 +112,6 @@ export const CitizenResourcesPage: React.FC = () => {
       </header>
 
       <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
-        <WelfareSchemesSection />
         <PanchayatGlossarySection />
         <PortalUsageGuideSection />
         <DocumentChecklistSection />

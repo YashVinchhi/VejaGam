@@ -68,7 +68,7 @@ export const SitemapPage: React.FC = () => {
       links: [
         { label: { gu: "વારંવાર પૂછાતા પ્રશ્નો (FAQ)", en: "Bilingual FAQ Section" }, path: "/resources/faq" },
         { label: { gu: "ચકાસાયેલ કટોકટી સંપર્ક ડિરેક્ટરી", en: "Verified Emergency Directory" }, path: "/resources/emergency" },
-        { label: { gu: "સરકારી કલ્યાણકારી યોજનાઓ", en: "Government Welfare Schemes" }, path: "/resources#schemes" },
+        { label: { gu: "સરકારી કલ્યાણકારી યોજનાઓ", en: "Government Welfare Schemes" }, path: "/resources/schemes" },
         { label: { gu: "પંચાયત શબ્દકોશ (Glossary)", en: "Panchayat Terminology Glossary" }, path: "/resources#glossary" },
         { label: { gu: "નાગરિક પોર્ટલ ઉપયોગ માર્ગદર્શિકા", en: "Citizen Portal Usage Guide" }, path: "/resources#portal-guide" },
         { label: { gu: "દસ્તાવેજ અને પ્રમાણપત્ર ચેકલિસ્ટ", en: "Certificate & Document Checklist" }, path: "/resources#documents" },

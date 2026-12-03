@@ -22,6 +22,7 @@ const SitemapPage = lazy(() => import("./pages/SitemapPage").then((m) => ({ defa
 const CitizenResourcesPage = lazy(() => import("./pages/CitizenResourcesPage").then((m) => ({ default: m.CitizenResourcesPage })));
 const FaqPage = lazy(() => import("./pages/FaqPage").then((m) => ({ default: m.FaqPage })));
 const EmergencyDirectoryPage = lazy(() => import("./pages/EmergencyDirectoryPage").then((m) => ({ default: m.EmergencyDirectoryPage })));
+const WelfareSchemesPage = lazy(() => import("./pages/WelfareSchemesPage").then((m) => ({ default: m.WelfareSchemesPage })));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage").then((m) => ({ default: m.NotFoundPage })));
 
 const PageLoadingFallback: React.FC = () => <PageLoadingSkeleton />;
@@ -48,6 +49,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
               <Route path="/resources" element={<CitizenResourcesPage />} />
               <Route path="/resources/faq" element={<FaqPage />} />
               <Route path="/resources/emergency" element={<EmergencyDirectoryPage />} />
+              <Route path="/resources/schemes" element={<WelfareSchemesPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Routes>
