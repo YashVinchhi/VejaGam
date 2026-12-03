@@ -130,8 +130,8 @@ vejagam/
 ### Installation
 Clone the repository and install dependencies:
 ```bash
-git clone http://192.168.1.64:8087/gitea/rural.git
-cd rural/vejagam
+git clone https://<your-gitea-host>/<org>/vejagam.git
+cd vejagam
 npm install
 ```
 
@@ -158,6 +158,30 @@ Assets will be compiled into the `dist/` directory.
 ### Preview Production Build
 ```bash
 npm run preview
+```
+
+---
+
+## 🚢 Deployment (Gitea Actions)
+
+Automated deployment is configured in [`.gitea/workflows/deploy.yaml`](.gitea/workflows/deploy.yaml) and runs on pushes to `main` / `master` or manual `workflow_dispatch` triggers. It installs dependencies with `npm ci`, runs `npm run build`, syncs files to the target host over SSH using `rsync`, and serves the built application on port `5173`.
+
+### Required Gitea Repository Secrets
+Configure these secrets under **Repository Settings → Actions → Secrets** (no credentials or host addresses are stored in the repository):
+
+| Secret | Required | Description |
+|---|---|---|
+| `SSH_HOST` | Yes | Target deployment server hostname or IP address. |
+| `SSH_USER` | Yes | SSH user on the deployment host (must have access to the deploy directory and Node.js). |
+| `SSH_PRIVATE_KEY` | Yes | Private key for a dedicated SSH deploy key (`ssh-keygen -t ed25519`), with its public key added to `~/.ssh/authorized_keys` on the host. |
+| `SSH_KNOWN_HOSTS` | Yes | Pinned host public key entry used for `StrictHostKeyChecking=yes` verification. |
+| `SSH_PORT` | No | SSH port on the target host (defaults to `22`). |
+| `DEPLOY_PATH` | No | Target directory on the host (defaults to `/home/<SSH_USER>/vejagam`). |
+
+### Capturing `SSH_KNOWN_HOSTS` Securely
+Run `ssh-keyscan` from a trusted network and verify the host key fingerprint against the server before saving the output to `SSH_KNOWN_HOSTS`:
+```bash
+ssh-keyscan -p <port> -H <ssh-host>
 ```
 
 ---

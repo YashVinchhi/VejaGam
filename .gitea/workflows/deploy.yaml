@@ -22,36 +22,78 @@ jobs:
           cache: 'npm'
 
       - name: Install Dependencies
-        run: npm install
+        run: npm ci
 
       - name: Build Production Assets
         run: npm run build
 
       - name: Deploy to Host Machine via SSH
         env:
-          SSH_HOST: "192.168.1.64"
-          SSH_USER: "gitea"
-          SSH_PASS: ${{ secrets.GITEA_PASSWORD || 'Ro0t1234' }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
         run: |
-          echo "Installing sshpass and rsync..."
-          sudo apt-get update -qq && sudo apt-get install -y -qq sshpass rsync
+          set -euo pipefail
 
-          echo "Synchronizing project files to /home/gitea/vejagam..."
-          sshpass -p "$SSH_PASS" ssh -o StrictHostKeyChecking=no ${SSH_USER}@${SSH_HOST} "mkdir -p /home/gitea/vejagam"
+          for var in SSH_HOST SSH_USER SSH_PRIVATE_KEY SSH_KNOWN_HOSTS; do
+            if [ -z "${!var:-}" ]; then
+              echo "Error: Required Gitea secret '${var}' is not configured." >&2
+              exit 1
+            fi
+          done
 
-          sshpass -p "$SSH_PASS" rsync -avz -e "ssh -o StrictHostKeyChecking=no" \
+          SSH_PORT="${SSH_PORT:-22}"
+          DEPLOY_PATH="${DEPLOY_PATH:-/home/${SSH_USER}/vejagam}"
+
+          if ! command -v rsync >/dev/null 2>&1; then
+            echo "Installing rsync..."
+            sudo apt-get update -qq && sudo apt-get install -y -qq rsync
+          fi
+
+          install -d -m 700 "$HOME/.ssh"
+          KEY_FILE="$HOME/.ssh/deploy_key"
+          KNOWN_HOSTS_FILE="$HOME/.ssh/known_hosts"
+          trap 'rm -f "$KEY_FILE" "$KNOWN_HOSTS_FILE"' EXIT
+
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$KEY_FILE"
+          chmod 600 "$KEY_FILE"
+
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > "$KNOWN_HOSTS_FILE"
+          chmod 600 "$KNOWN_HOSTS_FILE"
+
+          SSH_OPTS=(
+            -i "$KEY_FILE"
+            -p "$SSH_PORT"
+            -o StrictHostKeyChecking=yes
+            -o UserKnownHostsFile="$KNOWN_HOSTS_FILE"
+            -o IdentitiesOnly=yes
+            -o BatchMode=yes
+          )
+
+          RSYNC_SSH="ssh"
+          for opt in "${SSH_OPTS[@]}"; do
+            RSYNC_SSH+=" $(printf '%q' "$opt")"
+          done
+
+          echo "Synchronizing project files to ${DEPLOY_PATH}..."
+          ssh "${SSH_OPTS[@]}" "${SSH_USER}@${SSH_HOST}" "mkdir -p $(printf '%q' "$DEPLOY_PATH")"
+
+          rsync -avz -e "$RSYNC_SSH" \
             --delete \
             --exclude '.git' \
             --exclude 'node_modules' \
-            ./ ${SSH_USER}@${SSH_HOST}:/home/gitea/vejagam/
+            ./ "${SSH_USER}@${SSH_HOST}:${DEPLOY_PATH}/"
 
-          echo "Launching application on port 5173 on ${SSH_HOST}..."
-          sshpass -p "$SSH_PASS" ssh -o StrictHostKeyChecking=no ${SSH_USER}@${SSH_HOST} << 'EOF'
-            set -e
-            cd /home/gitea/vejagam
+          echo "Launching application on port 5173..."
+          ssh "${SSH_OPTS[@]}" "${SSH_USER}@${SSH_HOST}" "DEPLOY_PATH=$(printf '%q' "$DEPLOY_PATH") bash -s" << 'EOF'
+            set -euo pipefail
+            cd "$DEPLOY_PATH"
 
-            # Ensure production dependencies are available
-            npm install --silent
+            # Ensure dependencies are available
+            npm ci --silent
 
             # Terminate any previously running process on port 5173
             echo "Checking port 5173..."
@@ -65,9 +107,9 @@ jobs:
               pm2 save
             else
               echo "Starting with nohup in background..."
-              nohup npx vite preview --host 0.0.0.0 --port 5173 > /home/gitea/vejagam/app.log 2>&1 &
+              nohup npx vite preview --host 0.0.0.0 --port 5173 > "$DEPLOY_PATH/app.log" 2>&1 &
             fi
 
             sleep 3
-            echo "Deployment completed successfully! Accessible at http://192.168.1.64:5173"
+            echo "Deployment completed successfully on port 5173."
           EOF
