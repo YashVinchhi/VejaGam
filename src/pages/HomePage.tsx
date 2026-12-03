@@ -2,8 +2,6 @@ import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import {
-  Users,
-  Home,
   MapPin,
   AlertCircle,
   CheckCircle2,
@@ -12,23 +10,15 @@ import {
   Handshake,
   DoorOpen,
   ShieldCheck,
-  Banknote,
   ArrowRight,
   TrendingUp,
-  FileSpreadsheet,
   ChevronRight,
-  Sparkles,
-  Calendar,
-  Volume2,
-  Clock,
-  Check,
   CheckCheck,
 } from "lucide-react";
 import { villageStats, problems, projects, updates, beforeAfterItems } from "../data";
 import type { Project } from "../types";
 import { ProjectCard } from "../components/shared/ProjectCard";
 import { ProjectPackModal } from "../components/shared/ProjectPackModal";
-import { SpeedTestWidget } from "../components/shared/SpeedTestWidget";
 import { TextToSpeechButton } from "../components/shared/TextToSpeechButton";
 import { PageHelpButton } from "../components/shared/PageHelpButton";
 

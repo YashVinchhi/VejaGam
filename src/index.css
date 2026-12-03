@@ -21,6 +21,18 @@
   --color-emerald-deep: #047857; /* 4.7:1 on white */
   --color-emerald-accent: #065f46; /* 6.8:1 on white */
 
+  /* Primary palette tokens used across modals and moderation views */
+  --color-primary-50: #f0fdf4;
+  --color-primary-100: #dcfce7;
+  --color-primary-200: #bbf7d0;
+  --color-primary-300: #86efac;
+  --color-primary-400: #4ade80;
+  --color-primary-500: #22c55e;
+  --color-primary-600: #16a34a;
+  --color-primary-700: #166534;
+  --color-primary-800: #14532d;
+  --color-primary-900: #052e16;
+
   /* Warm, Trustworthy Rural Gujarat Surface Palette */
   --color-surface-bg: #fafaf8;
   --color-surface-card: #ffffff;
@@ -203,6 +215,42 @@
   background: #133a69;
 }
 
+/* Legacy / compatibility button classes used by SpeedTestWidget & AccessibilityWidget */
+.btn-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  font-weight: 700;
+  border-radius: 9999px;
+  transition: all var(--motion-duration-fast, 150ms) var(--motion-easing);
+  cursor: pointer;
+  user-select: none;
+}
+
+.btn-saffron-glow {
+  background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(234, 88, 12, 0.35);
+}
+
+.btn-saffron-glow:hover {
+  background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+  box-shadow: 0 6px 20px rgba(234, 88, 12, 0.45);
+}
+
+.btn-navy-glow {
+  background: linear-gradient(135deg, #0f1e38 0%, #0a1528 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(10, 21, 40, 0.35);
+}
+
+.btn-navy-glow:hover {
+  background: linear-gradient(135deg, #14284b 0%, #0a1528 100%);
+  box-shadow: 0 6px 20px rgba(10, 21, 40, 0.45);
+}
+
 /* ─────────────────────────────────────────────────────────────
    Cards & Surfaces
    ───────────────────────────────────────────────────────────── */
@@ -265,7 +313,8 @@
   }
 }
 
-.animate-toast-spring {
+.animate-toast-spring,
+.animate-toast-in {
   animation: toast-spring 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 

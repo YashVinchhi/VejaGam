@@ -10,8 +10,17 @@ interface ProjectPackModalProps {
 }
 
 export const ProjectPackModal: React.FC<ProjectPackModalProps> = ({ project, onClose }) => {
-  const { t, i18n } = useTranslation();
+  const { i18n } = useTranslation();
   const lang = i18n.language === "gu" ? "gu" : "en";
+
+  React.useEffect(() => {
+    if (!project) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [project, onClose]);
 
   if (!project) return null;
 
@@ -20,14 +29,6 @@ export const ProjectPackModal: React.FC<ProjectPackModalProps> = ({ project, onC
   const handlePrint = () => {
     window.print();
   };
-
-  React.useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [onClose]);
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
