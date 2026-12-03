@@ -1,11 +1,12 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { BookOpenCheck, HelpCircle, PhoneCall, Landmark } from "lucide-react";
+import { BookOpenCheck, HelpCircle, PhoneCall, Landmark, BookA } from "lucide-react";
 import { Breadcrumb } from "../components/shared/Breadcrumb";
 import { NextStepBanner } from "../components/shared/NextStepBanner";
 import { FaqSection } from "../components/citizen/FaqSection";
 import { EmergencyDirectorySection } from "../components/citizen/EmergencyDirectorySection";
 import { WelfareSchemesSection } from "../components/citizen/WelfareSchemesSection";
+import { PanchayatGlossarySection } from "../components/citizen/PanchayatGlossarySection";
 
 export const CitizenResourcesPage: React.FC = () => {
   const { i18n } = useTranslation();
@@ -26,6 +27,11 @@ export const CitizenResourcesPage: React.FC = () => {
       href: "#schemes",
       label: { gu: "સરકારી યોજનાઓ", en: "Welfare Schemes" },
       icon: Landmark,
+    },
+    {
+      href: "#glossary",
+      label: { gu: "પંચાયત શબ્દકોશ", en: "Glossary" },
+      icon: BookA,
     },
   ];
 
@@ -81,6 +87,7 @@ export const CitizenResourcesPage: React.FC = () => {
         <FaqSection />
         <EmergencyDirectorySection />
         <WelfareSchemesSection />
+        <PanchayatGlossarySection />
 
         <NextStepBanner
           title={
