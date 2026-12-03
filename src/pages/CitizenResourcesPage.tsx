@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import { BookOpenCheck, HelpCircle, PhoneCall, Landmark, BookA, Compass, ClipboardCheck, CalendarDays } from "lucide-react";
 import { Breadcrumb } from "../components/shared/Breadcrumb";
 import { NextStepBanner } from "../components/shared/NextStepBanner";
-import { PanchayatGlossarySection } from "../components/citizen/PanchayatGlossarySection";
 import { PortalUsageGuideSection } from "../components/citizen/PortalUsageGuideSection";
 import { DocumentChecklistSection } from "../components/citizen/DocumentChecklistSection";
 import { GramSabhaCalendarSection } from "../components/citizen/GramSabhaCalendarSection";
@@ -30,7 +29,7 @@ export const CitizenResourcesPage: React.FC = () => {
       icon: Landmark,
     },
     {
-      href: "#glossary",
+      href: "/resources/glossary",
       label: { gu: "પંચાયત શબ્દકોશ", en: "Glossary" },
       icon: BookA,
     },
@@ -112,7 +111,6 @@ export const CitizenResourcesPage: React.FC = () => {
       </header>
 
       <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
-        <PanchayatGlossarySection />
         <PortalUsageGuideSection />
         <DocumentChecklistSection />
         <GramSabhaCalendarSection />

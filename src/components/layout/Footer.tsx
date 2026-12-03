@@ -158,7 +158,7 @@ export const Footer: React.FC = () => {
                 </Link>
               </li>
               <li>
-                <Link to="/resources#glossary" className="hover:text-white transition hover:underline">
+                <Link to="/resources/glossary" className="hover:text-white transition hover:underline">
                   {lang === "gu" ? "પંચાયત શબ્દકોશ" : "Panchayat Glossary"}
                 </Link>
               </li>
