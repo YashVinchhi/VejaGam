@@ -2,6 +2,27 @@
   "name": "vejagam",
   "private": true,
   "version": "0.0.0",
+  "description": "Gujarati-first bilingual citizen governance, grievance redressal, and transparency portal prototype for Vejagam Gram Panchayat (Rajkot Taluka, Gujarat).",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/YashVinchhi/VejaGam.git"
+  },
+  "keywords": [
+    "vejagam",
+    "gram-panchayat",
+    "civic-tech",
+    "gujarati",
+    "bilingual",
+    "grievance-redressal",
+    "gigw",
+    "ux4g",
+    "offline-first",
+    "react",
+    "typescript",
+    "vite",
+    "tailwindcss"
+  ],
   "type": "module",
   "scripts": {
     "dev": "vite",
