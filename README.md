@@ -83,6 +83,7 @@ Dedicated bilingual citizen reference center (`src/pages/CitizenResourcesPage.ts
 | `/resources/glossary` | `PanchayatGlossaryPage` | Dedicated Panchayat terminology glossary |
 | `/resources/portal-guide` | `PortalUsageGuidePage` | Dedicated step-by-step portal usage guide |
 | `/resources/documents` | `DocumentChecklistPage` | Dedicated certificate & document checklists |
+| `/resources/gram-sabha` | `GramSabhaCalendarPage` | Dedicated Gram Sabha schedule & agenda calendar |
 | `/help` | `HelpPage` | Volunteer signup & CSR partnership intake |
 | `/stories` | `StoriesPage` | Village elder spotlights & cultural calendar |
 | `/impact` | `ImpactPage` | Public resolution ledger, departmental timelines & CSV export |
@@ -123,7 +124,7 @@ vejagam/
 │   ├── hooks/
 │   │   └── useOnlineStatus.ts     # Reactive browser online/offline hook
 │   ├── i18n/                      # i18next config + complete gu.ts and en.ts dictionaries
-│   ├── pages/                     # 19 lazy-loaded route pages + NotFoundPage
+│   ├── pages/                     # 20 lazy-loaded route pages + NotFoundPage
 │   └── types/index.ts             # Shared TypeScript interfaces
 ├── tests/
 │   ├── citizenResources.test.mjs  # Tests for bilingual citizen resource datasets
