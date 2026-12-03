@@ -15,7 +15,8 @@ import {
   ChevronRight,
   CheckCheck,
 } from "lucide-react";
-import { villageStats, problems, projects, updates, beforeAfterItems } from "../data";
+import { villageStats, projects, updates, beforeAfterItems } from "../data";
+import { getGrievances } from "../data/grievanceService";
 import type { Project } from "../types";
 import { ProjectCard } from "../components/shared/ProjectCard";
 import { ProjectPackModal } from "../components/shared/ProjectPackModal";
@@ -27,9 +28,10 @@ export const HomePage: React.FC = () => {
   const lang = i18n.language as "gu" | "en";
 
   const [activePackProject, setActivePackProject] = useState<Project | null>(null);
+  const grievances = getGrievances();
 
   // Derive counts
-  const progressCounts = problems.reduce(
+  const progressCounts = grievances.reduce(
     (acc, p) => {
       if (p.status === "reported") acc.reported++;
       else if (p.status === "filed") acc.filed++;

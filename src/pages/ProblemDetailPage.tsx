@@ -22,7 +22,7 @@ import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
 import markerIcon from "leaflet/dist/images/marker-icon.png";
 import markerShadow from "leaflet/dist/images/marker-shadow.png";
 
-import { problems } from "../data";
+import { endorseGrievance, getGrievanceById } from "../data/grievanceService";
 import { StatusBadge } from "../components/shared/StatusBadge";
 import { SwagatModal } from "../components/shared/SwagatModal";
 import { Breadcrumb } from "../components/shared/Breadcrumb";
@@ -55,7 +55,7 @@ export const ProblemDetailPage: React.FC = () => {
   const [copied, setCopied] = useState(false);
   const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
 
-  const problem = problems.find((p) => p.id === id);
+  const problem = getGrievanceById(id);
 
   if (!problem) {
     return (
@@ -158,7 +158,8 @@ export const ProblemDetailPage: React.FC = () => {
     e.preventDefault();
     if (!phoneInput.trim() || !consentChecked) return;
 
-    setMeTooCountLocal(currentCount + 1);
+    const updated = endorseGrievance(problem.id);
+    setMeTooCountLocal(updated ? updated.meTooCount : currentCount + 1);
     setMeTooActive(true);
     setShowMeTooDialog(false);
     showToast(

@@ -24,8 +24,8 @@ import {
   Share2,
   Clock,
 } from "lucide-react";
-import type { ProblemCategory, Problem } from "../types";
-import { problems as defaultProblems } from "../data";
+import type { ProblemCategory } from "../types";
+import { createGrievance } from "../data/grievanceService";
 import { useToast } from "../context/ToastContext";
 import { Breadcrumb } from "../components/shared/Breadcrumb";
 import { FieldHelp } from "../components/shared/FieldHelp";
@@ -348,47 +348,22 @@ export const ReportPage: React.FC = () => {
     const generatedId = "VEJ-" + Math.floor(1000 + Math.random() * 9000);
     setSubmittedCaseId(generatedId);
 
-    const newProblem: Problem = {
-      id: "p" + (defaultProblems.length + 1) + "-" + Date.now().toString().slice(-4),
+    createGrievance({
       title: {
         gu: `નાગરિક રજૂઆત: ${t(`report.categories.${selectedCategory || "other"}`)} (${locationText || "વેજાગામ"})`,
         en: `Citizen Filing: ${t(`report.categories.${selectedCategory || "other"}`)} (${locationText || "Vejagam"})`,
       },
       category: (selectedCategory as ProblemCategory) || "other",
-      type: "advocacy",
       description: {
         gu: description || "નાગરિક દ્વારા નોંધાયેલ રજૂઆત.",
         en: description || "Recorded citizen grievance without extended text.",
       },
       location: coords || { lat: 22.27, lng: 70.82 },
-      affectedHouseholds: 10,
-      affectedPeople: 40,
-      status: "reported",
-      authority: "વેજાગામ ગ્રામ પંચાયત / તલાટી કચેરી",
-      createdDate: new Date().toISOString().split("T")[0],
-      meTooCount: 1,
-      whatNeeded: {
-        gu: "સરકારી મોડરેશન અને સ્થળ તપાસ",
-        en: "Official moderation & on-ground inspection",
-      },
       evidencePhotos: photoPreview ? [photoPreview] : [],
-      officialTrail: [
-        {
-          authority: "વેજાગામ નાગરિક પોર્ટલ",
-          action: "સમસ્યા ઓનલાઇન નોંધાઈ",
-          date: new Date().toISOString().split("T")[0],
-          note: {
-            gu: "નાગરિક દ્વારા સત્તાવાર ડિજિટલ પોર્ટલ મારફતે સબમિશન થયેલ છે.",
-            en: "Digital submission recorded via official citizen portal.",
-          },
-        },
-      ],
-    };
+    });
 
-    // Save locally
+    // Clear saved draft after submission
     try {
-      const existing = JSON.parse(localStorage.getItem("vejagam_custom_problems") || "[]");
-      localStorage.setItem("vejagam_custom_problems", JSON.stringify([newProblem, ...existing]));
       localStorage.removeItem("vejagam_report_draft");
     } catch {}
 

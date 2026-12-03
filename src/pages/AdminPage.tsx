@@ -8,7 +8,11 @@ import {
   Check,
   History,
 } from "lucide-react";
-import { problems as initialProblems, auditLogs as initialLogs } from "../data";
+import {
+  getAuditLogs,
+  getGrievances,
+  updateGrievanceStatus,
+} from "../data/grievanceService";
 import type { Problem, BadgeLevel, AuditLogEntry } from "../types";
 import { StatusBadge } from "../components/shared/StatusBadge";
 import { useToast } from "../context/ToastContext";
@@ -21,31 +25,10 @@ export const AdminPage: React.FC = () => {
   const { showToast } = useToast();
 
   const [currentRole, setCurrentRole] = useState<UserRole>("moderator");
-  const [problemList, setProblemList] = useState<Problem[]>(() => {
-    const local = localStorage.getItem("vejagam_admin_problems");
-    if (local) {
-      try {
-        return JSON.parse(local);
-      } catch {
-        return initialProblems;
-      }
-    }
-    return initialProblems;
-  });
+  const [problemList, setProblemList] = useState<Problem[]>(() => getGrievances());
+  const [logs, setLogs] = useState<AuditLogEntry[]>(() => getAuditLogs());
 
-  const [logs, setLogs] = useState<AuditLogEntry[]>(() => {
-    const local = localStorage.getItem("vejagam_admin_logs");
-    if (local) {
-      try {
-        return JSON.parse(local);
-      } catch {
-        return initialLogs;
-      }
-    }
-    return initialLogs;
-  });
-
-  const [selectedProblem, setSelectedProblem] = useState<Problem | null>(problemList[0]);
+  const [selectedProblem, setSelectedProblem] = useState<Problem | null>(problemList[0] ?? null);
   const [newStatus, setNewStatus] = useState<BadgeLevel>(problemList[0]?.status || "reported");
   const [auditNote, setAuditNote] = useState("");
   const [saveSuccess, setSaveSuccess] = useState(false);
@@ -70,29 +53,18 @@ export const AdminPage: React.FC = () => {
       superAdmin: "સિસ્ટમ સુપર એડમિન",
     };
 
-    const newLog: AuditLogEntry = {
-      id: "aud-" + Date.now(),
+    const result = updateGrievanceStatus({
       problemId: selectedProblem.id,
-      problemTitle: selectedProblem.title[lang],
-      timestamp: new Date().toISOString().replace("T", " ").substring(0, 16),
+      status: newStatus,
       actor: actorNames[currentRole],
       role: currentRole.toUpperCase(),
-      action: `Status: ${selectedProblem.status.toUpperCase()} → ${newStatus.toUpperCase()}`,
-      note: auditNote.trim(),
-    };
+      note: auditNote,
+      lang,
+    });
 
-    const updatedProblems = problemList.map((p) =>
-      p.id === selectedProblem.id ? { ...p, status: newStatus } : p
-    );
-
-    const updatedLogs = [newLog, ...logs];
-
-    setProblemList(updatedProblems);
-    setLogs(updatedLogs);
-    setSelectedProblem({ ...selectedProblem, status: newStatus });
-
-    localStorage.setItem("vejagam_admin_problems", JSON.stringify(updatedProblems));
-    localStorage.setItem("vejagam_admin_logs", JSON.stringify(updatedLogs));
+    setProblemList(result.problems);
+    setLogs(result.logs);
+    setSelectedProblem(result.updatedProblem ?? { ...selectedProblem, status: newStatus });
 
     setSaveSuccess(true);
     showToast(

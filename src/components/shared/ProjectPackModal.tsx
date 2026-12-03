@@ -2,7 +2,7 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { X, Printer, Download, Building, Calendar, Users, Shield } from "lucide-react";
 import type { Project } from "../../types";
-import { problems } from "../../data";
+import { getGrievanceById } from "../../data/grievanceService";
 
 interface ProjectPackModalProps {
   project: Project | null;
@@ -24,7 +24,7 @@ export const ProjectPackModal: React.FC<ProjectPackModalProps> = ({ project, onC
 
   if (!project) return null;
 
-  const problem = problems.find((p) => p.id === project.problemId);
+  const problem = getGrievanceById(project.problemId);
 
   const handlePrint = () => {
     window.print();

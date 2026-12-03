@@ -4,7 +4,8 @@ import {
   Printer,
   FileSpreadsheet,
 } from "lucide-react";
-import { problems, ledgerItems, beforeAfterItems } from "../data";
+import { ledgerItems, beforeAfterItems } from "../data";
+import { getGrievances } from "../data/grievanceService";
 import { Breadcrumb } from "../components/shared/Breadcrumb";
 import { NextStepBanner } from "../components/shared/NextStepBanner";
 import { useToast } from "../context/ToastContext";
@@ -13,6 +14,7 @@ export const ImpactPage: React.FC = () => {
   const { t, i18n } = useTranslation();
   const lang = i18n.language as "gu" | "en";
   const { showToast } = useToast();
+  const problems = getGrievances();
 
   // Status Counts
   const counts = problems.reduce(

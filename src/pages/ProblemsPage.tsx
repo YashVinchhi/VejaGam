@@ -22,7 +22,7 @@ import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
 import markerIcon from "leaflet/dist/images/marker-icon.png";
 import markerShadow from "leaflet/dist/images/marker-shadow.png";
 
-import { problems } from "../data";
+import { getGrievances } from "../data/grievanceService";
 import type { ProblemCategory, BadgeLevel } from "../types";
 import { StatusBadge } from "../components/shared/StatusBadge";
 import { Breadcrumb } from "../components/shared/Breadcrumb";
@@ -74,6 +74,7 @@ export const ProblemsPage: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<BadgeLevel | "all">("all");
   const [sortBy, setSortBy] = useState<SortOption>("mostEndorsed");
   const [searchQuery, setSearchQuery] = useState("");
+  const problems = getGrievances();
 
   const handleViewChange = (newView: ViewMode) => {
     setView(newView);
