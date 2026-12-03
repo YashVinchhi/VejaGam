@@ -1,9 +1,10 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { BookOpenCheck, HelpCircle } from "lucide-react";
+import { BookOpenCheck, HelpCircle, PhoneCall } from "lucide-react";
 import { Breadcrumb } from "../components/shared/Breadcrumb";
 import { NextStepBanner } from "../components/shared/NextStepBanner";
 import { FaqSection } from "../components/citizen/FaqSection";
+import { EmergencyDirectorySection } from "../components/citizen/EmergencyDirectorySection";
 
 export const CitizenResourcesPage: React.FC = () => {
   const { i18n } = useTranslation();
@@ -14,6 +15,11 @@ export const CitizenResourcesPage: React.FC = () => {
       href: "#faq",
       label: { gu: "વારંવાર પૂછાતા પ્રશ્નો (FAQ)", en: "Bilingual FAQ" },
       icon: HelpCircle,
+    },
+    {
+      href: "#emergency",
+      label: { gu: "કટોકટી સંપર્ક ડિરેક્ટરી", en: "Emergency Directory" },
+      icon: PhoneCall,
     },
   ];
 
@@ -67,6 +73,7 @@ export const CitizenResourcesPage: React.FC = () => {
 
       <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
         <FaqSection />
+        <EmergencyDirectorySection />
 
         <NextStepBanner
           title={
