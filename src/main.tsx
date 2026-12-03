@@ -20,6 +20,7 @@ const UpdatesPage = lazy(() => import("./pages/UpdatesPage").then((m) => ({ defa
 const AdminPage = lazy(() => import("./pages/AdminPage").then((m) => ({ default: m.AdminPage })));
 const SitemapPage = lazy(() => import("./pages/SitemapPage").then((m) => ({ default: m.SitemapPage })));
 const CitizenResourcesPage = lazy(() => import("./pages/CitizenResourcesPage").then((m) => ({ default: m.CitizenResourcesPage })));
+const FaqPage = lazy(() => import("./pages/FaqPage").then((m) => ({ default: m.FaqPage })));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage").then((m) => ({ default: m.NotFoundPage })));
 
 const PageLoadingFallback: React.FC = () => <PageLoadingSkeleton />;
@@ -44,6 +45,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
               <Route path="/admin" element={<AdminPage />} />
               <Route path="/sitemap" element={<SitemapPage />} />
               <Route path="/resources" element={<CitizenResourcesPage />} />
+              <Route path="/resources/faq" element={<FaqPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Routes>

@@ -66,7 +66,7 @@ export const SitemapPage: React.FC = () => {
       title: { gu: "નાગરિક સહાય અને માર્ગદર્શિકા", en: "Citizen Help Hub & Guides" },
       icon: BookOpenCheck,
       links: [
-        { label: { gu: "વારંવાર પૂછાતા પ્રશ્નો (FAQ)", en: "Bilingual FAQ Section" }, path: "/resources#faq" },
+        { label: { gu: "વારંવાર પૂછાતા પ્રશ્નો (FAQ)", en: "Bilingual FAQ Section" }, path: "/resources/faq" },
         { label: { gu: "ચકાસાયેલ કટોકટી સંપર્ક ડિરેક્ટરી", en: "Verified Emergency Directory" }, path: "/resources#emergency" },
         { label: { gu: "સરકારી કલ્યાણકારી યોજનાઓ", en: "Government Welfare Schemes" }, path: "/resources#schemes" },
         { label: { gu: "પંચાયત શબ્દકોશ (Glossary)", en: "Panchayat Terminology Glossary" }, path: "/resources#glossary" },

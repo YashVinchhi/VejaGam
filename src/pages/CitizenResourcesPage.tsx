@@ -1,9 +1,9 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { BookOpenCheck, HelpCircle, PhoneCall, Landmark, BookA, Compass, ClipboardCheck, CalendarDays } from "lucide-react";
 import { Breadcrumb } from "../components/shared/Breadcrumb";
 import { NextStepBanner } from "../components/shared/NextStepBanner";
-import { FaqSection } from "../components/citizen/FaqSection";
 import { EmergencyDirectorySection } from "../components/citizen/EmergencyDirectorySection";
 import { WelfareSchemesSection } from "../components/citizen/WelfareSchemesSection";
 import { PanchayatGlossarySection } from "../components/citizen/PanchayatGlossarySection";
@@ -17,7 +17,7 @@ export const CitizenResourcesPage: React.FC = () => {
 
   const quickNavLinks = [
     {
-      href: "#faq",
+      href: "/resources/faq",
       label: { gu: "વારંવાર પૂછાતા પ્રશ્નો (FAQ)", en: "Bilingual FAQ" },
       icon: HelpCircle,
     },
@@ -86,6 +86,18 @@ export const CitizenResourcesPage: React.FC = () => {
           >
             {quickNavLinks.map((item) => {
               const Icon = item.icon;
+              if (item.href.startsWith("/")) {
+                return (
+                  <Link
+                    key={item.href}
+                    to={item.href}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-amber-400 hover:text-slate-950 text-xs font-bold text-white border border-white/15 transition min-h-11"
+                  >
+                    <Icon size={14} aria-hidden="true" />
+                    <span>{item.label[lang]}</span>
+                  </Link>
+                );
+              }
               return (
                 <a
                   key={item.href}
@@ -102,7 +114,6 @@ export const CitizenResourcesPage: React.FC = () => {
       </header>
 
       <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
-        <FaqSection />
         <EmergencyDirectorySection />
         <WelfareSchemesSection />
         <PanchayatGlossarySection />
