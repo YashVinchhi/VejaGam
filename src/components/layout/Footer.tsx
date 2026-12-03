@@ -173,7 +173,7 @@ export const Footer: React.FC = () => {
                 </Link>
               </li>
               <li>
-                <Link to="/resources#gram-sabha" className="hover:text-white transition hover:underline">
+                <Link to="/resources/gram-sabha" className="hover:text-white transition hover:underline">
                   {lang === "gu" ? "ગ્રામ સભા કેલેન્ડર" : "Gram Sabha Calendar"}
                 </Link>
               </li>

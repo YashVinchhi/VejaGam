@@ -72,7 +72,7 @@ export const SitemapPage: React.FC = () => {
         { label: { gu: "પંચાયત શબ્દકોશ (Glossary)", en: "Panchayat Terminology Glossary" }, path: "/resources/glossary" },
         { label: { gu: "નાગરિક પોર્ટલ ઉપયોગ માર્ગદર્શિકા", en: "Citizen Portal Usage Guide" }, path: "/resources/portal-guide" },
         { label: { gu: "દસ્તાવેજ અને પ્રમાણપત્ર ચેકલિસ્ટ", en: "Certificate & Document Checklist" }, path: "/resources/documents" },
-        { label: { gu: "ગ્રામ સભા અને નાગરિક કેલેન્ડર", en: "Gram Sabha & Civic Calendar" }, path: "/resources#gram-sabha" },
+        { label: { gu: "ગ્રામ સભા અને નાગરિક કેલેન્ડર", en: "Gram Sabha & Civic Calendar" }, path: "/resources/gram-sabha" },
       ],
     },
   ];
