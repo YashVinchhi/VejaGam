@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import { BookOpenCheck, HelpCircle, PhoneCall, Landmark, BookA, Compass, ClipboardCheck, CalendarDays } from "lucide-react";
 import { Breadcrumb } from "../components/shared/Breadcrumb";
 import { NextStepBanner } from "../components/shared/NextStepBanner";
-import { DocumentChecklistSection } from "../components/citizen/DocumentChecklistSection";
 import { GramSabhaCalendarSection } from "../components/citizen/GramSabhaCalendarSection";
 
 export const CitizenResourcesPage: React.FC = () => {
@@ -38,7 +37,7 @@ export const CitizenResourcesPage: React.FC = () => {
       icon: Compass,
     },
     {
-      href: "#documents",
+      href: "/resources/documents",
       label: { gu: "દસ્તાવેજ ચેકલિસ્ટ", en: "Document Checklist" },
       icon: ClipboardCheck,
     },
@@ -110,7 +109,6 @@ export const CitizenResourcesPage: React.FC = () => {
       </header>
 
       <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
-        <DocumentChecklistSection />
         <GramSabhaCalendarSection />
 
         <NextStepBanner

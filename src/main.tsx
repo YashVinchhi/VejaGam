@@ -25,6 +25,7 @@ const EmergencyDirectoryPage = lazy(() => import("./pages/EmergencyDirectoryPage
 const WelfareSchemesPage = lazy(() => import("./pages/WelfareSchemesPage").then((m) => ({ default: m.WelfareSchemesPage })));
 const PanchayatGlossaryPage = lazy(() => import("./pages/PanchayatGlossaryPage").then((m) => ({ default: m.PanchayatGlossaryPage })));
 const PortalUsageGuidePage = lazy(() => import("./pages/PortalUsageGuidePage").then((m) => ({ default: m.PortalUsageGuidePage })));
+const DocumentChecklistPage = lazy(() => import("./pages/DocumentChecklistPage").then((m) => ({ default: m.DocumentChecklistPage })));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage").then((m) => ({ default: m.NotFoundPage })));
 
 const PageLoadingFallback: React.FC = () => <PageLoadingSkeleton />;
@@ -54,6 +55,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
               <Route path="/resources/schemes" element={<WelfareSchemesPage />} />
               <Route path="/resources/glossary" element={<PanchayatGlossaryPage />} />
               <Route path="/resources/portal-guide" element={<PortalUsageGuidePage />} />
+              <Route path="/resources/documents" element={<DocumentChecklistPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Routes>
