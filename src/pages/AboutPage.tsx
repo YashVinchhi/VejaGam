@@ -10,8 +10,11 @@ import {
   BookOpen,
 } from "lucide-react";
 import { Breadcrumb } from "../components/shared/Breadcrumb";
+import { FormFieldError } from "../components/shared/FormFieldError";
 import { NextStepBanner } from "../components/shared/NextStepBanner";
+import { registerCorrectionRequest } from "../data/requestService";
 import { useToast } from "../context/ToastContext";
+import type { CorrectionRequest } from "../types";
 
 export const AboutPage: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -23,12 +26,43 @@ export const AboutPage: React.FC = () => {
   const [pageUrl, setPageUrl] = useState("");
   const [description, setDescription] = useState("");
   const [contactInfo, setContactInfo] = useState("");
-  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [submittedCorrection, setSubmittedCorrection] =
+    useState<CorrectionRequest | null>(null);
+  const [correctionError, setCorrectionError] = useState<string | null>(null);
+  const [correctionSuggestion, setCorrectionSuggestion] = useState<string | null>(
+    null
+  );
+
+  const clearCorrectionError = () => {
+    if (correctionError) setCorrectionError(null);
+    if (correctionSuggestion) setCorrectionSuggestion(null);
+  };
 
   const handleSubmitCorrection = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!description.trim()) return;
-    setIsSubmitted(true);
+    setCorrectionError(null);
+    setCorrectionSuggestion(null);
+
+    const result = registerCorrectionRequest({
+      topic: correctionTopic,
+      pageUrl,
+      description,
+      contactInfo,
+    });
+
+    if (!result.ok || !result.record) {
+      const msg =
+        result.error?.[lang] ??
+        (lang === "gu"
+          ? "સુધારા વિનંતી સબમિટ થઈ શકી નથી."
+          : "Could not submit correction request.");
+      setCorrectionError(msg);
+      setCorrectionSuggestion(result.suggestion?.[lang] ?? null);
+      showToast(msg, result.status === "duplicate" ? "warning" : "error");
+      return;
+    }
+
+    setSubmittedCorrection(result.record);
     showToast(
       lang === "gu"
         ? "માહિતી સુધારા વિનંતી સફળતાપૂર્વક મોકલાઈ છે!"
@@ -113,31 +147,47 @@ export const AboutPage: React.FC = () => {
             {t("about.correctionsDesc")}
           </p>
 
-          {isSubmitted ? (
+          {submittedCorrection ? (
             <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-6 text-center animate-toast-spring">
               <CheckCircle2 className="text-emerald-700 mx-auto mb-2" size={32} />
               <h3 className="text-base font-black text-emerald-950 mb-1">
                 {lang === "gu" ? "સુધારાની વિનંતી સફળતાપૂર્વક મોકલાઈ છે" : "Correction Request Submitted Successfully"}
               </h3>
-              <p className="text-xs text-emerald-800 max-w-md mx-auto mb-4">
+              <p className="text-xs text-emerald-800 max-w-md mx-auto mb-3">
                 {lang === "gu"
                   ? "અમારી મોડરેશન ટીમ ૨૪ કલાકમાં આ વિગતની ચકાસણી કરીને જરૂરી સુધારો કરશે."
                   : "Thank you. Our moderation team will verify the information against source documents within 24 hours."}
               </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setIsSubmitted(false);
-                  setDescription("");
-                  setCorrectionTopic("");
-                }}
-                className="btn-secondary text-xs px-4 py-1.5"
-              >
-                {lang === "gu" ? "બીજી વિનંતી મોકલો" : "Submit another request"}
-              </button>
+              <div className="text-[11px] font-mono font-bold text-emerald-900 bg-white/80 inline-block px-3 py-1 rounded-full border border-emerald-200 mb-4">
+                {lang === "gu" ? "સંદર્ભ નંબર:" : "Reference ID:"} {submittedCorrection.id}
+              </div>
+              <div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSubmittedCorrection(null);
+                    setDescription("");
+                    setCorrectionTopic("");
+                    setPageUrl("");
+                    setContactInfo("");
+                    setCorrectionError(null);
+                    setCorrectionSuggestion(null);
+                  }}
+                  className="btn-secondary text-xs px-4 py-1.5"
+                >
+                  {lang === "gu" ? "બીજી વિનંતી મોકલો" : "Submit another request"}
+                </button>
+              </div>
             </div>
           ) : (
-            <form onSubmit={handleSubmitCorrection} className="space-y-4">
+            <form onSubmit={handleSubmitCorrection} noValidate className="space-y-4">
+              {correctionError && (
+                <FormFieldError
+                  error={correctionError}
+                  suggestion={correctionSuggestion}
+                />
+              )}
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label htmlFor="corr-topic" className="block text-xs font-bold text-slate-700 uppercase mb-1">
@@ -148,7 +198,10 @@ export const AboutPage: React.FC = () => {
                     type="text"
                     required
                     value={correctionTopic}
-                    onChange={(e) => setCorrectionTopic(e.target.value)}
+                    onChange={(e) => {
+                      setCorrectionTopic(e.target.value);
+                      clearCorrectionError();
+                    }}
                     placeholder={lang === "gu" ? "દા.ત. વસ્તી આંકડા, પાણીની સમસ્યા" : "e.g. Census figure, water case"}
                     className="w-full px-3.5 py-2.5 text-xs sm:text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-orange-600 focus:outline-none bg-white font-medium"
                   />
@@ -161,7 +214,10 @@ export const AboutPage: React.FC = () => {
                     id="corr-url"
                     type="text"
                     value={pageUrl}
-                    onChange={(e) => setPageUrl(e.target.value)}
+                    onChange={(e) => {
+                      setPageUrl(e.target.value);
+                      clearCorrectionError();
+                    }}
                     placeholder="/village અથવા /problems/p1"
                     className="w-full px-3.5 py-2.5 text-xs sm:text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-orange-600 focus:outline-none bg-white font-medium"
                   />
@@ -177,7 +233,10 @@ export const AboutPage: React.FC = () => {
                   rows={3}
                   required
                   value={description}
-                  onChange={(e) => setDescription(e.target.value)}
+                  onChange={(e) => {
+                    setDescription(e.target.value);
+                    clearCorrectionError();
+                  }}
                   placeholder={
                     lang === "gu"
                       ? "કઈ માહિતી સુધારવાની જરૂર છે અને તેનો સત્તાવાર આધાર શું છે તે જણાવો..."
@@ -196,7 +255,10 @@ export const AboutPage: React.FC = () => {
                     id="corr-contact"
                     type="text"
                     value={contactInfo}
-                    onChange={(e) => setContactInfo(e.target.value)}
+                    onChange={(e) => {
+                      setContactInfo(e.target.value);
+                      clearCorrectionError();
+                    }}
                     placeholder={lang === "gu" ? "ચકાસણી માટે સંપર્ક કરવા માંગતા હોવ તો" : "If you wish us to follow up"}
                     className="w-full px-3.5 py-2.5 text-xs sm:text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-orange-600 focus:outline-none bg-white font-medium"
                   />

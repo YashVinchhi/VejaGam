@@ -12,6 +12,9 @@ import {
   Phone,
   Briefcase,
   Calendar,
+  Building2,
+  FileEdit,
+  Mail,
 } from "lucide-react";
 import {
   MIN_AUDIT_NOTE_LENGTH,
@@ -28,21 +31,37 @@ import {
 import {
   VOLUNTEER_SKILLS,
   VOLUNTEER_STATUS_OPTIONS,
-  canManageVolunteers,
+  canManageAdminRequests,
   getVolunteerAvailabilityLabel,
   getVolunteerSkillLabel,
   getVolunteerStatusLabel,
   getVolunteers,
-  maskPhoneNumber,
+  maskContactValue,
   subscribeToVolunteerUpdates,
   updateVolunteerStatus,
 } from "../data/volunteerService";
+import {
+  CORRECTION_STATUS_OPTIONS,
+  CSR_ORG_TYPES,
+  CSR_STATUS_OPTIONS,
+  getCorrectionRequests,
+  getCorrectionStatusLabel,
+  getCsrRequests,
+  getCsrStatusLabel,
+  subscribeToCommunityRequests,
+  updateCorrectionRequestStatus,
+  updateCsrRequestStatus,
+} from "../data/requestService";
 import type {
   Problem,
   BadgeLevel,
   AuditLogEntry,
   VolunteerStatus,
   VolunteerSubmission,
+  CsrPartnershipRequest,
+  CsrRequestStatus,
+  CorrectionRequest,
+  CorrectionRequestStatus,
 } from "../types";
 import { StatusBadge } from "../components/shared/StatusBadge";
 import { ConfirmDialog } from "../components/shared/ConfirmDialog";
@@ -93,6 +112,39 @@ export const AdminPage: React.FC = () => {
   const [volunteerError, setVolunteerError] = useState<string | null>(null);
   const [volunteerUpdatedId, setVolunteerUpdatedId] = useState<string | null>(null);
 
+  const [csrRequests, setCsrRequests] = useState<CsrPartnershipRequest[]>(() =>
+    getCsrRequests()
+  );
+  const [csrSearch, setCsrSearch] = useState("");
+  const [csrStatusFilter, setCsrStatusFilter] = useState<CsrRequestStatus | "all">(
+    "all"
+  );
+  const [csrOrgTypeFilter, setCsrOrgTypeFilter] = useState<string>("all");
+  const [draftCsrStatuses, setDraftCsrStatuses] = useState<
+    Record<string, CsrRequestStatus>
+  >({});
+  const [draftCsrNotes, setDraftCsrNotes] = useState<Record<string, string>>({});
+  const [csrError, setCsrError] = useState<string | null>(null);
+  const [csrUpdatedId, setCsrUpdatedId] = useState<string | null>(null);
+
+  const [correctionRequests, setCorrectionRequests] = useState<
+    CorrectionRequest[]
+  >(() => getCorrectionRequests());
+  const [correctionSearch, setCorrectionSearch] = useState("");
+  const [correctionStatusFilter, setCorrectionStatusFilter] = useState<
+    CorrectionRequestStatus | "all"
+  >("all");
+  const [draftCorrectionStatuses, setDraftCorrectionStatuses] = useState<
+    Record<string, CorrectionRequestStatus>
+  >({});
+  const [draftCorrectionNotes, setDraftCorrectionNotes] = useState<
+    Record<string, string>
+  >({});
+  const [correctionError, setCorrectionError] = useState<string | null>(null);
+  const [correctionUpdatedId, setCorrectionUpdatedId] = useState<string | null>(
+    null
+  );
+
   useEffect(() => {
     const syncAdminData = () => {
       const latestProblems = getGrievances();
@@ -108,9 +160,14 @@ export const AdminPage: React.FC = () => {
     const unsubVolunteers = subscribeToVolunteerUpdates(() => {
       setVolunteers(getVolunteers());
     });
+    const unsubRequests = subscribeToCommunityRequests(() => {
+      setCsrRequests(getCsrRequests());
+      setCorrectionRequests(getCorrectionRequests());
+    });
     return () => {
       unsubGrievances();
       unsubVolunteers();
+      unsubRequests();
     };
   }, []);
 
@@ -202,11 +259,13 @@ export const AdminPage: React.FC = () => {
     setFormError(null);
     setFormSuggestion(null);
     setVolunteerError(null);
+    setCsrError(null);
+    setCorrectionError(null);
     setShowConfirmDialog(false);
     setSaveSuccess(false);
   };
 
-  const canManageVolunteerList = canManageVolunteers(currentRole);
+  const canManageAdminItems = canManageAdminRequests(currentRole);
 
   const filteredVolunteers = volunteers.filter((v) => {
     if (volunteerStatusFilter !== "all" && v.status !== volunteerStatusFilter) {
@@ -223,8 +282,50 @@ export const AdminPage: React.FC = () => {
       const matchesSkill =
         v.skill.toLowerCase().includes(q) || skillGu.includes(q) || skillEn.includes(q);
       const matchesNotes = (v.notes ?? "").toLowerCase().includes(q);
-      const matchesPhone = canManageVolunteerList && v.phone.toLowerCase().includes(q);
+      const matchesPhone = canManageAdminItems && v.phone.toLowerCase().includes(q);
       if (!matchesName && !matchesSkill && !matchesNotes && !matchesPhone) {
+        return false;
+      }
+    }
+    return true;
+  });
+
+  const filteredCsrRequests = csrRequests.filter((req) => {
+    if (csrStatusFilter !== "all" && req.status !== csrStatusFilter) {
+      return false;
+    }
+    if (csrOrgTypeFilter !== "all" && req.orgType !== csrOrgTypeFilter) {
+      return false;
+    }
+    if (csrSearch.trim()) {
+      const q = csrSearch.trim().toLowerCase();
+      const matchesOrg = req.orgName.toLowerCase().includes(q);
+      const matchesContact = req.contactName.toLowerCase().includes(q);
+      const matchesBudget = req.budgetRange.toLowerCase().includes(q);
+      const matchesSensitive =
+        canManageAdminItems &&
+        (req.contactPhone.toLowerCase().includes(q) ||
+          (req.contactEmail ?? "").toLowerCase().includes(q));
+      if (!matchesOrg && !matchesContact && !matchesBudget && !matchesSensitive) {
+        return false;
+      }
+    }
+    return true;
+  });
+
+  const filteredCorrectionRequests = correctionRequests.filter((req) => {
+    if (correctionStatusFilter !== "all" && req.status !== correctionStatusFilter) {
+      return false;
+    }
+    if (correctionSearch.trim()) {
+      const q = correctionSearch.trim().toLowerCase();
+      const matchesTopic = req.topic.toLowerCase().includes(q);
+      const matchesDesc = req.description.toLowerCase().includes(q);
+      const matchesPage = (req.pageUrl ?? "").toLowerCase().includes(q);
+      const matchesSensitive =
+        canManageAdminItems &&
+        (req.contactInfo ?? "").toLowerCase().includes(q);
+      if (!matchesTopic && !matchesDesc && !matchesPage && !matchesSensitive) {
         return false;
       }
     }
@@ -258,6 +359,153 @@ export const AdminPage: React.FC = () => {
       setVolunteerUpdatedId((prev) => (prev === volunteer.id ? null : prev));
     }, 2500);
   };
+
+  const handleCsrStatusSave = (req: CsrPartnershipRequest) => {
+    setCsrError(null);
+    const nextStatus = draftCsrStatuses[req.id] ?? req.status;
+    const reviewNote = draftCsrNotes[req.id] ?? req.reviewNote ?? "";
+
+    const result = updateCsrRequestStatus({
+      requestId: req.id,
+      nextStatus,
+      userRole: currentRole,
+      actor: `Demo (${currentRole})`,
+      reviewNote,
+    });
+
+    if (!result.ok) {
+      const msg = result.message[lang];
+      setCsrError(msg);
+      showToast(msg, result.status === "no_change" ? "warning" : "error");
+      return;
+    }
+
+    setCsrRequests(result.records);
+    setCsrUpdatedId(req.id);
+    showToast(result.message[lang], "success");
+    setTimeout(() => {
+      setCsrUpdatedId((prev) => (prev === req.id ? null : prev));
+    }, 2500);
+  };
+
+  const handleCorrectionStatusSave = (req: CorrectionRequest) => {
+    setCorrectionError(null);
+    const nextStatus = draftCorrectionStatuses[req.id] ?? req.status;
+    const reviewNote = draftCorrectionNotes[req.id] ?? req.reviewNote ?? "";
+
+    const result = updateCorrectionRequestStatus({
+      requestId: req.id,
+      nextStatus,
+      userRole: currentRole,
+      actor: `Demo (${currentRole})`,
+      reviewNote,
+    });
+
+    if (!result.ok) {
+      const msg = result.message[lang];
+      setCorrectionError(msg);
+      showToast(msg, result.status === "no_change" ? "warning" : "error");
+      return;
+    }
+
+    setCorrectionRequests(result.records);
+    setCorrectionUpdatedId(req.id);
+    showToast(result.message[lang], "success");
+    setTimeout(() => {
+      setCorrectionUpdatedId((prev) => (prev === req.id ? null : prev));
+    }, 2500);
+  };
+
+  const renderRestrictedRequestNotice = (titleGu: string, titleEn: string) =>
+    !canManageAdminItems && (
+      <div
+        role="alert"
+        className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start gap-2.5"
+      >
+        <Lock size={16} className="shrink-0 mt-0.5 text-rose-600" />
+        <div>
+          <p className="font-bold">{lang === "gu" ? titleGu : titleEn}</p>
+          <p className="mt-0.5">
+            {lang === "gu"
+              ? "તમારા સક્રિય રોલ પાસે સંપૂર્ણ સંપર્ક વિગતો જોવા કે સ્થિતિ બદલવાની પરવાનગી નથી. મોડરેટર, પંચાયત અથવા સુપર એડમિન રોલ પસંદ કરો."
+              : "Your active role cannot view full contact details or update application statuses. Switch to Moderator, Panchayat Admin, or Super Admin."}
+          </p>
+        </div>
+      </div>
+    );
+
+  const renderRequestControls = <S extends string>({
+    id,
+    ariaLabel,
+    statusOptions,
+    selectedStatus,
+    onStatusChange,
+    draftNote,
+    onNoteChange,
+    hasPendingEdit,
+    isUpdated,
+    onSave,
+  }: {
+    id: string;
+    ariaLabel: string;
+    statusOptions: readonly { value: S; gu: string; en: string }[];
+    selectedStatus: S;
+    onStatusChange: (status: S) => void;
+    draftNote: string;
+    onNoteChange: (note: string) => void;
+    hasPendingEdit: boolean;
+    isUpdated: boolean;
+    onSave: () => void;
+  }) => (
+    <div
+      key={`ctrl-${id}`}
+      className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0"
+    >
+      <select
+        aria-label={ariaLabel}
+        disabled={!canManageAdminItems}
+        value={selectedStatus}
+        onChange={(e) => onStatusChange(e.target.value as S)}
+        className="px-3 py-2 rounded-xl border border-gray-300 text-xs font-semibold bg-white disabled:bg-slate-100 disabled:text-slate-400"
+      >
+        {statusOptions.map((opt) => (
+          <option key={opt.value} value={opt.value}>
+            {opt[lang]}
+          </option>
+        ))}
+      </select>
+
+      <input
+        type="text"
+        disabled={!canManageAdminItems}
+        value={draftNote}
+        onChange={(e) => onNoteChange(e.target.value)}
+        placeholder={
+          lang === "gu" ? "સમીક્ષા નોંધ (વૈકલ્પિક)" : "Review note (optional)"
+        }
+        className="px-3 py-2 rounded-xl border border-gray-300 text-xs bg-white disabled:bg-slate-100 disabled:text-slate-400"
+      />
+
+      <button
+        type="button"
+        disabled={!canManageAdminItems || !hasPendingEdit}
+        onClick={onSave}
+        className="px-4 py-2 rounded-xl bg-primary-700 hover:bg-primary-800 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed transition"
+      >
+        {isUpdated ? (
+          <>
+            <Check size={14} />
+            {lang === "gu" ? "અપડેટ થયું" : "Saved"}
+          </>
+        ) : (
+          <>
+            <Save size={14} />
+            {lang === "gu" ? "અપડેટ કરો" : "Update"}
+          </>
+        )}
+      </button>
+    </div>
+  );
 
   const handleStatusUpdateRequest = (e: React.FormEvent) => {
     e.preventDefault();
@@ -744,25 +992,9 @@ export const AdminPage: React.FC = () => {
             </div>
           </div>
 
-          {!canManageVolunteerList && (
-            <div
-              role="alert"
-              className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start gap-2.5"
-            >
-              <Lock size={16} className="shrink-0 mt-0.5 text-rose-600" />
-              <div>
-                <p className="font-bold">
-                  {lang === "gu"
-                    ? "મર્યાદિત સ્વયંસેવક સંચાલન પરવાનગી"
-                    : "Restricted Volunteer Management Access"}
-                </p>
-                <p className="mt-0.5">
-                  {lang === "gu"
-                    ? "તમારા સક્રિય રોલ પાસે સ્વયંસેવકોના સંપૂર્ણ સંપર્ક નંબર જોવા કે સ્થિતિ બદલવાની પરવાનગી નથી. મોડરેટર, પંચાયત અથવા સુપર એડમિન રોલ પસંદ કરો."
-                    : "Your active role cannot view full volunteer phone numbers or update application statuses. Switch to Moderator, Panchayat Admin, or Super Admin."}
-                </p>
-              </div>
-            </div>
+          {renderRestrictedRequestNotice(
+            "મર્યાદિત સ્વયંસેવક સંચાલન પરવાનગી",
+            "Restricted Volunteer Management Access"
           )}
 
           {volunteerError && <FormFieldError error={volunteerError} />}
@@ -905,9 +1137,9 @@ export const AdminPage: React.FC = () => {
                           </span>
                           <span className="inline-flex items-center gap-1 font-mono">
                             <Phone size={12} className="text-slate-500" />
-                            {canManageVolunteerList
+                            {canManageAdminItems
                               ? vol.phone
-                              : maskPhoneNumber(vol.phone)}
+                              : maskContactValue(vol.phone)}
                           </span>
                           <span className="text-gray-400">
                             {vol.createdDate.split("T")[0]}
@@ -930,69 +1162,504 @@ export const AdminPage: React.FC = () => {
                         )}
                       </div>
 
-                      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
-                        <select
-                          aria-label={
-                            lang === "gu"
-                              ? `${vol.name} માટે નવી સ્થિતિ`
-                              : `Update status for ${vol.name}`
-                          }
-                          disabled={!canManageVolunteerList}
-                          value={selectedNextStatus}
-                          onChange={(e) => {
-                            setDraftVolunteerStatuses((prev) => ({
-                              ...prev,
-                              [vol.id]: e.target.value as VolunteerStatus,
-                            }));
-                            setVolunteerError(null);
-                          }}
-                          className="px-3 py-2 rounded-xl border border-gray-300 text-xs font-semibold bg-white disabled:bg-slate-100 disabled:text-slate-400"
-                        >
-                          {VOLUNTEER_STATUS_OPTIONS.map((opt) => (
-                            <option key={opt.value} value={opt.value}>
-                              {opt[lang]}
-                            </option>
-                          ))}
-                        </select>
+                      {renderRequestControls<VolunteerStatus>({
+                        id: vol.id,
+                        ariaLabel:
+                          lang === "gu"
+                            ? `${vol.name} માટે નવી સ્થિતિ`
+                            : `Update status for ${vol.name}`,
+                        statusOptions: VOLUNTEER_STATUS_OPTIONS,
+                        selectedStatus: selectedNextStatus,
+                        onStatusChange: (status) => {
+                          setDraftVolunteerStatuses((prev) => ({
+                            ...prev,
+                            [vol.id]: status,
+                          }));
+                          setVolunteerError(null);
+                        },
+                        draftNote,
+                        onNoteChange: (note) => {
+                          setDraftVolunteerNotes((prev) => ({
+                            ...prev,
+                            [vol.id]: note,
+                          }));
+                          setVolunteerError(null);
+                        },
+                        hasPendingEdit,
+                        isUpdated: volunteerUpdatedId === vol.id,
+                        onSave: () => handleVolunteerStatusSave(vol),
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
 
-                        <input
-                          type="text"
-                          disabled={!canManageVolunteerList}
-                          value={draftNote}
-                          onChange={(e) => {
-                            setDraftVolunteerNotes((prev) => ({
-                              ...prev,
-                              [vol.id]: e.target.value,
-                            }));
-                            setVolunteerError(null);
-                          }}
-                          placeholder={
-                            lang === "gu"
-                              ? "સમીક્ષા નોંધ (વૈકલ્પિક)"
-                              : "Review note (optional)"
-                          }
-                          className="px-3 py-2 rounded-xl border border-gray-300 text-xs bg-white disabled:bg-slate-100 disabled:text-slate-400"
-                        />
+        {/* ── 5. CSR Partnership Request Management ────────────────── */}
+        <section className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-100 shadow-2xs space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 className="text-base sm:text-lg font-bold text-gray-900 flex items-center gap-2">
+                <Building2 size={18} className="text-emerald-700" />
+                {lang === "gu"
+                  ? "CSR / NGO ભાગીદારી સંચાલન"
+                  : "CSR & Partnership Inquiries"}
+              </h2>
+              <p className="text-xs text-gray-500 mt-0.5">
+                {lang === "gu"
+                  ? "સંસ્થાકીય ભાગીદારી પ્રસ્તાવોની શોધ કરો, ફિલ્ટર કરો અને પ્રગતિ અપડેટ કરો."
+                  : "Review, filter, and track institutional CSR & donor partnership inquiries."}
+              </p>
+            </div>
 
-                        <button
-                          type="button"
-                          disabled={!canManageVolunteerList || !hasPendingEdit}
-                          onClick={() => handleVolunteerStatusSave(vol)}
-                          className="px-4 py-2 rounded-xl bg-primary-700 hover:bg-primary-800 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed transition"
-                        >
-                          {volunteerUpdatedId === vol.id ? (
-                            <>
-                              <Check size={14} />
-                              {lang === "gu" ? "અપડેટ થયું" : "Saved"}
-                            </>
-                          ) : (
-                            <>
-                              <Save size={14} />
-                              {lang === "gu" ? "અપડેટ કરો" : "Update"}
-                            </>
+            <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
+              <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                {lang === "gu"
+                  ? `કુલ: ${csrRequests.length}`
+                  : `Total: ${csrRequests.length}`}
+              </span>
+              <span className="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                {lang === "gu"
+                  ? `નવી: ${csrRequests.filter((r) => r.status === "new").length}`
+                  : `New: ${csrRequests.filter((r) => r.status === "new").length}`}
+              </span>
+              <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                {lang === "gu"
+                  ? `ભાગીદારી: ${
+                      csrRequests.filter((r) => r.status === "partnered").length
+                    }`
+                  : `Partnered: ${
+                      csrRequests.filter((r) => r.status === "partnered").length
+                    }`}
+              </span>
+            </div>
+          </div>
+
+          {renderRestrictedRequestNotice(
+            "મર્યાદિત CSR સંચાલન પરવાનગી",
+            "Restricted CSR Management Access"
+          )}
+
+          {csrError && <FormFieldError error={csrError} />}
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="relative">
+              <Search size={14} className="absolute left-3 top-3 text-gray-400" />
+              <input
+                type="text"
+                aria-label={lang === "gu" ? "CSR પ્રસ્તાવ શોધો" : "Search CSR requests"}
+                placeholder={
+                  lang === "gu"
+                    ? "સંસ્થા, પ્રતિનિધિ કે બજેટ શોધો..."
+                    : "Search by organization, contact, or budget..."
+                }
+                value={csrSearch}
+                onChange={(e) => setCsrSearch(e.target.value)}
+                className="w-full pl-8 pr-3 py-2 text-xs border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 outline-none bg-white"
+              />
+            </div>
+
+            <select
+              aria-label={lang === "gu" ? "CSR સ્થિતિ ફિલ્ટર" : "Filter CSR by status"}
+              value={csrStatusFilter}
+              onChange={(e) =>
+                setCsrStatusFilter(e.target.value as CsrRequestStatus | "all")
+              }
+              className="px-3 py-2 text-xs border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 outline-none bg-white font-medium"
+            >
+              <option value="all">
+                {lang === "gu" ? "તમામ સ્થિતિ" : "All Statuses"}
+              </option>
+              {CSR_STATUS_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt[lang]}
+                </option>
+              ))}
+            </select>
+
+            <select
+              aria-label={lang === "gu" ? "સંસ્થા પ્રકાર ફિલ્ટર" : "Filter CSR by org type"}
+              value={csrOrgTypeFilter}
+              onChange={(e) => setCsrOrgTypeFilter(e.target.value)}
+              className="px-3 py-2 text-xs border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 outline-none bg-white font-medium"
+            >
+              <option value="all">
+                {lang === "gu" ? "તમામ સંસ્થા પ્રકાર" : "All Organization Types"}
+              </option>
+              {CSR_ORG_TYPES.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt[lang]}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {csrRequests.length === 0 ? (
+            <div className="text-center py-10 px-4 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-xs text-slate-500 space-y-1.5">
+              <p className="font-bold text-slate-700 text-sm">
+                {lang === "gu"
+                  ? "હજુ સુધી કોઈ CSR / NGO ભાગીદારી પ્રસ્તાવ મળેલ નથી."
+                  : "No CSR or partnership inquiries submitted yet."}
+              </p>
+              <p>
+                {lang === "gu"
+                  ? "સંસ્થાઓ 'મદદ કરો' પેજ પરથી પ્રસ્તાવ મોકલશે ત્યારે અહીં સમીક્ષા માટે દેખાશે."
+                  : "Institutional inquiries submitted on the Help page will appear here."}
+              </p>
+            </div>
+          ) : filteredCsrRequests.length === 0 ? (
+            <div className="text-center py-8 px-4 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-xs text-slate-500 space-y-3">
+              <p className="font-bold text-slate-700">
+                {lang === "gu"
+                  ? "પસંદ કરેલ શોધ કે ફિલ્ટર મુજબ કોઈ CSR પ્રસ્તાવ મળ્યો નથી."
+                  : "No CSR requests match your current search or filters."}
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setCsrSearch("");
+                  setCsrStatusFilter("all");
+                  setCsrOrgTypeFilter("all");
+                }}
+                className="btn-secondary text-xs px-4 py-1.5"
+              >
+                {lang === "gu" ? "ફિલ્ટર્સ રદ કરો" : "Reset Filters"}
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {filteredCsrRequests.map((req) => {
+                const selectedNextStatus = draftCsrStatuses[req.id] ?? req.status;
+                const draftNote = draftCsrNotes[req.id] ?? req.reviewNote ?? "";
+                const hasPendingEdit =
+                  selectedNextStatus !== req.status ||
+                  draftNote.trim() !== (req.reviewNote ?? "");
+
+                const badgeStyle =
+                  req.status === "partnered"
+                    ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                    : req.status === "reviewing"
+                    ? "bg-blue-50 text-blue-800 border-blue-200"
+                    : req.status === "closed"
+                    ? "bg-slate-100 text-slate-700 border-slate-200"
+                    : "bg-amber-50 text-amber-800 border-amber-200";
+
+                return (
+                  <div
+                    key={req.id}
+                    className="p-4 rounded-2xl border border-gray-200 bg-slate-50/50 space-y-3"
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-bold text-sm text-gray-900">
+                            {req.orgName}
+                          </span>
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-slate-700 border border-slate-200">
+                            {req.orgType} • {req.budgetRange}
+                          </span>
+                          <span
+                            className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${badgeStyle}`}
+                          >
+                            {getCsrStatusLabel(req.status, lang)}
+                          </span>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-gray-600">
+                          <span>
+                            {lang === "gu" ? "પ્રતિનિધિ:" : "Rep:"}{" "}
+                            <strong className="text-gray-800">{req.contactName}</strong>
+                          </span>
+                          <span className="inline-flex items-center gap-1 font-mono">
+                            <Phone size={12} className="text-slate-500" />
+                            {canManageAdminItems
+                              ? req.contactPhone
+                              : maskContactValue(req.contactPhone)}
+                          </span>
+                          {req.contactEmail && (
+                            <span className="inline-flex items-center gap-1 font-mono">
+                              <Mail size={12} className="text-slate-500" />
+                              {canManageAdminItems
+                                ? req.contactEmail
+                                : maskContactValue(req.contactEmail)}
+                            </span>
                           )}
-                        </button>
+                          <span className="text-gray-400">
+                            {req.createdDate.split("T")[0]}
+                          </span>
+                        </div>
+
+                        {req.reviewedDate && (
+                          <p className="text-[11px] text-slate-500">
+                            {lang === "gu" ? "સમીક્ષા:" : "Reviewed:"}{" "}
+                            {req.reviewedDate}
+                            {req.reviewedBy ? ` • ${req.reviewedBy}` : ""}
+                            {req.reviewNote ? ` — "${req.reviewNote}"` : ""}
+                          </p>
+                        )}
                       </div>
+
+                      {renderRequestControls<CsrRequestStatus>({
+                        id: req.id,
+                        ariaLabel:
+                          lang === "gu"
+                            ? `${req.orgName} માટે નવી સ્થિતિ`
+                            : `Update status for ${req.orgName}`,
+                        statusOptions: CSR_STATUS_OPTIONS,
+                        selectedStatus: selectedNextStatus,
+                        onStatusChange: (status) => {
+                          setDraftCsrStatuses((prev) => ({
+                            ...prev,
+                            [req.id]: status,
+                          }));
+                          setCsrError(null);
+                        },
+                        draftNote,
+                        onNoteChange: (note) => {
+                          setDraftCsrNotes((prev) => ({
+                            ...prev,
+                            [req.id]: note,
+                          }));
+                          setCsrError(null);
+                        },
+                        hasPendingEdit,
+                        isUpdated: csrUpdatedId === req.id,
+                        onSave: () => handleCsrStatusSave(req),
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        {/* ── 6. Information Correction Requests ───────────────────── */}
+        <section className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-100 shadow-2xs space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 className="text-base sm:text-lg font-bold text-gray-900 flex items-center gap-2">
+                <FileEdit size={18} className="text-orange-700" />
+                {lang === "gu"
+                  ? "માહિતી સુધારણા વિનંતી સંચાલન"
+                  : "Information Correction Requests"}
+              </h2>
+              <p className="text-xs text-gray-500 mt-0.5">
+                {lang === "gu"
+                  ? "નાગરિકો દ્વારા મોકલેલી ડેટા સુધારણા વિનંતીઓની ચકાસણી અને સ્થિતિ અપડેટ કરો."
+                  : "Verify and track citizen-submitted data & factual correction requests."}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
+              <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                {lang === "gu"
+                  ? `કુલ: ${correctionRequests.length}`
+                  : `Total: ${correctionRequests.length}`}
+              </span>
+              <span className="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                {lang === "gu"
+                  ? `બાકી: ${
+                      correctionRequests.filter((r) => r.status === "pending").length
+                    }`
+                  : `Pending: ${
+                      correctionRequests.filter((r) => r.status === "pending").length
+                    }`}
+              </span>
+              <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                {lang === "gu"
+                  ? `સુધારેલ: ${
+                      correctionRequests.filter((r) => r.status === "corrected")
+                        .length
+                    }`
+                  : `Corrected: ${
+                      correctionRequests.filter((r) => r.status === "corrected")
+                        .length
+                    }`}
+              </span>
+            </div>
+          </div>
+
+          {renderRestrictedRequestNotice(
+            "મર્યાદિત સુધારણા સંચાલન પરવાનગી",
+            "Restricted Correction Management Access"
+          )}
+
+          {correctionError && <FormFieldError error={correctionError} />}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="relative">
+              <Search size={14} className="absolute left-3 top-3 text-gray-400" />
+              <input
+                type="text"
+                aria-label={
+                  lang === "gu"
+                    ? "સુધારણા વિનંતી શોધો"
+                    : "Search correction requests"
+                }
+                placeholder={
+                  lang === "gu"
+                    ? "વિષય, વિગત કે પેજ લિંક શોધો..."
+                    : "Search by topic, details, or page reference..."
+                }
+                value={correctionSearch}
+                onChange={(e) => setCorrectionSearch(e.target.value)}
+                className="w-full pl-8 pr-3 py-2 text-xs border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 outline-none bg-white"
+              />
+            </div>
+
+            <select
+              aria-label={
+                lang === "gu" ? "સુધારણા સ્થિતિ ફિલ્ટર" : "Filter corrections by status"
+              }
+              value={correctionStatusFilter}
+              onChange={(e) =>
+                setCorrectionStatusFilter(
+                  e.target.value as CorrectionRequestStatus | "all"
+                )
+              }
+              className="px-3 py-2 text-xs border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 outline-none bg-white font-medium"
+            >
+              <option value="all">
+                {lang === "gu" ? "તમામ સ્થિતિ" : "All Statuses"}
+              </option>
+              {CORRECTION_STATUS_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt[lang]}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {correctionRequests.length === 0 ? (
+            <div className="text-center py-10 px-4 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-xs text-slate-500 space-y-1.5">
+              <p className="font-bold text-slate-700 text-sm">
+                {lang === "gu"
+                  ? "હજુ સુધી કોઈ માહિતી સુધારણા વિનંતી મળેલ નથી."
+                  : "No correction requests submitted yet."}
+              </p>
+              <p>
+                {lang === "gu"
+                  ? "'અમારા વિશે' પેજ પરથી મોકલેલ સુધારા વિનંતીઓ અહીં સમીક્ષા માટે દેખાશે."
+                  : "Correction requests filed from the About & Disclosures page will appear here."}
+              </p>
+            </div>
+          ) : filteredCorrectionRequests.length === 0 ? (
+            <div className="text-center py-8 px-4 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-xs text-slate-500 space-y-3">
+              <p className="font-bold text-slate-700">
+                {lang === "gu"
+                  ? "પસંદ કરેલ શોધ કે ફિલ્ટર મુજબ કોઈ સુધારણા વિનંતી મળી નથી."
+                  : "No correction requests match your current search or filters."}
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setCorrectionSearch("");
+                  setCorrectionStatusFilter("all");
+                }}
+                className="btn-secondary text-xs px-4 py-1.5"
+              >
+                {lang === "gu" ? "ફિલ્ટર્સ રદ કરો" : "Reset Filters"}
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {filteredCorrectionRequests.map((req) => {
+                const selectedNextStatus =
+                  draftCorrectionStatuses[req.id] ?? req.status;
+                const draftNote =
+                  draftCorrectionNotes[req.id] ?? req.reviewNote ?? "";
+                const hasPendingEdit =
+                  selectedNextStatus !== req.status ||
+                  draftNote.trim() !== (req.reviewNote ?? "");
+
+                const badgeStyle =
+                  req.status === "corrected"
+                    ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                    : req.status === "verifying"
+                    ? "bg-blue-50 text-blue-800 border-blue-200"
+                    : req.status === "rejected"
+                    ? "bg-rose-50 text-rose-800 border-rose-200"
+                    : "bg-amber-50 text-amber-800 border-amber-200";
+
+                return (
+                  <div
+                    key={req.id}
+                    className="p-4 rounded-2xl border border-gray-200 bg-slate-50/50 space-y-3"
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-bold text-sm text-gray-900">
+                            {req.topic}
+                          </span>
+                          {req.pageUrl && (
+                            <code className="text-[10px] font-mono bg-white px-2 py-0.5 rounded border border-slate-200 text-slate-600">
+                              {req.pageUrl}
+                            </code>
+                          )}
+                          <span
+                            className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${badgeStyle}`}
+                          >
+                            {getCorrectionStatusLabel(req.status, lang)}
+                          </span>
+                        </div>
+
+                        <p className="text-xs text-gray-700 leading-relaxed">
+                          {req.description}
+                        </p>
+
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-gray-500">
+                          {req.contactInfo && (
+                            <span className="font-mono">
+                              {lang === "gu" ? "સંપર્ક:" : "Contact:"}{" "}
+                              {canManageAdminItems
+                                ? req.contactInfo
+                                : maskContactValue(req.contactInfo)}
+                            </span>
+                          )}
+                          <span>{req.createdDate.split("T")[0]}</span>
+                        </div>
+
+                        {req.reviewedDate && (
+                          <p className="text-[11px] text-slate-500">
+                            {lang === "gu" ? "સમીક્ષા:" : "Reviewed:"}{" "}
+                            {req.reviewedDate}
+                            {req.reviewedBy ? ` • ${req.reviewedBy}` : ""}
+                            {req.reviewNote ? ` — "${req.reviewNote}"` : ""}
+                          </p>
+                        )}
+                      </div>
+
+                      {renderRequestControls<CorrectionRequestStatus>({
+                        id: req.id,
+                        ariaLabel:
+                          lang === "gu"
+                            ? `${req.topic} માટે નવી સ્થિતિ`
+                            : `Update status for ${req.topic}`,
+                        statusOptions: CORRECTION_STATUS_OPTIONS,
+                        selectedStatus: selectedNextStatus,
+                        onStatusChange: (status) => {
+                          setDraftCorrectionStatuses((prev) => ({
+                            ...prev,
+                            [req.id]: status,
+                          }));
+                          setCorrectionError(null);
+                        },
+                        draftNote,
+                        onNoteChange: (note) => {
+                          setDraftCorrectionNotes((prev) => ({
+                            ...prev,
+                            [req.id]: note,
+                          }));
+                          setCorrectionError(null);
+                        },
+                        hasPendingEdit,
+                        isUpdated: correctionUpdatedId === req.id,
+                        onSave: () => handleCorrectionStatusSave(req),
+                      })}
                     </div>
                   </div>
                 );

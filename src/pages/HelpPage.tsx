@@ -10,11 +10,17 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { projects } from "../data";
-import type { Project } from "../types";
+import {
+  CSR_BUDGET_RANGES,
+  CSR_ORG_TYPES,
+  registerCsrRequest,
+} from "../data/requestService";
+import type { CsrPartnershipRequest, Project } from "../types";
 import { ProjectCard } from "../components/shared/ProjectCard";
 import { ProjectPackModal } from "../components/shared/ProjectPackModal";
 import { VolunteerModal } from "../components/shared/VolunteerModal";
 import { Breadcrumb } from "../components/shared/Breadcrumb";
+import { FormFieldError } from "../components/shared/FormFieldError";
 import { NextStepBanner } from "../components/shared/NextStepBanner";
 import { useToast } from "../context/ToastContext";
 
@@ -44,7 +50,10 @@ export const HelpPage: React.FC = () => {
   const { showToast } = useToast();
 
   const [form, setForm] = useState<PartnerFormState>(initialFormState);
-  const [submitted, setSubmitted] = useState(false);
+  const [submittedRequest, setSubmittedRequest] =
+    useState<CsrPartnershipRequest | null>(null);
+  const [csrError, setCsrError] = useState<string | null>(null);
+  const [csrSuggestion, setCsrSuggestion] = useState<string | null>(null);
   const [activePackProject, setActivePackProject] = useState<Project | null>(null);
   const [isVolunteerModalOpen, setIsVolunteerModalOpen] = useState(false);
   const [selectedVolunteerSkill, setSelectedVolunteerSkill] = useState("");
@@ -53,12 +62,29 @@ export const HelpPage: React.FC = () => {
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    if (csrError) setCsrError(null);
+    if (csrSuggestion) setCsrSuggestion(null);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.orgName.trim() || !form.contactPhone.trim()) return;
-    setSubmitted(true);
+    setCsrError(null);
+    setCsrSuggestion(null);
+
+    const result = registerCsrRequest(form);
+    if (!result.ok || !result.record) {
+      const msg =
+        result.error?.[lang] ??
+        (lang === "gu"
+          ? "ભાગીદારી પ્રસ્તાવ મોકલી શકાયો નથી."
+          : "Could not submit partnership inquiry.");
+      setCsrError(msg);
+      setCsrSuggestion(result.suggestion?.[lang] ?? null);
+      showToast(msg, result.status === "duplicate" ? "warning" : "error");
+      return;
+    }
+
+    setSubmittedRequest(result.record);
     showToast(
       lang === "gu"
         ? "તમારો ભાગીદારી પ્રસ્તાવ સફળતાપૂર્વક મોકલવામાં આવ્યો છે!"
@@ -252,7 +278,7 @@ export const HelpPage: React.FC = () => {
               </p>
             </div>
 
-            {submitted ? (
+            {submittedRequest ? (
               <div className="p-8 bg-emerald-50 rounded-2xl border border-emerald-200 text-center animate-toast-spring">
                 <CheckCircle2 size={36} className="text-emerald-700 mx-auto mb-3" />
                 <h3 className="text-lg font-black text-emerald-950 mb-1">
@@ -260,19 +286,33 @@ export const HelpPage: React.FC = () => {
                 </h3>
                 <p className="text-xs text-emerald-800 leading-relaxed max-w-md mx-auto mb-4">
                   {lang === "gu"
-                    ? "વેજાગામ ગ્રામ પંચાયત કોઓર્ડિનેશન ટીમ તમારા દર્શાવેલ નંબર પર ૨૪ કલાકમાં સંપર્ક કરી વિગતવાર પ્રોજેક્ટ ડીપીઆર શેર કરશે."
-                    : "The Vejagam Panchayat coordination desk will contact your representative within 24 hours with project DPRs and budgets."}
+                    ? `${submittedRequest.orgName} વતી તમારો પ્રસ્તાવ નોંધાયો છે. વેજાગામ ગ્રામ પંચાયત ટીમ ૨૪ કલાકમાં સંપર્ક કરશે.`
+                    : `Thank you. Inquiry for ${submittedRequest.orgName} is recorded. Our Panchayat coordination desk will follow up within 24 hours.`}
                 </p>
-                <button
-                  type="button"
-                  onClick={() => setSubmitted(false)}
-                  className="btn-secondary text-xs px-5 py-2"
-                >
-                  Send another inquiry
-                </button>
+                <div className="text-[11px] font-mono font-bold text-emerald-900 bg-white/80 inline-block px-3 py-1 rounded-full border border-emerald-200 mb-4">
+                  {lang === "gu" ? "સંદર્ભ નંબર:" : "Reference ID:"} {submittedRequest.id}
+                </div>
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSubmittedRequest(null);
+                      setForm(initialFormState);
+                      setCsrError(null);
+                      setCsrSuggestion(null);
+                    }}
+                    className="btn-secondary text-xs px-5 py-2"
+                  >
+                    {lang === "gu" ? "બીજો પ્રસ્તાવ મોકલો" : "Send another inquiry"}
+                  </button>
+                </div>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form onSubmit={handleSubmit} noValidate className="space-y-4">
+                {csrError && (
+                  <FormFieldError error={csrError} suggestion={csrSuggestion} />
+                )}
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label htmlFor="csr-orgName" className="block text-xs font-bold text-slate-800 uppercase mb-1">
@@ -301,11 +341,11 @@ export const HelpPage: React.FC = () => {
                       onChange={handleChange}
                       className="w-full px-3.5 py-2.5 text-xs sm:text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-orange-600 focus:outline-none bg-white font-medium min-h-[44px]"
                     >
-                      <option value="CSR Team">CSR Foundation / Corporate</option>
-                      <option value="NGO">Registered NGO / Non-Profit</option>
-                      <option value="HNI">Individual Philanthropist / HNI</option>
-                      <option value="NRI">NRI Supporter</option>
-                      <option value="Other">Other Entity</option>
+                      {CSR_ORG_TYPES.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt[lang]}
+                        </option>
+                      ))}
                     </select>
                   </div>
                 </div>
@@ -356,10 +396,11 @@ export const HelpPage: React.FC = () => {
                       onChange={handleChange}
                       className="w-full px-3.5 py-2.5 text-xs sm:text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-orange-600 focus:outline-none bg-white font-medium min-h-[44px]"
                     >
-                      <option value="Under ₹1 Lakh">Under ₹1 Lakh (Small Aid)</option>
-                      <option value="₹2–5 Lakhs">₹2–5 Lakhs (Solar/Water Unit)</option>
-                      <option value="₹5–10 Lakhs">₹5–10 Lakhs (Smashan/Hall)</option>
-                      <option value="Above ₹10 Lakhs">Above ₹10 Lakhs (Full Project)</option>
+                      {CSR_BUDGET_RANGES.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt[lang]}
+                        </option>
+                      ))}
                     </select>
                   </div>
 

@@ -153,3 +153,40 @@ export interface SpeedTestRecord {
   locationArea: string;
   date: string;
 }
+
+export type CsrRequestStatus = "new" | "reviewing" | "partnered" | "closed";
+
+export interface CsrPartnershipRequest {
+  id: string;
+  orgName: string;
+  orgType: string;
+  areaOfInterest: string;
+  budgetRange: string;
+  contactName: string;
+  contactPhone: string;
+  contactEmail?: string;
+  status: CsrRequestStatus;
+  createdDate: string;
+  reviewedBy?: string;
+  reviewedDate?: string;
+  reviewNote?: string;
+}
+
+export type CorrectionRequestStatus =
+  | "pending"
+  | "verifying"
+  | "corrected"
+  | "rejected";
+
+export interface CorrectionRequest {
+  id: string;
+  topic: string;
+  pageUrl?: string;
+  description: string;
+  contactInfo?: string;
+  status: CorrectionRequestStatus;
+  createdDate: string;
+  reviewedBy?: string;
+  reviewedDate?: string;
+  reviewNote?: string;
+}

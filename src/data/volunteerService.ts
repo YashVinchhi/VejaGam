@@ -55,8 +55,23 @@ const VOLUNTEER_MANAGER_ROLES = new Set<ModerationRole>([
   "superAdmin",
 ]);
 
-export function canManageVolunteers(role: ModerationRole): boolean {
+export function canManageAdminRequests(role: ModerationRole): boolean {
   return VOLUNTEER_MANAGER_ROLES.has(role);
+}
+
+export function canManageVolunteers(role: ModerationRole): boolean {
+  return canManageAdminRequests(role);
+}
+
+export function maskContactValue(value: string): string {
+  const trimmed = value.trim();
+  if (!trimmed) return "";
+  if (trimmed.includes("@")) {
+    const [localPart, domain] = trimmed.split("@");
+    const visible = localPart.length > 2 ? localPart.slice(0, 2) : localPart.slice(0, 1);
+    return `${visible}***@${domain ?? "***"}`;
+  }
+  return maskPhoneNumber(trimmed);
 }
 
 export function getVolunteerSkillLabel(
