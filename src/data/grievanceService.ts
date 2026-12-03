@@ -38,7 +38,6 @@ const VALID_BADGE_LEVELS = new Set<BadgeLevel>([
 const VALID_PROBLEM_TYPES = new Set<ProblemType>(["project", "advocacy"]);
 
 export interface CreateGrievanceInput {
-  id?: string;
   title: { gu: string; en: string };
   category: ProblemCategory;
   type?: ProblemType;
@@ -175,14 +174,52 @@ function writeStorageArray<T>(key: string, items: T[]): void {
   }
 }
 
-function generateGrievanceId(existingProblems: Problem[]): string {
-  const existingIds = new Set(existingProblems.map((p) => p.id));
-  const baseIndex = existingProblems.length + 1;
-  let candidate = `p${baseIndex}-${Date.now().toString().slice(-4)}`;
-  let suffix = 1;
-  while (existingIds.has(candidate)) {
-    candidate = `p${baseIndex}-${Date.now().toString().slice(-4)}-${suffix}`;
-    suffix++;
+function collectKnownIds(existingProblems: Problem[]): Set<string> {
+  const known = new Set<string>();
+  for (const problem of staticProblems) {
+    known.add(problem.id.toLowerCase());
+  }
+  for (const problem of existingProblems) {
+    known.add(problem.id.toLowerCase());
+  }
+  const { items: customProblems } = readValidatedArray(
+    GRIEVANCE_STORAGE_KEYS.CUSTOM_PROBLEMS,
+    isValidProblem
+  );
+  for (const problem of customProblems) {
+    known.add(problem.id.toLowerCase());
+  }
+  const { items: adminProblems } = readValidatedArray(
+    GRIEVANCE_STORAGE_KEYS.ADMIN_PROBLEMS,
+    isValidProblem
+  );
+  for (const problem of adminProblems) {
+    known.add(problem.id.toLowerCase());
+  }
+  return known;
+}
+
+/**
+ * Generates a unique grievance ID guaranteed not to collide with static or stored records.
+ */
+export function generateUniqueGrievanceId(existingProblems: Problem[] = getGrievances()): string {
+  const existingIds = collectKnownIds(existingProblems);
+  const nextIndex = Math.max(staticProblems.length, existingProblems.length) + 1;
+
+  for (let attempt = 0; attempt < 25; attempt++) {
+    const randomPart = Math.floor(1000 + Math.random() * 9000);
+    const candidate = `p${nextIndex}-${randomPart}`;
+    if (!existingIds.has(candidate.toLowerCase())) {
+      return candidate;
+    }
+  }
+
+  let fallbackSuffix = Date.now().toString().slice(-6);
+  let candidate = `p${nextIndex}-${fallbackSuffix}`;
+  let counter = 1;
+  while (existingIds.has(candidate.toLowerCase())) {
+    candidate = `p${nextIndex}-${fallbackSuffix}-${counter}`;
+    counter++;
   }
   return candidate;
 }
@@ -254,23 +291,22 @@ export function getGrievances(): Problem[] {
 }
 
 /**
- * Looks up a single grievance by ID across unified records.
+ * Looks up a single grievance by ID (case-insensitive) across unified records.
  */
 export function getGrievanceById(id: string | undefined): Problem | undefined {
   if (!id) return undefined;
-  return getGrievances().find((problem) => problem.id === id);
+  const normalized = id.trim().replace(/^case\s*#?\s*/i, "").replace(/^#/, "").trim().toLowerCase();
+  if (!normalized) return undefined;
+  return getGrievances().find((problem) => problem.id.toLowerCase() === normalized);
 }
 
 /**
- * Creates a new citizen-submitted grievance and persists it cleanly.
+ * Creates a new citizen-submitted grievance with a centrally generated unique ID.
  */
 export function createGrievance(input: CreateGrievanceInput): Problem {
   const existingAll = getGrievances();
   const today = new Date().toISOString().split("T")[0];
-  const id =
-    input.id && input.id.trim().length > 0
-      ? input.id.trim()
-      : generateGrievanceId(existingAll);
+  const id = generateUniqueGrievanceId(existingAll);
 
   const newProblem: Problem = {
     id,

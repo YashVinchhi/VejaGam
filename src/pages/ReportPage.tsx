@@ -62,8 +62,7 @@ export const ReportPage: React.FC = () => {
 
   // Success State
   const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
-  const [submittedCaseId, setSubmittedCaseId] = useState<string>("VEJ-GRV-2026-LIVE");
-  const [submittedProblemId, setSubmittedProblemId] = useState<string | null>(null);
+  const [submittedCaseId, setSubmittedCaseId] = useState<string>("");
   const [draftSavedAt, setDraftSavedAt] = useState<string>("");
 
   // Load draft on mount
@@ -346,8 +345,6 @@ export const ReportPage: React.FC = () => {
 
   const handleFinalSubmit = () => {
     setShowConfirmModal(false);
-    const generatedId = "VEJ-" + Math.floor(1000 + Math.random() * 9000);
-    setSubmittedCaseId(generatedId);
 
     const createdProblem = createGrievance({
       title: {
@@ -362,7 +359,8 @@ export const ReportPage: React.FC = () => {
       location: coords || { lat: 22.27, lng: 70.82 },
       evidencePhotos: photoPreview ? [photoPreview] : [],
     });
-    setSubmittedProblemId(createdProblem.id);
+    const caseId = createdProblem.id;
+    setSubmittedCaseId(caseId);
 
     // Clear saved draft after submission
     try {
@@ -373,8 +371,8 @@ export const ReportPage: React.FC = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
     showToast(
       lang === "gu"
-        ? `તમારી ફરિયાદ સફળતાપૂર્વક નોંધાઈ ગઈ છે! કેસ ID: ${generatedId}`
-        : `Grievance submitted successfully! Case ID: ${generatedId}`,
+        ? `તમારી ફરિયાદ સફળતાપૂર્વક નોંધાઈ ગઈ છે! કેસ ID: ${caseId}`
+        : `Grievance submitted successfully! Case ID: ${caseId}`,
       "success"
     );
   };
@@ -465,7 +463,7 @@ export const ReportPage: React.FC = () => {
             {/* Actions: Track & WhatsApp Share */}
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Link
-                to={submittedProblemId ? `/problems/${submittedProblemId}` : "/problems"}
+                to={submittedCaseId ? `/problems/${submittedCaseId}` : "/problems"}
                 className="btn-primary text-xs font-bold py-3 px-6"
               >
                 <span>{t("micro.trackProblem")}</span>
@@ -475,10 +473,11 @@ export const ReportPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => {
+                  const casePath = submittedCaseId ? `/problems/${submittedCaseId}` : "/problems";
                   const shareMsg = encodeURIComponent(
                     lang === "gu"
-                      ? `મેં વેજાગામ નાગરિક પોર્ટલ પર સમસ્યા નોંધાવી છે (કેસ ID: ${submittedCaseId}). તમે પણ તમારી સમસ્યા નોંધાવો અથવા ટેકો આપો: ${window.location.origin}/problems`
-                      : `I reported a grievance on Vejagam Portal (Case ID: ${submittedCaseId}). View open cases here: ${window.location.origin}/problems`
+                      ? `મેં વેજાગામ નાગરિક પોર્ટલ પર સમસ્યા નોંધાવી છે (કેસ ID: ${submittedCaseId}). તમે પણ તમારી સમસ્યા નોંધાવો અથવા ટેકો આપો: ${window.location.origin}${casePath}`
+                      : `I reported a grievance on Vejagam Portal (Case ID: ${submittedCaseId}). View case here: ${window.location.origin}${casePath}`
                   );
                   window.open(`https://wa.me/?text=${shareMsg}`, "_blank");
                 }}

@@ -30,6 +30,7 @@ import { EmptyState } from "../components/shared/EmptyState";
 import { NextStepBanner } from "../components/shared/NextStepBanner";
 import { useToast } from "../context/ToastContext";
 import { PageHelpButton } from "../components/shared/PageHelpButton";
+import { TrackComplaintBar } from "../components/shared/TrackComplaintBar";
 
 // Leaflet default marker icon fix
 delete (L.Icon.Default.prototype as any)._getIconUrl;
@@ -104,13 +105,14 @@ export const ProblemsPage: React.FC = () => {
       if (categoryFilter !== "all" && p.category !== categoryFilter) return false;
       if (statusFilter !== "all" && p.status !== statusFilter) return false;
 
-      // 3. Search query
+      // 3. Search query (includes case ID matching)
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
+        const matchId = p.id.toLowerCase().includes(q);
         const matchTitle = p.title[lang].toLowerCase().includes(q);
         const matchDesc = p.description[lang].toLowerCase().includes(q);
         const matchAuth = p.authority.toLowerCase().includes(q);
-        if (!matchTitle && !matchDesc && !matchAuth) return false;
+        if (!matchId && !matchTitle && !matchDesc && !matchAuth) return false;
       }
       return true;
     })
@@ -303,6 +305,11 @@ export const ProblemsPage: React.FC = () => {
               ({problems.filter((p) => p.status === "resolved").length})
             </span>
           </button>
+        </div>
+
+        {/* ── Track Complaint by Case ID ── */}
+        <div className="bento-card p-4 sm:p-5 mb-4">
+          <TrackComplaintBar />
         </div>
 
         {/* ── Search Bar & View Mode Toggle (Jakob's Law Standard Conventions) ── */}

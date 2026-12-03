@@ -369,4 +369,11 @@ export const en = {
     requestedIdLabel: "Requested Case ID",
     requestedPathLabel: "Requested Path",
   },
+  trackComplaint: {
+    label: "Track Complaint by Case ID",
+    placeholder: "Enter Case ID (e.g. p1 or p9-1234)",
+    button: "Track Complaint",
+    emptyError: "Please enter a Case ID to track your complaint.",
+    notFoundError: "No complaint found for Case ID \"{{id}}\". Check the ID or browse all grievances.",
+  },
 };

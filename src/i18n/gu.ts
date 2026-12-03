@@ -369,4 +369,11 @@ export const gu = {
     requestedIdLabel: "વિનંતી કરેલ કેસ ID",
     requestedPathLabel: "વિનંતી કરેલ સરનામું",
   },
+  trackComplaint: {
+    label: "કેસ ID દ્વારા ફરિયાદ ટ્રેક કરો",
+    placeholder: "કેસ ID દાખલ કરો (દા.ત. p1 અથવા p9-1234)",
+    button: "ફરિયાદ ટ્રેક કરો",
+    emptyError: "ફરિયાદ ટ્રેક કરવા માટે કૃપા કરીને કેસ ID દાખલ કરો.",
+    notFoundError: "કેસ ID \"{{id}}\" માટે કોઈ ફરિયાદ મળી નથી. કૃપા કરીને ID તપાસો અથવા તમામ સમસ્યાઓ જુઓ.",
+  },
 };

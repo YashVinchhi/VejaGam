@@ -22,6 +22,7 @@ import { ProjectCard } from "../components/shared/ProjectCard";
 import { ProjectPackModal } from "../components/shared/ProjectPackModal";
 import { TextToSpeechButton } from "../components/shared/TextToSpeechButton";
 import { PageHelpButton } from "../components/shared/PageHelpButton";
+import { TrackComplaintBar } from "../components/shared/TrackComplaintBar";
 
 export const HomePage: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -237,6 +238,10 @@ export const HomePage: React.FC = () => {
                     {lang === "gu" ? "SLA સમયમર્યાદા" : "Service Timelines"}
                   </span>
                 </Link>
+              </div>
+
+              <div className="mb-4 p-3 bg-slate-50 rounded-lg border border-slate-200">
+                <TrackComplaintBar compact />
               </div>
 
               <div className="p-2.5 bg-amber-50 rounded border border-amber-200 flex items-center justify-between text-xs text-amber-950 font-medium">
