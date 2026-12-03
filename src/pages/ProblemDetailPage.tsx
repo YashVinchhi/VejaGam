@@ -3,21 +3,13 @@ import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   ArrowLeft,
-  MapPin,
   Users,
   Share2,
-  FileCheck,
-  Calendar,
-  Camera,
-  ShieldCheck,
   CheckCircle2,
   AlertCircle,
-  Clock,
-  Printer,
   Copy,
   Check,
   Heart,
-  ExternalLink,
   Building,
   FileText,
 } from "lucide-react";
@@ -33,7 +25,6 @@ import { StatusBadge } from "../components/shared/StatusBadge";
 import { SwagatModal } from "../components/shared/SwagatModal";
 import { Breadcrumb } from "../components/shared/Breadcrumb";
 import { TextToSpeechButton } from "../components/shared/TextToSpeechButton";
-import { AccessibleTooltip } from "../components/shared/AccessibleTooltip";
 import { InlineHint } from "../components/shared/InlineHint";
 import { NextStepBanner } from "../components/shared/NextStepBanner";
 import { useToast } from "../context/ToastContext";
@@ -575,7 +566,7 @@ export const ProblemDetailPage: React.FC = () => {
 
       {/* SWAGAT Modal */}
       <SwagatModal
-        problem={problem}
+        problem={isSwagatOpen ? problem : null}
         onClose={() => setIsSwagatOpen(false)}
       />
 

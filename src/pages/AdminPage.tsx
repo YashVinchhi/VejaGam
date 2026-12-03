@@ -2,18 +2,10 @@ import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Shield,
-  UserCheck,
-  CheckCircle2,
   AlertTriangle,
-  Clock,
-  FileText,
   Save,
-  Download,
-  Filter,
-  Users,
   Search,
   Check,
-  X,
   History,
 } from "lucide-react";
 import { problems as initialProblems, auditLogs as initialLogs } from "../data";

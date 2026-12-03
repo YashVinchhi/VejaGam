@@ -5,7 +5,6 @@ import {
   Mail,
   Phone,
   MapPin,
-  Shield,
   TrendingUp,
   Bell,
   ExternalLink,

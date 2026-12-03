@@ -9,8 +9,6 @@ import {
   Home,
   MapPin,
   Heart,
-  TrendingUp,
-  BookOpen,
   Search,
 } from "lucide-react";
 import { useToast } from "../../context/ToastContext";

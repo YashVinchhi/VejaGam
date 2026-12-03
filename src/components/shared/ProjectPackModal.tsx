@@ -1,7 +1,7 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { X, Printer, Download, CheckCircle, MapPin, Building, Calendar, Users, DollarSign, Shield } from "lucide-react";
-import type { Project, Problem } from "../../types";
+import { X, Printer, Download, Building, Calendar, Users, Shield } from "lucide-react";
+import type { Project } from "../../types";
 import { problems } from "../../data";
 
 interface ProjectPackModalProps {

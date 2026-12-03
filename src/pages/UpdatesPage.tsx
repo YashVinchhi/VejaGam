@@ -2,12 +2,9 @@ import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import {
-  Calendar,
   Share2,
   Printer,
-  Sparkles,
   ArrowRight,
-  CheckCircle2,
   Bell,
   Search,
 } from "lucide-react";

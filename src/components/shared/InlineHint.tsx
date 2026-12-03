@@ -1,6 +1,5 @@
 import React from "react";
 import { ShieldCheck, Info } from "lucide-react";
-import { useTranslation } from "react-i18next";
 
 interface InlineHintProps {
   text: string;
@@ -17,7 +16,6 @@ export const InlineHint: React.FC<InlineHintProps> = ({
   type = "privacy",
   className = "",
 }) => {
-  const { t } = useTranslation();
 
   return (
     <div

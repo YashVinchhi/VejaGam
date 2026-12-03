@@ -2,7 +2,6 @@ import React from "react";
 import type { BadgeLevel } from "../../types";
 import { useTranslation } from "react-i18next";
 import {
-  Clock,
   CheckCircle2,
   FileText,
   Banknote,

@@ -1,14 +1,12 @@
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  Volume2,
   Calendar,
   MapPin,
   Sparkles,
   BookOpen,
   Users,
   Award,
-  Clock,
   Landmark,
 } from "lucide-react";
 import { Breadcrumb } from "../components/shared/Breadcrumb";

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
@@ -10,9 +10,7 @@ import {
   Heart,
   Building,
   ArrowRight,
-  Filter,
   Download,
-  Calendar,
   X,
   AlertTriangle,
   CheckCircle2,
@@ -25,7 +23,7 @@ import markerIcon from "leaflet/dist/images/marker-icon.png";
 import markerShadow from "leaflet/dist/images/marker-shadow.png";
 
 import { problems } from "../data";
-import type { ProblemCategory, BadgeLevel, Problem } from "../types";
+import type { ProblemCategory, BadgeLevel } from "../types";
 import { StatusBadge } from "../components/shared/StatusBadge";
 import { Breadcrumb } from "../components/shared/Breadcrumb";
 import { EmptyState } from "../components/shared/EmptyState";
@@ -51,15 +49,6 @@ const allCategories: ProblemCategory[] = [
   "infrastructure",
   "connectivity",
   "other",
-];
-
-const allStatuses: BadgeLevel[] = [
-  "reported",
-  "verified",
-  "endorsed",
-  "filed",
-  "funded",
-  "resolved",
 ];
 
 type ViewMode = "list" | "map";

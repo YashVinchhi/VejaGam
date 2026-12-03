@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowLeft, Check } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 interface StepProgressProps {

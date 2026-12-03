@@ -1,33 +1,20 @@
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
 import {
   Heart,
   Wrench,
   Building2,
   DoorOpen,
-  Stethoscope,
-  GraduationCap,
-  Scale,
   Send,
-  Package,
   CheckCircle2,
-  ShieldCheck,
-  Clock,
-  Sparkles,
   ArrowRight,
-  FileCheck,
-  Users,
 } from "lucide-react";
-import { projects, problems } from "../data";
-import type { Problem, Project } from "../types";
+import { projects } from "../data";
+import type { Project } from "../types";
 import { ProjectCard } from "../components/shared/ProjectCard";
-import { StatusBadge } from "../components/shared/StatusBadge";
 import { ProjectPackModal } from "../components/shared/ProjectPackModal";
 import { VolunteerModal } from "../components/shared/VolunteerModal";
 import { Breadcrumb } from "../components/shared/Breadcrumb";
-import { FieldHelp } from "../components/shared/FieldHelp";
-import { InlineHint } from "../components/shared/InlineHint";
 import { NextStepBanner } from "../components/shared/NextStepBanner";
 import { useToast } from "../context/ToastContext";
 

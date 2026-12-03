@@ -2,25 +2,16 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
-  Map,
   Home,
   AlertCircle,
-  Users,
   Heart,
-  TrendingUp,
-  Bell,
-  BookOpen,
   ShieldCheck,
-  Scale,
-  FileText,
-  Lock,
-  ExternalLink,
 } from "lucide-react";
 import { Breadcrumb } from "../components/shared/Breadcrumb";
 import { NextStepBanner } from "../components/shared/NextStepBanner";
 
 export const SitemapPage: React.FC = () => {
-  const { t, i18n } = useTranslation();
+  const { i18n } = useTranslation();
   const lang = i18n.language as "gu" | "en";
 
   const sections = [

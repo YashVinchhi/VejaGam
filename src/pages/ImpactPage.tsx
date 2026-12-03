@@ -1,18 +1,8 @@
-import React, { useState } from "react";
+import React from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
 import {
-  TrendingUp,
-  CheckCircle2,
-  Clock,
-  Download,
   Printer,
   FileSpreadsheet,
-  Building2,
-  Calendar,
-  ShieldCheck,
-  ArrowRight,
-  Sparkles,
 } from "lucide-react";
 import { problems, ledgerItems, beforeAfterItems } from "../data";
 import { Breadcrumb } from "../components/shared/Breadcrumb";
@@ -23,8 +13,6 @@ export const ImpactPage: React.FC = () => {
   const { t, i18n } = useTranslation();
   const lang = i18n.language as "gu" | "en";
   const { showToast } = useToast();
-
-  const [activeTab, setActiveTab] = useState<"overview" | "ledger" | "beforeAfter">("overview");
 
   // Status Counts
   const counts = problems.reduce(

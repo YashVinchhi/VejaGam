@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import {
   Droplet,
   Trash2,
@@ -12,23 +12,16 @@ import {
   Wifi,
   HelpCircle,
   Camera,
-  Upload,
   MapPin,
   Mic,
   MicOff,
   User,
-  Phone,
   Shield,
   CheckCircle,
   ArrowRight,
   ArrowLeft,
   X,
-  Save,
-  Check,
   Share2,
-  AlertCircle,
-  FileText,
-  Volume2,
   Clock,
 } from "lucide-react";
 import type { ProblemCategory, Problem } from "../types";
@@ -44,7 +37,6 @@ import { ConfirmDialog } from "../components/shared/ConfirmDialog";
 export const ReportPage: React.FC = () => {
   const { t, i18n } = useTranslation();
   const lang = i18n.language as "gu" | "en";
-  const navigate = useNavigate();
   const { showToast } = useToast();
 
   // Step tracking (1 to 5)

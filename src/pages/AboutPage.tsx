@@ -4,19 +4,12 @@ import {
   ShieldCheck,
   Building,
   CheckCircle2,
-  Lock,
   FileEdit,
-  Mail,
-  Phone,
-  MapPin,
   Send,
   Scale,
   BookOpen,
-  Clock,
 } from "lucide-react";
 import { Breadcrumb } from "../components/shared/Breadcrumb";
-import { FieldHelp } from "../components/shared/FieldHelp";
-import { InlineHint } from "../components/shared/InlineHint";
 import { NextStepBanner } from "../components/shared/NextStepBanner";
 import { useToast } from "../context/ToastContext";
 

@@ -1,6 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { X, Printer, Download, FileText, CheckCircle, MapPin } from "lucide-react";
+import { X, Printer, Download } from "lucide-react";
 import type { Problem } from "../../types";
 
 interface SwagatModalProps {

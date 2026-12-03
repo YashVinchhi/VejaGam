@@ -1,17 +1,12 @@
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  Wifi,
-  Gauge,
   ArrowDown,
-  ArrowUp,
-  Clock,
   Plus,
   Check,
   Play,
   RotateCw,
   Signal,
-  MapPin,
   Radio,
 } from "lucide-react";
 import { initialSpeedTests } from "../../data";

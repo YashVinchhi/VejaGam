@@ -1,14 +1,13 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { AlertCircle, TrendingUp, Heart, X, Check, ArrowRight } from "lucide-react";
-import { Link } from "react-router-dom";
+import { AlertCircle, TrendingUp, Heart, X, Check } from "lucide-react";
 
 /**
  * <WelcomeModal>: A dismissible, keyboard-accessible 3-step welcome
  * guidance stored in localStorage.
  */
 export const WelcomeModal: React.FC = () => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const modalRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
