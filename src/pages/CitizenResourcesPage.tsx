@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import { BookOpenCheck, HelpCircle, PhoneCall, Landmark, BookA, Compass, ClipboardCheck, CalendarDays } from "lucide-react";
 import { Breadcrumb } from "../components/shared/Breadcrumb";
 import { NextStepBanner } from "../components/shared/NextStepBanner";
-import { GramSabhaCalendarSection } from "../components/citizen/GramSabhaCalendarSection";
 
 export const CitizenResourcesPage: React.FC = () => {
   const { i18n } = useTranslation();
@@ -42,7 +41,7 @@ export const CitizenResourcesPage: React.FC = () => {
       icon: ClipboardCheck,
     },
     {
-      href: "#gram-sabha",
+      href: "/resources/gram-sabha",
       label: { gu: "ગ્રામ સભા કેલેન્ડર", en: "Gram Sabha Calendar" },
       icon: CalendarDays,
     },
@@ -109,7 +108,6 @@ export const CitizenResourcesPage: React.FC = () => {
       </header>
 
       <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
-        <GramSabhaCalendarSection />
 
         <NextStepBanner
           title={
