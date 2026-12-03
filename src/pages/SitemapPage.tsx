@@ -6,6 +6,7 @@ import {
   AlertCircle,
   Heart,
   ShieldCheck,
+  BookOpenCheck,
 } from "lucide-react";
 import { Breadcrumb } from "../components/shared/Breadcrumb";
 import { NextStepBanner } from "../components/shared/NextStepBanner";
@@ -61,16 +62,29 @@ export const SitemapPage: React.FC = () => {
         { label: { gu: "અસ્વીકરણ (Disclaimer)", en: "Official Disclaimer" }, path: "/about#disclaimer" },
       ],
     },
+    {
+      title: { gu: "નાગરિક સહાય અને માર્ગદર્શિકા", en: "Citizen Help Hub & Guides" },
+      icon: BookOpenCheck,
+      links: [
+        { label: { gu: "વારંવાર પૂછાતા પ્રશ્નો (FAQ)", en: "Bilingual FAQ Section" }, path: "/resources#faq" },
+        { label: { gu: "ચકાસાયેલ કટોકટી સંપર્ક ડિરેક્ટરી", en: "Verified Emergency Directory" }, path: "/resources#emergency" },
+        { label: { gu: "સરકારી કલ્યાણકારી યોજનાઓ", en: "Government Welfare Schemes" }, path: "/resources#schemes" },
+        { label: { gu: "પંચાયત શબ્દકોશ (Glossary)", en: "Panchayat Terminology Glossary" }, path: "/resources#glossary" },
+        { label: { gu: "નાગરિક પોર્ટલ ઉપયોગ માર્ગદર્શિકા", en: "Citizen Portal Usage Guide" }, path: "/resources#portal-guide" },
+        { label: { gu: "દસ્તાવેજ અને પ્રમાણપત્ર ચેકલિસ્ટ", en: "Certificate & Document Checklist" }, path: "/resources#documents" },
+        { label: { gu: "ગ્રામ સભા અને નાગરિક કેલેન્ડર", en: "Gram Sabha & Civic Calendar" }, path: "/resources#gram-sabha" },
+      ],
+    },
   ];
 
   return (
-    <div className="min-h-screen bg-[#fafaf8] pb-16">
+    <div className="min-h-screen bg-surface-bg pb-16">
       {/* ── Header ── */}
-      <div className="bg-[#0a1528] text-white py-12 px-4 border-b border-white/10">
+      <div className="bg-obsidian-900 text-white py-12 px-4 border-b border-white/10">
         <div className="max-w-[1720px] mx-auto text-center px-4 sm:px-6 lg:px-8">
           <Breadcrumb
             items={[{ label: lang === "gu" ? "સાઇટમેપ" : "Sitemap" }]}
-            className="!text-slate-300 justify-center mb-2"
+            className="text-slate-300! justify-center mb-2"
           />
           <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white">
             {lang === "gu" ? "વેબસાઇટ સાઇટમેપ (Sitemap)" : "Portal Sitemap"}
@@ -84,7 +98,7 @@ export const SitemapPage: React.FC = () => {
       </div>
 
       <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
           {sections.map((section, idx) => {
             const Icon = section.icon;
             return (

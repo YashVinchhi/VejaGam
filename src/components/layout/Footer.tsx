@@ -70,7 +70,7 @@ export const Footer: React.FC = () => {
               <a
                 key={h.number}
                 href={`tel:${h.number}`}
-                className="bg-white/5 hover:bg-white/10 p-3 rounded-lg border border-white/10 transition-colors group text-left block hover:border-amber-400/50 min-h-[44px]"
+                className="bg-white/5 hover:bg-white/10 p-3 rounded-lg border border-white/10 transition-colors group text-left block hover:border-amber-400/50 min-h-11"
               >
                 <div className="text-base sm:text-xl font-mono font-black text-amber-400 group-hover:text-white transition">
                   {h.number}
@@ -140,6 +140,41 @@ export const Footer: React.FC = () => {
               <li>
                 <Link to="/stories" className="hover:text-white transition hover:underline">
                   {t("nav.stories")}
+                </Link>
+              </li>
+              <li>
+                <Link to="/resources#faq" className="hover:text-white transition hover:underline">
+                  {lang === "gu" ? "પ્રશ્નોત્તરી અને સહાય (FAQ)" : "Citizen Guide & FAQ"}
+                </Link>
+              </li>
+              <li>
+                <Link to="/resources#emergency" className="hover:text-white transition hover:underline">
+                  {lang === "gu" ? "કટોકટી સંપર્ક ડિરેક્ટરી" : "Emergency Contact Directory"}
+                </Link>
+              </li>
+              <li>
+                <Link to="/resources#schemes" className="hover:text-white transition hover:underline">
+                  {lang === "gu" ? "સરકારી કલ્યાણ યોજનાઓ" : "Government Welfare Schemes"}
+                </Link>
+              </li>
+              <li>
+                <Link to="/resources#glossary" className="hover:text-white transition hover:underline">
+                  {lang === "gu" ? "પંચાયત શબ્દકોશ" : "Panchayat Glossary"}
+                </Link>
+              </li>
+              <li>
+                <Link to="/resources#portal-guide" className="hover:text-white transition hover:underline">
+                  {lang === "gu" ? "પોર્ટલ ઉપયોગ માર્ગદર્શિકા" : "Citizen Portal Guide"}
+                </Link>
+              </li>
+              <li>
+                <Link to="/resources#documents" className="hover:text-white transition hover:underline">
+                  {lang === "gu" ? "દસ્તાવેજ ચેકલિસ્ટ" : "Document Checklist"}
+                </Link>
+              </li>
+              <li>
+                <Link to="/resources#gram-sabha" className="hover:text-white transition hover:underline">
+                  {lang === "gu" ? "ગ્રામ સભા કેલેન્ડર" : "Gram Sabha Calendar"}
                 </Link>
               </li>
               <li>
