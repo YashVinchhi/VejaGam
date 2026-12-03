@@ -786,7 +786,7 @@ export const ProblemDetailPage: React.FC = () => {
           aria-modal="true"
         >
           <div className="max-w-3xl w-full bg-white rounded-2xl overflow-hidden p-2">
-            <img src={selectedPhoto} alt="Evidence preview" className="w-full max-h-[80vh] object-contain rounded-xl" />
+            <img src={selectedPhoto} alt="Evidence preview" className="w-full max-h-[80vh] object-contain rounded-xl" loading="lazy" decoding="async" />
             <div className="p-3 text-right">
               <button
                 type="button"
