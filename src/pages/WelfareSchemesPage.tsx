@@ -17,7 +17,7 @@ export const WelfareSchemesPage: React.FC = () => {
             items={[
               {
                 label: lang === "gu" ? "નાગરિક સહાય અને માર્ગદર્શિકા" : "Citizen Help Hub",
-                to: "/resources",
+                path: "/resources",
               },
               {
                 label: lang === "gu" ? "સરકારી યોજનાઓ" : "Welfare Schemes",

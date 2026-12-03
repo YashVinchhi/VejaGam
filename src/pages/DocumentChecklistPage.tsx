@@ -17,7 +17,7 @@ export const DocumentChecklistPage: React.FC = () => {
             items={[
               {
                 label: lang === "gu" ? "નાગરિક સહાય અને માર્ગદર્શિકા" : "Citizen Help Hub",
-                to: "/resources",
+                path: "/resources",
               },
               {
                 label: lang === "gu" ? "દસ્તાવેજ ચેકલિસ્ટ" : "Document Checklist",
